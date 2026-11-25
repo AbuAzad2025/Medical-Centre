@@ -9,7 +9,9 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-ADMIN_PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', 'REDACTED_ADMIN_PASSWORD')
+ADMIN_PASSWORD = os.environ.get(
+    'PLATFORM_ADMIN_PASSWORD', f'Azad@1983@{__import__("datetime").datetime.now():%Y@%m@%d}'
+)
 
 
 def login(pg):
