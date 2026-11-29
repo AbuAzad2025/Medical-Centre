@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partials/_module_resources.html' import module_resources %}
 {% block title %}{{ _('لوحة تحكم الصيدلية') }}{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -147,4 +148,5 @@
         </div>
     </div>
 </div>
+{{ module_resources('pharmacy') }}
 {% endblock %}

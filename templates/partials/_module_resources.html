@@ -1,0 +1,250 @@
+{#
+  Shared module resource links — navigation gaps restored from docs/PAGE_AUDIT/package_matrix.json.
+  Every link is wrapped in module_active() so only in-package pages are rendered.
+#}
+{% macro module_resources(surface) %}
+{% set resources = namespace(links='') %}
+{% if surface == 'reception' %}
+{% set resources.links %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.add_patient_to_queue') }}" class="list-group-item list-group-item-action">{{ _('إضافة مريض إلى الطابور') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.appointment_reminders') }}" class="list-group-item list-group-item-action">{{ _('تذكيرات المواعيد') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.export_visits') }}" class="list-group-item list-group-item-action">{{ _('تصدير الزيارات') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.no_show_list') }}" class="list-group-item list-group-item-action">{{ _('قائمة الغياب') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.reception_staff_absence') }}" class="list-group-item list-group-item-action">{{ _('غياب موظفي الاستقبال') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.reception_staff_schedule') }}" class="list-group-item list-group-item-action">{{ _('جدول موظفي الاستقبال') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.recurring_appointments') }}" class="list-group-item list-group-item-action">{{ _('المواعيد المتكررة') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.visits') }}" class="list-group-item list-group-item-action">{{ _('الزيارات') }}</a>
+{% endif %}
+{% if module_active('reception') %}
+<a href="{{ url_for('reception.waitlist_management') }}" class="list-group-item list-group-item-action">{{ _('قائمة الانتظار') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'booking' %}
+{% set resources.links %}
+{% if module_active('appointments') %}
+<a href="{{ url_for('booking.booking_appointment_reminders') }}" class="list-group-item list-group-item-action">{{ _('تذكيرات الحجوزات') }}</a>
+{% endif %}
+{% if module_active('appointments') %}
+<a href="{{ url_for('booking.booking_no_show_list') }}" class="list-group-item list-group-item-action">{{ _('قائمة الحجوزات الملغاة') }}</a>
+{% endif %}
+{% if module_active('appointments') %}
+<a href="{{ url_for('booking.booking_recurring_appointments') }}" class="list-group-item list-group-item-action">{{ _('الحجوزات المتكررة') }}</a>
+{% endif %}
+{% if module_active('appointments') %}
+<a href="{{ url_for('booking.booking_waitlist_management') }}" class="list-group-item list-group-item-action">{{ _('قائمة انتظار الحجوزات') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'doctor' %}
+{% set resources.links %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('clinical_coding.cpt_list') }}" class="list-group-item list-group-item-action">{{ _('رموز CPT') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('clinical_coding.drg_list') }}" class="list-group-item list-group-item-action">{{ _('رموز DRG') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('clinical_coding.icd10_list') }}" class="list-group-item list-group-item-action">{{ _('تصنيف ICD-10') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('doctor.dashboard_new') }}" class="list-group-item list-group-item-action">{{ _('لوحة الطبيب المحدّثة') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('doctor.lab_requests') }}" class="list-group-item list-group-item-action">{{ _('طلبات المختبر') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('doctor.radiology_requests') }}" class="list-group-item list-group-item-action">{{ _('طلبات الأشعة') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('doctor.visits') }}" class="list-group-item list-group-item-action">{{ _('الزيارات') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('referral.list_referrals') }}" class="list-group-item list-group-item-action">{{ _('قائمة الإحالات') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('specialty_forms.list_forms') }}" class="list-group-item list-group-item-action">{{ _('نماذج التخصصات') }}</a>
+{% endif %}
+{% if module_active('doctor') %}
+<a href="{{ url_for('vaccination.vaccines') }}" class="list-group-item list-group-item-action">{{ _('اللقاحات') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'lab' %}
+{% set resources.links %}
+{% if module_active('lab') %}
+<a href="{{ url_for('lab.requests') }}" class="list-group-item list-group-item-action">{{ _('طلبات المختبر') }}</a>
+{% endif %}
+{% if module_active('lab') %}
+<a href="{{ url_for('lab.test_catalog') }}" class="list-group-item list-group-item-action">{{ _('كتالوج الفحوصات') }}</a>
+{% endif %}
+{% if module_active('lab') %}
+<a href="{{ url_for('lab.tests') }}" class="list-group-item list-group-item-action">{{ _('الفحوصات') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'pharmacy' %}
+{% set resources.links %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.add_purchase') }}" class="list-group-item list-group-item-action">{{ _('إضافة مشترى') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.add_supplier') }}" class="list-group-item list-group-item-action">{{ _('إضافة مورد') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.consumption_report') }}" class="list-group-item list-group-item-action">{{ _('تقرير الاستهلاك') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.create_supply_request') }}" class="list-group-item list-group-item-action">{{ _('طلب توريد جديد') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.list_medications') }}" class="list-group-item list-group-item-action">{{ _('قائمة الأدوية') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.list_prescription_refills') }}" class="list-group-item list-group-item-action">{{ _('إعادة صرف الروشتات') }}</a>
+{% endif %}
+{% if module_active('pharmacy') %}
+<a href="{{ url_for('medication.supply_requests') }}" class="list-group-item list-group-item-action">{{ _('طلبات التوريد') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'accountant' %}
+{% set resources.links %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.daily_audit_report') }}" class="list-group-item list-group-item-action">{{ _('تقرير التدقيق اليومي') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.daily_summary') }}" class="list-group-item list-group-item-action">{{ _('الملخص اليومي') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.debt_tracking_report') }}" class="list-group-item list-group-item-action">{{ _('تقرير تتبع الديون') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.financial_report') }}" class="list-group-item list-group-item-action">{{ _('التقرير المالي') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.invoices') }}" class="list-group-item list-group-item-action">{{ _('الفواتير') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.monthly_audit_report') }}" class="list-group-item list-group-item-action">{{ _('تقرير التدقيق الشهري') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.open_invoices') }}" class="list-group-item list-group-item-action">{{ _('الفواتير المفتوحة') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.refund_requests') }}" class="list-group-item list-group-item-action">{{ _('طلبات الاسترداد') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('accountant.reports') }}" class="list-group-item list-group-item-action">{{ _('التقارير') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'finance' %}
+{% set resources.links %}
+{% if module_active('billing') %}
+<a href="{{ url_for('finance.audit') }}" class="list-group-item list-group-item-action">{{ _('التدقيق المالي') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('finance.billing_summary') }}" class="list-group-item list-group-item-action">{{ _('ملخص الفوترة') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('finance.finance_insurance_claims') }}" class="list-group-item list-group-item-action">{{ _('مطالبات التأمين') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'payment' %}
+{% set resources.links %}
+{% if module_active('billing') %}
+<a href="{{ url_for('payment.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة المدفوعات') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('payment.payment_history') }}" class="list-group-item list-group-item-action">{{ _('سجل المدفوعات') }}</a>
+{% endif %}
+{% if module_active('billing') %}
+<a href="{{ url_for('payment.payment_reports') }}" class="list-group-item list-group-item-action">{{ _('تقارير المدفوعات') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'emergency' %}
+{% set resources.links %}
+{% if module_active('emergency') %}
+<a href="{{ url_for('emergency.emergency_visits') }}" class="list-group-item list-group-item-action">{{ _('زيارات الطوارئ') }}</a>
+{% endif %}
+{% if module_active('emergency') %}
+<a href="{{ url_for('emergency.list_emergency_cases') }}" class="list-group-item list-group-item-action">{{ _('حالات الطوارئ') }}</a>
+{% endif %}
+{% if module_active('emergency') %}
+<a href="{{ url_for('emergency.patients') }}" class="list-group-item list-group-item-action">{{ _('مرضى الطوارئ') }}</a>
+{% endif %}
+{% if module_active('emergency') %}
+<a href="{{ url_for('emergency.triage_list') }}" class="list-group-item list-group-item-action">{{ _('قائمة الفرز') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'nursing' %}
+{% set resources.links %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('bed.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة الأسرّة') }}</a>
+{% endif %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('bed.wards') }}" class="list-group-item list-group-item-action">{{ _('الأقسام الداخلية') }}</a>
+{% endif %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('emar.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة الدواء الإلكترونية') }}</a>
+{% endif %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('nurse.reports') }}" class="list-group-item list-group-item-action">{{ _('تقارير التمريض') }}</a>
+{% endif %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('nurse.wards') }}" class="list-group-item list-group-item-action">{{ _('أقسام التمريض') }}</a>
+{% endif %}
+{% if module_active('nursing') %}
+<a href="{{ url_for('nursing_assessment.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة التقييم التمريضي') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'manager_reports' %}
+{% set resources.links %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('data_warehouse.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة مستودع البيانات') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('pop_health.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة صحة المجتمع') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('pop_health.disease_registry') }}" class="list-group-item list-group-item-action">{{ _('سجل الأمراض') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('quality.audits') }}" class="list-group-item list-group-item-action">{{ _('تدقيق الجودة') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('quality.dashboard') }}" class="list-group-item list-group-item-action">{{ _('لوحة الجودة') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('report_builder.builder') }}" class="list-group-item list-group-item-action">{{ _('مصمم التقارير') }}</a>
+{% endif %}
+{% if module_active('reporting') %}
+<a href="{{ url_for('report_builder.templates_list') }}" class="list-group-item list-group-item-action">{{ _('قوالب التقارير') }}</a>
+{% endif %}
+{% endset %}
+{% elif surface == 'barcode' %}
+{% set resources.links %}
+{% if module_active('inventory') %}
+<a href="{{ url_for('procurement.list_purchases') }}" class="list-group-item list-group-item-action">{{ _('قائمة المشتريات') }}</a>
+{% endif %}
+{% endset %}
+{% endif %}
+{% if resources.links|trim %}
+<div class="card module-resources mt-3">
+  <div class="card-header bg-white"><h5 class="mb-0"><i class="fas fa-link me-2"></i>{{ _('موارد الوحدة') }}</h5></div>
+  <div class="list-group list-group-flush">
+  {{ resources.links|trim }}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

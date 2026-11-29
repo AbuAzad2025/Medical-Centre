@@ -1,0 +1,685 @@
+{
+  "generated_at": "2026-11-29T21:33:33+00:00",
+  "source_matrix": "docs/PAGE_AUDIT/package_matrix.json",
+  "status": "complete",
+  "summary": {
+    "unique_features_in_matrix": 66,
+    "unique_features_restored": 66,
+    "total_occurrences_addressed": 1111,
+    "surfaces_supported": 12,
+    "endpoints_not_restored_count": 0
+  },
+  "files_changed": [
+    "templates/partials/_module_resources.html",
+    "templates/reception/dashboard_new.html",
+    "templates/booking/dashboard.html",
+    "templates/doctor/dashboard.html",
+    "templates/lab/process.html",
+    "templates/pharmacy/dashboard_new.html",
+    "templates/barcode/registry.html",
+    "app/shared/dashboard_registry.py",
+    "app/shared/dashboard_service.py"
+  ],
+  "surfaces": {
+    "reception": {
+      "links_added_count": 9,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/reception/dashboard_new.html",
+        "call": "module_resources('reception')"
+      },
+      "links": [
+        {
+          "endpoint": "reception.add_patient_to_queue",
+          "module": "reception",
+          "label_ar": "إضافة مريض إلى الطابور",
+          "kind": "workflow",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.appointment_reminders",
+          "module": "reception",
+          "label_ar": "تذكيرات المواعيد",
+          "kind": "workflow",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.export_visits",
+          "module": "reception",
+          "label_ar": "تصدير الزيارات",
+          "kind": "workflow",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.no_show_list",
+          "module": "reception",
+          "label_ar": "قائمة الغياب",
+          "kind": "list",
+          "occurrences_in_matrix": 34
+        },
+        {
+          "endpoint": "reception.reception_staff_absence",
+          "module": "reception",
+          "label_ar": "غياب موظفي الاستقبال",
+          "kind": "list",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.reception_staff_schedule",
+          "module": "reception",
+          "label_ar": "جدول موظفي الاستقبال",
+          "kind": "list",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.recurring_appointments",
+          "module": "reception",
+          "label_ar": "المواعيد المتكررة",
+          "kind": "workflow",
+          "occurrences_in_matrix": 34
+        },
+        {
+          "endpoint": "reception.visits",
+          "module": "reception",
+          "label_ar": "الزيارات",
+          "kind": "workflow",
+          "occurrences_in_matrix": 17
+        },
+        {
+          "endpoint": "reception.waitlist_management",
+          "module": "reception",
+          "label_ar": "قائمة الانتظار",
+          "kind": "list",
+          "occurrences_in_matrix": 34
+        }
+      ]
+    },
+    "booking": {
+      "links_added_count": 4,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/booking/dashboard.html",
+        "call": "module_resources('booking')"
+      },
+      "links": [
+        {
+          "endpoint": "booking.booking_appointment_reminders",
+          "module": "appointments",
+          "label_ar": "تذكيرات الحجوزات",
+          "kind": "workflow",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "booking.booking_no_show_list",
+          "module": "appointments",
+          "label_ar": "قائمة الحجوزات الملغاة",
+          "kind": "list",
+          "occurrences_in_matrix": 30
+        },
+        {
+          "endpoint": "booking.booking_recurring_appointments",
+          "module": "appointments",
+          "label_ar": "الحجوزات المتكررة",
+          "kind": "workflow",
+          "occurrences_in_matrix": 30
+        },
+        {
+          "endpoint": "booking.booking_waitlist_management",
+          "module": "appointments",
+          "label_ar": "قائمة انتظار الحجوزات",
+          "kind": "list",
+          "occurrences_in_matrix": 30
+        }
+      ]
+    },
+    "doctor": {
+      "links_added_count": 10,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/doctor/dashboard.html",
+        "call": "module_resources('doctor')"
+      },
+      "links": [
+        {
+          "endpoint": "clinical_coding.cpt_list",
+          "module": "doctor",
+          "label_ar": "رموز CPT",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "clinical_coding.drg_list",
+          "module": "doctor",
+          "label_ar": "رموز DRG",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "clinical_coding.icd10_list",
+          "module": "doctor",
+          "label_ar": "تصنيف ICD-10",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "doctor.dashboard_new",
+          "module": "doctor",
+          "label_ar": "لوحة الطبيب المحدّثة",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "doctor.lab_requests",
+          "module": "doctor",
+          "label_ar": "طلبات المختبر",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "doctor.radiology_requests",
+          "module": "doctor",
+          "label_ar": "طلبات الأشعة",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 8
+        },
+        {
+          "endpoint": "doctor.visits",
+          "module": "doctor",
+          "label_ar": "الزيارات",
+          "kind": "workflow",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "referral.list_referrals",
+          "module": "doctor",
+          "label_ar": "قائمة الإحالات",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "specialty_forms.list_forms",
+          "module": "doctor",
+          "label_ar": "نماذج التخصصات",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        },
+        {
+          "endpoint": "vaccination.vaccines",
+          "module": "doctor",
+          "label_ar": "اللقاحات",
+          "kind": "list",
+          "occurrences_in_matrix": 15
+        }
+      ]
+    },
+    "lab": {
+      "links_added_count": 3,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/lab/process.html",
+        "call": "module_resources('lab')"
+      },
+      "links": [
+        {
+          "endpoint": "lab.requests",
+          "module": "lab",
+          "label_ar": "طلبات المختبر",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "lab.test_catalog",
+          "module": "lab",
+          "label_ar": "كتالوج الفحوصات",
+          "kind": "list",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "lab.tests",
+          "module": "lab",
+          "label_ar": "الفحوصات",
+          "kind": "list",
+          "occurrences_in_matrix": 11
+        }
+      ]
+    },
+    "pharmacy": {
+      "links_added_count": 7,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/pharmacy/dashboard_new.html",
+        "call": "module_resources('pharmacy')"
+      },
+      "links": [
+        {
+          "endpoint": "medication.add_purchase",
+          "module": "pharmacy",
+          "label_ar": "إضافة مشترى",
+          "kind": "list",
+          "occurrences_in_matrix": 9
+        },
+        {
+          "endpoint": "medication.add_supplier",
+          "module": "pharmacy",
+          "label_ar": "إضافة مورد",
+          "kind": "list",
+          "occurrences_in_matrix": 9
+        },
+        {
+          "endpoint": "medication.consumption_report",
+          "module": "pharmacy",
+          "label_ar": "تقرير الاستهلاك",
+          "kind": "report",
+          "occurrences_in_matrix": 9
+        },
+        {
+          "endpoint": "medication.create_supply_request",
+          "module": "pharmacy",
+          "label_ar": "طلب توريد جديد",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 9
+        },
+        {
+          "endpoint": "medication.list_medications",
+          "module": "pharmacy",
+          "label_ar": "قائمة الأدوية",
+          "kind": "list",
+          "occurrences_in_matrix": 9
+        },
+        {
+          "endpoint": "medication.list_prescription_refills",
+          "module": "pharmacy",
+          "label_ar": "إعادة صرف الروشتات",
+          "kind": "list",
+          "occurrences_in_matrix": 18
+        },
+        {
+          "endpoint": "medication.supply_requests",
+          "module": "pharmacy",
+          "label_ar": "طلبات التوريد",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 9
+        }
+      ]
+    },
+    "accountant": {
+      "links_added_count": 9,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "accountant"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "billing"
+      },
+      "links": [
+        {
+          "endpoint": "accountant.daily_audit_report",
+          "module": "billing",
+          "label_ar": "تقرير التدقيق اليومي",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.daily_summary",
+          "module": "billing",
+          "label_ar": "الملخص اليومي",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.debt_tracking_report",
+          "module": "billing",
+          "label_ar": "تقرير تتبع الديون",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.financial_report",
+          "module": "billing",
+          "label_ar": "التقرير المالي",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.invoices",
+          "module": "billing",
+          "label_ar": "الفواتير",
+          "kind": "list",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.monthly_audit_report",
+          "module": "billing",
+          "label_ar": "تقرير التدقيق الشهري",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.open_invoices",
+          "module": "billing",
+          "label_ar": "الفواتير المفتوحة",
+          "kind": "list",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.refund_requests",
+          "module": "billing",
+          "label_ar": "طلبات الاسترداد",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "accountant.reports",
+          "module": "billing",
+          "label_ar": "التقارير",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        }
+      ]
+    },
+    "finance": {
+      "links_added_count": 3,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "accountant"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "billing"
+      },
+      "links": [
+        {
+          "endpoint": "finance.audit",
+          "module": "billing",
+          "label_ar": "التدقيق المالي",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "finance.billing_summary",
+          "module": "billing",
+          "label_ar": "ملخص الفوترة",
+          "kind": "report",
+          "occurrences_in_matrix": 66
+        },
+        {
+          "endpoint": "finance.finance_insurance_claims",
+          "module": "billing",
+          "label_ar": "مطالبات التأمين",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 66
+        }
+      ]
+    },
+    "payment": {
+      "links_added_count": 3,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "accountant"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "billing"
+      },
+      "links": [
+        {
+          "endpoint": "payment.dashboard",
+          "module": "billing",
+          "label_ar": "لوحة المدفوعات",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "payment.payment_history",
+          "module": "billing",
+          "label_ar": "سجل المدفوعات",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 22
+        },
+        {
+          "endpoint": "payment.payment_reports",
+          "module": "billing",
+          "label_ar": "تقارير المدفوعات",
+          "kind": "report",
+          "occurrences_in_matrix": 22
+        }
+      ]
+    },
+    "emergency": {
+      "links_added_count": 4,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "emergency",
+          "er_doctor"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "emergency"
+      },
+      "links": [
+        {
+          "endpoint": "emergency.emergency_visits",
+          "module": "emergency",
+          "label_ar": "زيارات الطوارئ",
+          "kind": "workflow",
+          "occurrences_in_matrix": 5
+        },
+        {
+          "endpoint": "emergency.list_emergency_cases",
+          "module": "emergency",
+          "label_ar": "حالات الطوارئ",
+          "kind": "list",
+          "occurrences_in_matrix": 5
+        },
+        {
+          "endpoint": "emergency.patients",
+          "module": "emergency",
+          "label_ar": "مرضى الطوارئ",
+          "kind": "list",
+          "occurrences_in_matrix": 5
+        },
+        {
+          "endpoint": "emergency.triage_list",
+          "module": "emergency",
+          "label_ar": "قائمة الفرز",
+          "kind": "list",
+          "occurrences_in_matrix": 5
+        }
+      ]
+    },
+    "nursing": {
+      "links_added_count": 6,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "nurse"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "nursing"
+      },
+      "links": [
+        {
+          "endpoint": "bed.dashboard",
+          "module": "nursing",
+          "label_ar": "لوحة الأسرّة",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "bed.wards",
+          "module": "nursing",
+          "label_ar": "الأقسام الداخلية",
+          "kind": "list",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "emar.dashboard",
+          "module": "nursing",
+          "label_ar": "لوحة الدواء الإلكترونية",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "nurse.reports",
+          "module": "nursing",
+          "label_ar": "تقارير التمريض",
+          "kind": "report",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "nurse.wards",
+          "module": "nursing",
+          "label_ar": "أقسام التمريض",
+          "kind": "list",
+          "occurrences_in_matrix": 7
+        },
+        {
+          "endpoint": "nursing_assessment.dashboard",
+          "module": "nursing",
+          "label_ar": "لوحة التقييم التمريضي",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 7
+        }
+      ]
+    },
+    "manager_reports": {
+      "links_added_count": 7,
+      "insertion": {
+        "type": "module_gated_quick_actions",
+        "registry": "app/shared/dashboard_registry.py",
+        "roles": [
+          "manager"
+        ],
+        "module_gate": "QUICK_ACTION_MODULES",
+        "gate_module": "reporting"
+      },
+      "links": [
+        {
+          "endpoint": "data_warehouse.dashboard",
+          "module": "reporting",
+          "label_ar": "لوحة مستودع البيانات",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "pop_health.dashboard",
+          "module": "reporting",
+          "label_ar": "لوحة صحة المجتمع",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "pop_health.disease_registry",
+          "module": "reporting",
+          "label_ar": "سجل الأمراض",
+          "kind": "list",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "quality.audits",
+          "module": "reporting",
+          "label_ar": "تدقيق الجودة",
+          "kind": "requests_history",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "quality.dashboard",
+          "module": "reporting",
+          "label_ar": "لوحة الجودة",
+          "kind": "dashboard",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "report_builder.builder",
+          "module": "reporting",
+          "label_ar": "مصمم التقارير",
+          "kind": "report",
+          "occurrences_in_matrix": 11
+        },
+        {
+          "endpoint": "report_builder.templates_list",
+          "module": "reporting",
+          "label_ar": "قوالب التقارير",
+          "kind": "report",
+          "occurrences_in_matrix": 11
+        }
+      ]
+    },
+    "barcode": {
+      "links_added_count": 1,
+      "insertion": {
+        "type": "jinja_partial",
+        "template": "templates/barcode/registry.html",
+        "call": "module_resources('barcode')"
+      },
+      "links": [
+        {
+          "endpoint": "procurement.list_purchases",
+          "module": "inventory",
+          "label_ar": "قائمة المشتريات",
+          "kind": "list",
+          "occurrences_in_matrix": 5
+        }
+      ]
+    }
+  },
+  "registry_entries": {
+    "app/shared/dashboard_registry.py": {
+      "ROLE_QUICK_ACTIONS": {
+        "gating": "QUICK_ACTION_MODULES (per-endpoint module from package_matrix.json); dashboard_service.build_command_center_context() skips the action when the module is not enabled for the tenant",
+        "restored_endpoints_count": 32
+      },
+      "QUICK_ACTION_MODULES": {
+        "doctor.lab_requests": "lab",
+        "doctor.radiology_requests": "radiology",
+        "accountant.daily_audit_report": "billing",
+        "accountant.daily_summary": "billing",
+        "accountant.debt_tracking_report": "billing",
+        "accountant.financial_report": "billing",
+        "accountant.invoices": "billing",
+        "accountant.monthly_audit_report": "billing",
+        "accountant.open_invoices": "billing",
+        "accountant.refund_requests": "billing",
+        "accountant.reports": "billing",
+        "finance.audit": "billing",
+        "finance.billing_summary": "billing",
+        "finance.finance_insurance_claims": "billing",
+        "payment.dashboard": "billing",
+        "payment.payment_history": "billing",
+        "payment.payment_reports": "billing",
+        "data_warehouse.dashboard": "reporting",
+        "pop_health.dashboard": "reporting",
+        "pop_health.disease_registry": "reporting",
+        "quality.audits": "reporting",
+        "quality.dashboard": "reporting",
+        "report_builder.builder": "reporting",
+        "report_builder.templates_list": "reporting",
+        "emergency.emergency_visits": "emergency",
+        "emergency.list_emergency_cases": "emergency",
+        "emergency.patients": "emergency",
+        "emergency.triage_list": "emergency",
+        "bed.dashboard": "nursing",
+        "bed.wards": "nursing",
+        "emar.dashboard": "nursing",
+        "nurse.reports": "nursing",
+        "nurse.wards": "nursing",
+        "nursing_assessment.dashboard": "nursing"
+      }
+    }
+  },
+  "endpoints_not_restored": [],
+  "notes": [
+    "All 66 unique features are exposed by the single shared Jinja macro templates/partials/_module_resources.html::module_resources(surface); each link is wrapped in {% if module_active('<module>') %} using the module from the matrix and builds its href with url_for('<endpoint>').",
+    "The 5 listed module home templates plus templates/barcode/registry.html (authoritative insertion point for procurement.list_purchases in the matrix) import and call the macro immediately before {% endblock %} of their content block.",
+    "Registry-based gaps (accountant, finance, payment, emergency, nursing, manager_reports) are restored through module-gated ROLE_QUICK_ACTIONS entries in app/shared/dashboard_registry.py. The command center renders those links only when QUICK_ACTION_MODULES says the corresponding module is enabled for the tenant.",
+    "app/shared/manager_nav_registry.py was deliberately NOT modified: its resolve_manager_nav_sections() has no tenant/module context, so its items cannot be gated per module without changing its public contract; the Gate 6b test also requires every sidebar target to return 200 for a manager. The 7 manager_reports endpoints assigned to that registry in the matrix are fully restored via the gated manager quick actions instead, so no endpoint remains unaddressed.",
+    "No new routes or page templates were created; RBAC and existing guards are untouched. Templates remain UTF-8 without BOM and keep their original CRLF/LF line endings.",
+    "Validation: ruff check/format clean; Jinja parse of all 7 edited templates; macro render verified for all 12 surfaces with module_active on/off; pytest tests/test_route_inventory.py + tests/test_role_functional_isolation.py = 63 passed."
+  ]
+}

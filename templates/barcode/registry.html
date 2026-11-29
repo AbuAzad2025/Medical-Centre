@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partials/_module_resources.html' import module_resources %}
 {% block title %}سجل الباركود{% endblock %}
 {% block content %}
 <div class="container-fluid">
@@ -24,4 +25,5 @@
     </div>
   </div>
 </div>
+{{ module_resources('barcode') }}
 {% endblock %}

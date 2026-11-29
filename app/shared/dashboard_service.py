@@ -15,6 +15,7 @@ from flask import g, render_template, url_for
 from sqlalchemy import func, select
 
 from app.shared.dashboard_registry import (
+    QUICK_ACTION_MODULES,
     ROLE_DASHBOARD_TITLES,
     ROLE_LAYOUTS,
     ROLE_QUICK_ACTIONS,
@@ -718,12 +719,10 @@ def build_command_center_context(user, role: str | None = None, **extra: Any) ->
     quick = ROLE_QUICK_ACTIONS.get(role, [])
     quick_actions: list[dict[str, Any]] = []
     enabled = set(getattr(g, 'enabled_modules', set()) or ())
-    module_by_endpoint = {
-        'doctor.lab_requests': 'lab',
-        'doctor.radiology_requests': 'radiology',
-    }
+    module_by_endpoint = dict(QUICK_ACTION_MODULES)
     for ep, icon, label in quick:
-        if module_by_endpoint.get(ep) and module_by_endpoint[ep] not in enabled:
+        required_module = module_by_endpoint.get(ep)
+        if required_module and required_module not in enabled:
             continue
         try:
             href = _tenant_href(url_for(ep))
@@ -731,7 +730,8 @@ def build_command_center_context(user, role: str | None = None, **extra: Any) ->
             continue
         # Only expose shortcuts the tenant's package actually includes.
         # Cross-cutting inbox stays available to every authenticated role.
-        if enabled:
+        # Links with an explicit module gate above are already tenant-safe.
+        if enabled and not required_module:
             parts = href.split('?')[0].strip('/').split('/')
             if parts and parts[0] == 't':
                 parts = parts[2:]

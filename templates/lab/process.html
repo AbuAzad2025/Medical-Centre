@@ -3,6 +3,7 @@
 {% from 'partials/_patient_context_panel.html' import patient_context_panel %}
 {% from 'partials/_workflow_next_actions.html' import workflow_next_actions with context %}
 {% from 'partials/_page_header.html' import page_header %}
+{% from 'partials/_module_resources.html' import module_resources %}
 
 {% block title %}
 {% if lab_request %}
@@ -409,4 +410,5 @@
     </div>
     {% endif %}
 </div>
+{{ module_resources('lab') }}
 {% endblock %}

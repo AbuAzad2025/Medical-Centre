@@ -380,11 +380,20 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
     'emergency': [
         ('emergency.queue', 'fa-ambulance', 'الحالات'),
         ('emergency.triage', 'fa-heart-pulse', 'الفرز'),
+        # Restored emergency-package pages (module-gated via QUICK_ACTION_MODULES).
+        ('emergency.emergency_visits', 'fa-stethoscope', 'زيارات الطوارئ'),
+        ('emergency.list_emergency_cases', 'fa-file-medical', 'حالات الطوارئ'),
+        ('emergency.patients', 'fa-users', 'مرضى الطوارئ'),
+        ('emergency.triage_list', 'fa-heart-pulse', 'قائمة الفرز'),
     ],
     'er_doctor': [
         ('emergency.queue', 'fa-ambulance', 'الحالات'),
         ('emergency.triage', 'fa-heart-pulse', 'الفرز'),
         ('inbox.dashboard', 'fa-inbox', 'صندوق العمل'),
+        ('emergency.emergency_visits', 'fa-stethoscope', 'زيارات الطوارئ'),
+        ('emergency.list_emergency_cases', 'fa-file-medical', 'حالات الطوارئ'),
+        ('emergency.patients', 'fa-users', 'مرضى الطوارئ'),
+        ('emergency.triage_list', 'fa-heart-pulse', 'قائمة الفرز'),
     ],
     'pharmacist': [
         ('medication.pos', 'fa-cash-register', 'نقطة البيع'),
@@ -397,6 +406,22 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
         ('accountant.journals', 'fa-file-alt', 'الدفتر'),
         ('finance.invoices', 'fa-file-invoice-dollar', 'الفواتير'),
         ('inbox.dashboard', 'fa-inbox', 'صندوق العمل'),
+        # Restored in-package lists/reports (module-gated via QUICK_ACTION_MODULES).
+        ('accountant.daily_audit_report', 'fa-file-alt', 'تقرير التدقيق اليومي'),
+        ('accountant.daily_summary', 'fa-calendar-day', 'الملخص اليومي'),
+        ('accountant.debt_tracking_report', 'fa-hand-holding-usd', 'تتبع الديون'),
+        ('accountant.financial_report', 'fa-file-invoice-dollar', 'التقرير المالي'),
+        ('accountant.invoices', 'fa-file-invoice', 'الفواتير'),
+        ('accountant.monthly_audit_report', 'fa-file-alt', 'تقرير التدقيق الشهري'),
+        ('accountant.open_invoices', 'fa-file-invoice', 'الفواتير المفتوحة'),
+        ('accountant.refund_requests', 'fa-undo', 'طلبات الاسترداد'),
+        ('accountant.reports', 'fa-chart-bar', 'التقارير'),
+        ('finance.audit', 'fa-search-dollar', 'التدقيق المالي'),
+        ('finance.billing_summary', 'fa-receipt', 'ملخص الفوترة'),
+        ('finance.finance_insurance_claims', 'fa-file-medical', 'مطالبات التأمين'),
+        ('payment.dashboard', 'fa-credit-card', 'لوحة المدفوعات'),
+        ('payment.payment_history', 'fa-history', 'سجل المدفوعات'),
+        ('payment.payment_reports', 'fa-chart-pie', 'تقارير المدفوعات'),
     ],
     'manager': [
         ('manager.dashboard', 'fa-chart-line', 'لوحة الإدارة'),
@@ -404,6 +429,14 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
         ('manager.staff', 'fa-users', 'الطاقم'),
         ('manager.reports_center', 'fa-chart-bar', 'التقارير'),
         ('inbox.dashboard', 'fa-inbox', 'صندوق العمل'),
+        # Restored reporting-package pages (module-gated via QUICK_ACTION_MODULES).
+        ('data_warehouse.dashboard', 'fa-database', 'مستودع البيانات'),
+        ('pop_health.dashboard', 'fa-heartbeat', 'صحة المجتمع'),
+        ('pop_health.disease_registry', 'fa-notes-medical', 'سجل الأمراض'),
+        ('quality.audits', 'fa-clipboard-check', 'تدقيق الجودة'),
+        ('quality.dashboard', 'fa-chart-line', 'لوحة الجودة'),
+        ('report_builder.builder', 'fa-tools', 'مصمم التقارير'),
+        ('report_builder.templates_list', 'fa-file-alt', 'قوالب التقارير'),
     ],
     'admin': [
         ('manager.dashboard', 'fa-chart-line', 'لوحة الإدارة'),
@@ -423,6 +456,13 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
         ('nurse.dashboard', 'fa-home', 'الرئيسية'),
         ('nurse.vitals', 'fa-heartbeat', 'العلامات الحيوية'),
         ('nurse.tasks', 'fa-tasks', 'المهام'),
+        # Restored nursing-package pages (module-gated via QUICK_ACTION_MODULES).
+        ('bed.dashboard', 'fa-bed', 'لوحة الأسرّة'),
+        ('bed.wards', 'fa-building', 'الأقسام الداخلية'),
+        ('emar.dashboard', 'fa-pills', 'الدواء الإلكتروني'),
+        ('nurse.reports', 'fa-file-alt', 'تقارير التمريض'),
+        ('nurse.wards', 'fa-notes-medical', 'أقسام التمريض'),
+        ('nursing_assessment.dashboard', 'fa-clipboard-list', 'التقييم التمريضي'),
     ],
     'radiology': [
         ('radiology.dashboard', 'fa-home', 'الرئيسية'),
@@ -453,6 +493,47 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
         ('portal.prescriptions', 'fa-prescription', 'الروشتات'),
         ('portal.bills', 'fa-file-invoice-dollar', 'الفواتير'),
     ],
+}
+
+# Per-endpoint module gates for quick actions. The legacy path-prefix heuristic
+# cannot classify pages such as /accountant/* or /data-warehouse/*, so restored
+# links declare the module from package_matrix.json explicitly. The command
+# center hides the action whenever that module is not enabled for the tenant.
+QUICK_ACTION_MODULES: dict[str, str] = {
+    'doctor.lab_requests': 'lab',
+    'doctor.radiology_requests': 'radiology',
+    'accountant.daily_audit_report': 'billing',
+    'accountant.daily_summary': 'billing',
+    'accountant.debt_tracking_report': 'billing',
+    'accountant.financial_report': 'billing',
+    'accountant.invoices': 'billing',
+    'accountant.monthly_audit_report': 'billing',
+    'accountant.open_invoices': 'billing',
+    'accountant.refund_requests': 'billing',
+    'accountant.reports': 'billing',
+    'finance.audit': 'billing',
+    'finance.billing_summary': 'billing',
+    'finance.finance_insurance_claims': 'billing',
+    'payment.dashboard': 'billing',
+    'payment.payment_history': 'billing',
+    'payment.payment_reports': 'billing',
+    'data_warehouse.dashboard': 'reporting',
+    'pop_health.dashboard': 'reporting',
+    'pop_health.disease_registry': 'reporting',
+    'quality.audits': 'reporting',
+    'quality.dashboard': 'reporting',
+    'report_builder.builder': 'reporting',
+    'report_builder.templates_list': 'reporting',
+    'emergency.emergency_visits': 'emergency',
+    'emergency.list_emergency_cases': 'emergency',
+    'emergency.patients': 'emergency',
+    'emergency.triage_list': 'emergency',
+    'bed.dashboard': 'nursing',
+    'bed.wards': 'nursing',
+    'emar.dashboard': 'nursing',
+    'nurse.reports': 'nursing',
+    'nurse.wards': 'nursing',
+    'nursing_assessment.dashboard': 'nursing',
 }
 
 

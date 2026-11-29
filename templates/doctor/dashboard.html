@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from 'partials/_breadcrumbs.html' import breadcrumb_nav %}
+{% from 'partials/_module_resources.html' import module_resources %}
 
 {% block title %}{{ _('لوحة الطبيب الاحترافية') }}{% endblock %}
 
@@ -444,6 +445,7 @@
         </div>
     </div>
 </div>
+{{ module_resources('doctor') }}
 {% endblock %}
 
 {% block extra_js %}

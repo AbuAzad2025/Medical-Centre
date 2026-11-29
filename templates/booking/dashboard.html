@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/_page_header.html" import page_header %}
+{% from "partials/_module_resources.html" import module_resources %}
 
 {% block title %}{{ _('حساب الحجز') }}{% endblock %}
 
@@ -66,5 +67,6 @@
     </div>
   </div>
 </div>
+{{ module_resources('booking') }}
 {% endblock %}
 
