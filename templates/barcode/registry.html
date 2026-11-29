@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% from 'partials/_module_resources.html' import module_resources %}
-{% block title %}سجل الباركود{% endblock %}
+{% from 'partials/_module_resources.html' import module_resources with context %}
+{% block title %}Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-4">{{ _(_('سجل الباركود / QR')) }}</h2>
+  <h2 class="mb-4">{{ _(_('Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯ / QR')) }}</h2>
   <div class="card">
     <div class="card-body">
       <table class="table table-hover">
-        <thead><tr><th>{{ _(_('الباركود')) }}</th><th>{{ _(_('النوع')) }}</th><th>{{ _(_('الكيان')) }}</th><th>{{ _(_('تاريخ الإنشاء')) }}</th><th>{{ _(_('مرات الطباعة')) }}</th></tr></thead>
+        <thead><tr><th>{{ _(_('Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯')) }}</th><th>{{ _(_('Ø§Ù„Ù†ÙˆØ¹')) }}</th><th>{{ _(_('Ø§Ù„ÙƒÙŠØ§Ù†')) }}</th><th>{{ _(_('ØªØ§Ø±ÙŠØ® Ø§Ù„Ø¥Ù†Ø´Ø§Ø¡')) }}</th><th>{{ _(_('Ù…Ø±Ø§Øª Ø§Ù„Ø·Ø¨Ø§Ø¹Ø©')) }}</th></tr></thead>
         <tbody>
         {% for i in items %}
           <tr>
@@ -18,7 +18,7 @@
             <td>{{ i.print_count }}</td>
           </tr>
         {% else %}
-          <tr><td colspan="5" class="text-muted text-center">{{ _(_('لا يوجد سجل')) }}</td></tr>
+          <tr><td colspan="5" class="text-muted text-center">{{ _(_('Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ø³Ø¬Ù„')) }}</td></tr>
         {% endfor %}
         </tbody>
       </table>

@@ -3,13 +3,13 @@
 {% from 'partials/_patient_context_panel.html' import patient_context_panel %}
 {% from 'partials/_workflow_next_actions.html' import workflow_next_actions with context %}
 {% from 'partials/_page_header.html' import page_header %}
-{% from 'partials/_module_resources.html' import module_resources %}
+{% from 'partials/_module_resources.html' import module_resources with context %}
 
 {% block title %}
 {% if lab_request %}
-{{ _('إدخال نتائج المختبر') }} - {{ lab_request.patient.full_name }}
+{{ _('Ø¥Ø¯Ø®Ø§Ù„ Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ù…Ø®ØªØ¨Ø±') }} - {{ lab_request.patient.full_name }}
 {% else %}
-{{ _('قائمة عمل المختبر') }}
+{{ _('Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±') }}
 {% endif %}
 {% endblock %}
 
@@ -19,12 +19,12 @@
     {{ patient_context_panel(lab_request.patient) }}
     {% if lab_request.visit %}{{ workflow_next_actions(lab_request.visit) }}{% endif %}
     {{ page_header(
-        title=_('إدخال نتائج المختبر'),
-        subtitle=lab_request.patient.full_name ~ _(' — طلب رقم: ') ~ (lab_request.request_number or lab_request.id),
+        title=_('Ø¥Ø¯Ø®Ø§Ù„ Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ù…Ø®ØªØ¨Ø±'),
+        subtitle=lab_request.patient.full_name ~ _(' â€” Ø·Ù„Ø¨ Ø±Ù‚Ù…: ') ~ (lab_request.request_number or lab_request.id),
         icon='fas fa-flask',
         actions=[
-            {'url': url_for('lab.worklist'), 'label': _('العودة للطابور'), 'icon': 'fas fa-arrow-' ~ ('right' if current_locale == 'ar' else 'left'), 'style': 'secondary'},
-            {'url': url_for('lab.print_request', id=lab_request.id), 'label': _('طباعة'), 'icon': 'fas fa-print', 'style': 'primary'}
+            {'url': url_for('lab.worklist'), 'label': _('Ø§Ù„Ø¹ÙˆØ¯Ø© Ù„Ù„Ø·Ø§Ø¨ÙˆØ±'), 'icon': 'fas fa-arrow-' ~ ('right' if current_locale == 'ar' else 'left'), 'style': 'secondary'},
+            {'url': url_for('lab.print_request', id=lab_request.id), 'label': _('Ø·Ø¨Ø§Ø¹Ø©'), 'icon': 'fas fa-print', 'style': 'primary'}
         ]
     ) }}
     <div class="row mb-4">
@@ -32,17 +32,17 @@
             <div class="card shadow">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-3"><strong>{{ _(_('الحالة:')) }}</strong> 
+                        <div class="col-md-3"><strong>{{ _(_('Ø§Ù„Ø­Ø§Ù„Ø©:')) }}</strong> 
                             {% set st = (lab_request.status or '').upper() %}
-                            {% if st == 'REQUESTED' %}{{ _('قيد الطلب') }}{% elif st == 'COLLECTED' %}{{ _('تم جمع العينة') }}{% elif st == 'RECEIVED' %}{{ _('تم الاستلام') }}{% elif st == 'ANALYZING' %}{{ _('قيد التحليل') }}{% elif st == 'REVIEWED' %}{{ _('قيد المراجعة') }}{% elif st == 'APPROVED' %}{{ _('قيد الاعتماد') }}{% elif st == 'IN_PROGRESS' %}{{ _('قيد التنفيذ') }}{% elif st == 'DONE' %}{{ _('مكتمل') }}{% else %}{{ st }}{% endif %}
+                            {% if st == 'REQUESTED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨') }}{% elif st == 'COLLECTED' %}{{ _('ØªÙ… Ø¬Ù…Ø¹ Ø§Ù„Ø¹ÙŠÙ†Ø©') }}{% elif st == 'RECEIVED' %}{{ _('ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…') }}{% elif st == 'ANALYZING' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„ØªØ­Ù„ÙŠÙ„') }}{% elif st == 'REVIEWED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©') }}{% elif st == 'APPROVED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯') }}{% elif st == 'IN_PROGRESS' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„ØªÙ†ÙÙŠØ°') }}{% elif st == 'DONE' %}{{ _('Ù…ÙƒØªÙ…Ù„') }}{% else %}{{ st }}{% endif %}
                         </div>
-                        <div class="col-md-3"><strong>{{ _('تاريخ الطلب:') }}</strong> {{ lab_request.created_at.strftime('%Y-%m-%d %H:%M') if lab_request.created_at else '-' }}</div>
-                        <div class="col-md-3"><strong>{{ _(_('الزيارة:')) }}</strong> {{ lab_request.visit_id }}</div>
-                        <div class="col-md-3"><strong>{{ _(_('الطبيب:')) }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('غير محدد') }}</div>
+                        <div class="col-md-3"><strong>{{ _('ØªØ§Ø±ÙŠØ® Ø§Ù„Ø·Ù„Ø¨:') }}</strong> {{ lab_request.created_at.strftime('%Y-%m-%d %H:%M') if lab_request.created_at else '-' }}</div>
+                        <div class="col-md-3"><strong>{{ _(_('Ø§Ù„Ø²ÙŠØ§Ø±Ø©:')) }}</strong> {{ lab_request.visit_id }}</div>
+                        <div class="col-md-3"><strong>{{ _(_('Ø§Ù„Ø·Ø¨ÙŠØ¨:')) }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('ØºÙŠØ± Ù…Ø­Ø¯Ø¯') }}</div>
                     </div>
                     <div class="row mt-2">
                         <div class="col-md-3">
-                            <strong>{{ _(_('الباركود:')) }}</strong>
+                            <strong>{{ _(_('Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯:')) }}</strong>
                             {% if lab_request.barcode_image %}
                                 <a href="{{ url_for('lab.barcode_print', request_id=lab_request.id) }}" target="_blank">
                                     <img src="data:image/png;base64,{{ lab_request.barcode_image }}" style="width:60px;height:60px;cursor:pointer" alt="QR">
@@ -51,13 +51,13 @@
                             {% if lab_request.barcode %}
                                 <br><code style="font-size:11px">{{ lab_request.barcode }}</code>
                             {% else %}
-                                <span class="text-muted">{{ _(_('غير متوفر')) }}</span>
+                                <span class="text-muted">{{ _(_('ØºÙŠØ± Ù…ØªÙˆÙØ±')) }}</span>
                             {% endif %}
                         </div>
                     </div>
                     {% if lab_request.notes %}
                     <div class="mt-3">
-                        <strong>{{ _(_('ملاحظات:')) }}</strong>
+                        <strong>{{ _(_('Ù…Ù„Ø§Ø­Ø¸Ø§Øª:')) }}</strong>
                         <div class="text-muted">{{ lab_request.notes }}</div>
                     </div>
                     {% endif %}
@@ -70,9 +70,9 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('النتائج')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _(_('Ø§Ù„Ù†ØªØ§Ø¦Ø¬')) }}</h6>
                     <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#catalogModal">
-                        <i class="fas fa-book me-1"></i>{{ _(_('إضافة من الكتالوج')) }}
+                        <i class="fas fa-book me-1"></i>{{ _(_('Ø¥Ø¶Ø§ÙØ© Ù…Ù† Ø§Ù„ÙƒØªØ§Ù„ÙˆØ¬')) }}
                     </button>
                 </div>
                 <div class="card-body">
@@ -82,14 +82,14 @@
                             <table class="table table-bordered align-middle">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="w-110">{{ _(_('الكود')) }}</th>
-                                        <th>{{ _(_('اسم التحليل')) }}</th>
-                                        <th class="w-160">{{ _(_('النتيجة')) }}</th>
-                                        <th class="w-120">{{ _(_('الوحدة')) }}</th>
-                                        <th class="w-180">{{ _(_('المرجع')) }}</th>
-                                        <th class="w-110">{{ _(_('حرج')) }}</th>
-                                        <th class="w-130">{{ _(_('الحالة')) }}</th>
-                                        <th>{{ _(_('ملاحظات')) }}</th>
+                                        <th class="w-110">{{ _(_('Ø§Ù„ÙƒÙˆØ¯')) }}</th>
+                                        <th>{{ _(_('Ø§Ø³Ù… Ø§Ù„ØªØ­Ù„ÙŠÙ„')) }}</th>
+                                        <th class="w-160">{{ _(_('Ø§Ù„Ù†ØªÙŠØ¬Ø©')) }}</th>
+                                        <th class="w-120">{{ _(_('Ø§Ù„ÙˆØ­Ø¯Ø©')) }}</th>
+                                        <th class="w-180">{{ _(_('Ø§Ù„Ù…Ø±Ø¬Ø¹')) }}</th>
+                                        <th class="w-110">{{ _(_('Ø­Ø±Ø¬')) }}</th>
+                                        <th class="w-130">{{ _(_('Ø§Ù„Ø­Ø§Ù„Ø©')) }}</th>
+                                        <th>{{ _(_('Ù…Ù„Ø§Ø­Ø¸Ø§Øª')) }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -114,15 +114,15 @@
                                             </td>
                                             <td>
                                                 <select class="form-control" name="is_critical[]">
-                                                    <option value="0" {% if not r.is_critical %}selected{% endif %}>{{ _('لا') }}</option>
-                                                    <option value="1" {% if r.is_critical %}selected{% endif %}>{{ _('نعم') }}</option>
+                                                    <option value="0" {% if not r.is_critical %}selected{% endif %}>{{ _('Ù„Ø§') }}</option>
+                                                    <option value="1" {% if r.is_critical %}selected{% endif %}>{{ _('Ù†Ø¹Ù…') }}</option>
                                                 </select>
                                             </td>
                                             <td>
                                                 <select class="form-control" name="status[]">
-                                                    <option value="PENDING" {% if (r.status or '').upper() == 'PENDING' %}selected{% endif %}>{{ _(_('معلق')) }}</option>
-                                                    <option value="READY" {% if (r.status or '').upper() == 'READY' %}selected{% endif %}>{{ _(_('جاهز')) }}</option>
-                                                    <option value="VALIDATED" {% if (r.status or '').upper() == 'VALIDATED' %}selected{% endif %}>{{ _(_('معتمد')) }}</option>
+                                                    <option value="PENDING" {% if (r.status or '').upper() == 'PENDING' %}selected{% endif %}>{{ _(_('Ù…Ø¹Ù„Ù‚')) }}</option>
+                                                    <option value="READY" {% if (r.status or '').upper() == 'READY' %}selected{% endif %}>{{ _(_('Ø¬Ø§Ù‡Ø²')) }}</option>
+                                                    <option value="VALIDATED" {% if (r.status or '').upper() == 'VALIDATED' %}selected{% endif %}>{{ _(_('Ù…Ø¹ØªÙ…Ø¯')) }}</option>
                                                 </select>
                                             </td>
                                             <td>
@@ -142,15 +142,15 @@
                                             <td><input type="text" class="form-control" name="reference_range[]" value=""></td>
                                             <td>
                                                 <select class="form-control" name="is_critical[]">
-                                                    <option value="0" selected>{{ _('لا') }}</option>
-                                                    <option value="1">{{ _('نعم') }}</option>
+                                                    <option value="0" selected>{{ _('Ù„Ø§') }}</option>
+                                                    <option value="1">{{ _('Ù†Ø¹Ù…') }}</option>
                                                 </select>
                                             </td>
                                             <td>
                                                 <select class="form-control" name="status[]">
-                                                    <option value="PENDING">{{ _(_('معلق')) }}</option>
-                                                    <option value="READY">{{ _(_('جاهز')) }}</option>
-                                                    <option value="VALIDATED">{{ _(_('معتمد')) }}</option>
+                                                    <option value="PENDING">{{ _(_('Ù…Ø¹Ù„Ù‚')) }}</option>
+                                                    <option value="READY">{{ _(_('Ø¬Ø§Ù‡Ø²')) }}</option>
+                                                    <option value="VALIDATED">{{ _(_('Ù…Ø¹ØªÙ…Ø¯')) }}</option>
                                                 </select>
                                             </td>
                                             <td><input type="text" class="form-control" name="notes[]" value=""></td>
@@ -165,40 +165,40 @@
                             {% if st == 'REQUESTED' %}
                                 <button type="submit" class="btn btn-outline-info" name="action" value="collect">
                                     <i class="fas fa-syringe me-1"></i>
-                                    {{ _(_('جمع عينة')) }}
+                                    {{ _(_('Ø¬Ù…Ø¹ Ø¹ÙŠÙ†Ø©')) }}
                                 </button>
                                 <button type="submit" class="btn btn-outline-warning" name="action" value="receive">
                                     <i class="fas fa-inbox me-1"></i>
-                                    {{ _(_('استلام')) }}
+                                    {{ _(_('Ø§Ø³ØªÙ„Ø§Ù…')) }}
                                 </button>
                             {% elif st == 'COLLECTED' %}
                                 <button type="submit" class="btn btn-outline-warning" name="action" value="receive">
                                     <i class="fas fa-inbox me-1"></i>
-                                    {{ _(_('استلام')) }}
+                                    {{ _(_('Ø§Ø³ØªÙ„Ø§Ù…')) }}
                                 </button>
                             {% elif st == 'RECEIVED' %}
                                 <button type="submit" class="btn btn-outline-primary" name="action" value="analyze">
                                     <i class="fas fa-flask me-1"></i>
-                                    {{ _(_('بدء التحليل')) }}
+                                    {{ _(_('Ø¨Ø¯Ø¡ Ø§Ù„ØªØ­Ù„ÙŠÙ„')) }}
                                 </button>
                             {% elif st == 'ANALYZING' %}
                                 <button type="submit" class="btn btn-outline-secondary" name="action" value="review">
                                     <i class="fas fa-search me-1"></i>
-                                    {{ _(_('مراجعة')) }}
+                                    {{ _(_('Ù…Ø±Ø§Ø¬Ø¹Ø©')) }}
                                 </button>
                             {% elif st == 'REVIEWED' %}
                                 <button type="submit" class="btn btn-outline-success" name="action" value="approve">
                                     <i class="fas fa-check-circle me-1"></i>
-                                    {{ _(_('اعتماد')) }}
+                                    {{ _(_('Ø§Ø¹ØªÙ…Ø§Ø¯')) }}
                                 </button>
                             {% endif %}
                             <button type="submit" class="btn btn-primary" name="action" value="save">
                                 <i class="fas fa-save me-1"></i>
-                                {{ _(_('حفظ')) }}
+                                {{ _(_('Ø­ÙØ¸')) }}
                             </button>
                             <button type="submit" class="btn btn-success" name="action" value="finalize">
                                 <i class="fas fa-check me-1"></i>
-                                {{ _(_('اعتماد وإكمال')) }}
+                                {{ _(_('Ø§Ø¹ØªÙ…Ø§Ø¯ ÙˆØ¥ÙƒÙ…Ø§Ù„')) }}
                             </button>
                         </div>
                     </form>
@@ -211,19 +211,19 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-book me-1"></i>{{ _(_('اختيار فحص من الكتالوج')) }}</h5>
+                    <h5 class="modal-title"><i class="fas fa-book me-1"></i>{{ _(_('Ø§Ø®ØªÙŠØ§Ø± ÙØ­Øµ Ù…Ù† Ø§Ù„ÙƒØªØ§Ù„ÙˆØ¬')) }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <input type="text" class="form-control mb-3" id="catalogSearch" placeholder="{{ _('بحث ...') }}" oninput="filterCatalog()">
+                    <input type="text" class="form-control mb-3" id="catalogSearch" placeholder="{{ _('Ø¨Ø­Ø« ...') }}" oninput="filterCatalog()">
                     <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                         <table class="table table-sm table-hover" id="catalogTable">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('الكود')) }}</th>
-                                    <th>{{ _(_('الاسم')) }}</th>
-                                    <th>{{ _(_('الوحدة')) }}</th>
-                                    <th>{{ _(_('المدى المرجعي')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„ÙƒÙˆØ¯')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„Ø§Ø³Ù…')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„ÙˆØ­Ø¯Ø©')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„Ù…Ø¯Ù‰ Ø§Ù„Ù…Ø±Ø¬Ø¹ÙŠ')) }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -232,7 +232,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('Ø¥Ù„ØºØ§Ø¡')) }}</button>
                 </div>
             </div>
         </div>
@@ -241,12 +241,12 @@
     <script nonce="{{ g.csp_nonce if g.csp_nonce is defined else '' }}">
     let catalogData = [];
     const L = {
-        add: {{ _('إضافة')|tojson }},
-        no: {{ _('لا')|tojson }},
-        yes: {{ _('نعم')|tojson }},
-        pending: {{ _('معلق')|tojson }},
-        ready: {{ _('جاهز')|tojson }},
-        validated: {{ _('معتمد')|tojson }}
+        add: {{ _('Ø¥Ø¶Ø§ÙØ©')|tojson }},
+        no: {{ _('Ù„Ø§')|tojson }},
+        yes: {{ _('Ù†Ø¹Ù…')|tojson }},
+        pending: {{ _('Ù…Ø¹Ù„Ù‚')|tojson }},
+        ready: {{ _('Ø¬Ø§Ù‡Ø²')|tojson }},
+        validated: {{ _('Ù…Ø¹ØªÙ…Ø¯')|tojson }}
     };
 
     document.addEventListener('DOMContentLoaded', function() {
@@ -336,19 +336,19 @@
     </script>
     {% else %}
     {{ page_header(
-        title=_('قائمة عمل المختبر'),
-        subtitle=_('طلبات المختبر حسب الحالة'),
+        title=_('Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±'),
+        subtitle=_('Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ù…Ø®ØªØ¨Ø± Ø­Ø³Ø¨ Ø§Ù„Ø­Ø§Ù„Ø©'),
         icon='fas fa-flask',
         actions=[
-            {'url': url_for('lab.worklist', status='REQUESTED'), 'label': _('قيد الطلب (') ~ (counts.requested if counts else 0) ~ ')', 'style': 'outline-primary'},
-            {'url': url_for('lab.worklist', status='COLLECTED'), 'label': _('تم جمع العينة'), 'style': 'outline-info'},
-            {'url': url_for('lab.worklist', status='RECEIVED'), 'label': _('تم الاستلام'), 'style': 'outline-warning'},
-            {'url': url_for('lab.worklist', status='ANALYZING'), 'label': _('قيد التحليل'), 'style': 'outline-info'},
-            {'url': url_for('lab.worklist', status='REVIEWED'), 'label': _('قيد المراجعة'), 'style': 'outline-secondary'},
-            {'url': url_for('lab.worklist', status='APPROVED'), 'label': _('قيد الاعتماد'), 'style': 'outline-success'},
-            {'url': url_for('lab.worklist', status='IN_PROGRESS'), 'label': _('قيد التنفيذ (') ~ (counts.in_progress if counts else 0) ~ ')', 'style': 'outline-warning'},
-            {'url': url_for('lab.worklist', status='DONE_TODAY'), 'label': _('مكتمل اليوم (') ~ (counts.done_today if counts else 0) ~ ')', 'style': 'outline-success'},
-            {'url': url_for('lab.dashboard'), 'label': _('لوحة المختبر'), 'style': 'secondary'}
+            {'url': url_for('lab.worklist', status='REQUESTED'), 'label': _('Ù‚ÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨ (') ~ (counts.requested if counts else 0) ~ ')', 'style': 'outline-primary'},
+            {'url': url_for('lab.worklist', status='COLLECTED'), 'label': _('ØªÙ… Ø¬Ù…Ø¹ Ø§Ù„Ø¹ÙŠÙ†Ø©'), 'style': 'outline-info'},
+            {'url': url_for('lab.worklist', status='RECEIVED'), 'label': _('ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…'), 'style': 'outline-warning'},
+            {'url': url_for('lab.worklist', status='ANALYZING'), 'label': _('Ù‚ÙŠØ¯ Ø§Ù„ØªØ­Ù„ÙŠÙ„'), 'style': 'outline-info'},
+            {'url': url_for('lab.worklist', status='REVIEWED'), 'label': _('Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©'), 'style': 'outline-secondary'},
+            {'url': url_for('lab.worklist', status='APPROVED'), 'label': _('Ù‚ÙŠØ¯ Ø§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯'), 'style': 'outline-success'},
+            {'url': url_for('lab.worklist', status='IN_PROGRESS'), 'label': _('Ù‚ÙŠØ¯ Ø§Ù„ØªÙ†ÙÙŠØ° (') ~ (counts.in_progress if counts else 0) ~ ')', 'style': 'outline-warning'},
+            {'url': url_for('lab.worklist', status='DONE_TODAY'), 'label': _('Ù…ÙƒØªÙ…Ù„ Ø§Ù„ÙŠÙˆÙ… (') ~ (counts.done_today if counts else 0) ~ ')', 'style': 'outline-success'},
+            {'url': url_for('lab.dashboard'), 'label': _('Ù„ÙˆØ­Ø© Ø§Ù„Ù…Ø®ØªØ¨Ø±'), 'style': 'secondary'}
         ]
     ) }}
 
@@ -361,11 +361,11 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>{{ _(_('المريض')) }}</th>
-                                    <th>{{ _(_('الزيارة')) }}</th>
-                                    <th>{{ _(_('تاريخ الطلب')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th class="text-end">{{ _(_('إجراءات')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„Ù…Ø±ÙŠØ¶')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„Ø²ÙŠØ§Ø±Ø©')) }}</th>
+                                    <th>{{ _(_('ØªØ§Ø±ÙŠØ® Ø§Ù„Ø·Ù„Ø¨')) }}</th>
+                                    <th>{{ _(_('Ø§Ù„Ø­Ø§Ù„Ø©')) }}</th>
+                                    <th class="text-end">{{ _(_('Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª')) }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -379,7 +379,7 @@
                                         <td>
                                             {% set st = (r.status or '').upper() %}
                                             <span class="badge {% if st == 'REQUESTED' %}bg-info{% elif st == 'COLLECTED' %}bg-info{% elif st in ['RECEIVED','ANALYZING','REVIEWED','APPROVED','IN_PROGRESS'] %}bg-warning{% elif st == 'DONE' %}bg-success{% else %}bg-secondary{% endif %}">
-                                                {% if st == 'REQUESTED' %}{{ _('قيد الطلب') }}{% elif st == 'COLLECTED' %}{{ _('تم جمع العينة') }}{% elif st == 'RECEIVED' %}{{ _('تم الاستلام') }}{% elif st == 'ANALYZING' %}{{ _('قيد التحليل') }}{% elif st == 'REVIEWED' %}{{ _('قيد المراجعة') }}{% elif st == 'APPROVED' %}{{ _('قيد الاعتماد') }}{% elif st == 'IN_PROGRESS' %}{{ _('قيد التنفيذ') }}{% elif st == 'DONE' %}{{ _('مكتمل') }}{% else %}{{ st }}{% endif %}
+                                                {% if st == 'REQUESTED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ø·Ù„Ø¨') }}{% elif st == 'COLLECTED' %}{{ _('ØªÙ… Ø¬Ù…Ø¹ Ø§Ù„Ø¹ÙŠÙ†Ø©') }}{% elif st == 'RECEIVED' %}{{ _('ØªÙ… Ø§Ù„Ø§Ø³ØªÙ„Ø§Ù…') }}{% elif st == 'ANALYZING' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„ØªØ­Ù„ÙŠÙ„') }}{% elif st == 'REVIEWED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©') }}{% elif st == 'APPROVED' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„Ø§Ø¹ØªÙ…Ø§Ø¯') }}{% elif st == 'IN_PROGRESS' %}{{ _('Ù‚ÙŠØ¯ Ø§Ù„ØªÙ†ÙÙŠØ°') }}{% elif st == 'DONE' %}{{ _('Ù…ÙƒØªÙ…Ù„') }}{% else %}{{ st }}{% endif %}
                                             </span>
                                         </td>
                                         <td class="text-end">
@@ -387,18 +387,18 @@
                                                 {% if st == 'REQUESTED' %}
                                                 <form method="post" action="{{ url_for('lab.worklist_claim', request_id=r.id) }}">
                                                     {{ forms.csrf() }}
-                                                    <button type="submit" class="btn btn-sm btn-warning">{{ _(_('استلام')) }}</button>
+                                                    <button type="submit" class="btn btn-sm btn-warning">{{ _(_('Ø§Ø³ØªÙ„Ø§Ù…')) }}</button>
                                                 </form>
                                                 {% endif %}
-                                                <a class="btn btn-sm btn-primary" href="{{ url_for('lab.worklist_request', request_id=r.id) }}">{{ _(_('إدخال النتائج')) }}</a>
-                                                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('lab.print_request', id=r.id) }}" target="_blank">{{ _(_('طباعة')) }}</a>
+                                                <a class="btn btn-sm btn-primary" href="{{ url_for('lab.worklist_request', request_id=r.id) }}">{{ _(_('Ø¥Ø¯Ø®Ø§Ù„ Ø§Ù„Ù†ØªØ§Ø¦Ø¬')) }}</a>
+                                                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('lab.print_request', id=r.id) }}" target="_blank">{{ _(_('Ø·Ø¨Ø§Ø¹Ø©')) }}</a>
                                             </div>
                                         </td>
                                     </tr>
                                     {% endfor %}
                                 {% else %}
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">{{ _(_('لا توجد طلبات')) }}</td>
+                                        <td colspan="6" class="text-center text-muted py-4">{{ _(_('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø·Ù„Ø¨Ø§Øª')) }}</td>
                                     </tr>
                                 {% endif %}
                             </tbody>
