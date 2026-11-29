@@ -2,7 +2,7 @@
 {% from 'partials/_breadcrumbs.html' import breadcrumb_nav %}
 {% from 'partials/_module_resources.html' import module_resources with context %}
 
-{% block title %}{{ _('Ù„ÙˆØ­Ø© Ø§Ù„Ø·Ø¨ÙŠØ¨ Ø§Ù„Ø§Ø­ØªØ±Ø§ÙÙŠØ©') }}{% endblock %}
+{% block title %}{{ _('لوحة الطبيب الاحترافية') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
@@ -15,9 +15,9 @@
                         <div class="col-md-8">
                             <h1 class="mb-2 text-white floating-animation">
                                 <i class="fas fa-user-md me-3"></i>
-                                {{ _('Ù„ÙˆØ­Ø© Ø§Ù„Ø·Ø¨ÙŠØ¨ Ø§Ù„Ø§Ø­ØªØ±Ø§ÙÙŠØ©') }}
+                                {{ _('لوحة الطبيب الاحترافية') }}
                             </h1>
-                            <p class="mb-0 text-white-50 fs-5">{{ _('Ù…Ø±Ø­Ø¨Ø§Ù‹ Ø¯.') }} {{ (viewing_doctor.full_name if viewing_doctor else current_user.full_name) }} - {{ _('Ø¥Ø¯Ø§Ø±Ø© Ø·Ø¨ÙŠØ© Ù…ØªÙ‚Ø¯Ù…Ø© ÙˆÙ…ØªØ·ÙˆØ±Ø©') }}</p>
+                            <p class="mb-0 text-white-50 fs-5">{{ _('مرحباً د.') }} {{ (viewing_doctor.full_name if viewing_doctor else current_user.full_name) }} - {{ _('إدارة طبية متقدمة ومتطورة') }}</p>
                             <div class="mt-2">
                                 <small class="text-white-50">
                                     <i class="fas fa-clock me-1"></i>
@@ -30,20 +30,20 @@
                                 {% if 'reception' not in enabled_modules %}
                                 <a href="{{ url_for('doctor.patient_queue') }}#walkin-form" class="btn btn-success btn-modern">
                                     <i class="fas fa-user-plus me-2"></i>
-                                    {{ _('Ø²ÙŠØ§Ø±Ø© Ø¬Ø¯ÙŠØ¯Ø©') }}
+                                    {{ _('زيارة جديدة') }}
                                 </a>
                                 {% endif %}
                                 <a href="{{ url_for('doctor.patient_queue') }}" class="btn btn-light btn-modern pulse-animation">
                                     <i class="fas fa-stethoscope me-2"></i>
-                                    {{ _('Ø·Ø§Ø¨ÙˆØ± Ø§Ù„Ù…Ø±Ø¶Ù‰') }}
+                                    {{ _('طابور المرضى') }}
                                 </a>
                                 <a href="{{ url_for('doctor.patients') }}" class="btn btn-warning btn-modern">
                                     <i class="fas fa-users me-2"></i>
-                                    {{ _('Ø¨Ø­Ø« Ø§Ù„Ù…Ø±Ø¶Ù‰') }}
+                                    {{ _('بحث المرضى') }}
                                 </a>
                                 <button class="btn btn-outline-light btn-modern" data-bs-toggle="modal" data-bs-target="#dashboardSettingsModal">
                                     <i class="fas fa-sliders-h me-2"></i>
-                                    {{ _('ØªØ®ØµÙŠØµ Ø§Ù„Ù„ÙˆØ­Ø©') }}
+                                    {{ _('تخصيص اللوحة') }}
                                 </button>
                             </div>
                         </div>
@@ -57,19 +57,19 @@
     <ul class="nav nav-pills mb-4" id="doctorTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active fw-bold" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button" role="tab" aria-controls="stats" aria-selected="true">
-                <i class="fas fa-chart-pie me-2"></i> {{ _('Ø§Ù„Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª') }}
+                <i class="fas fa-chart-pie me-2"></i> {{ _('الإحصائيات') }}
             </button>
         </li>
         {% if has_permission('finance.view') %}
         <li class="nav-item" role="presentation">
             <button class="nav-link fw-bold" id="finance-tab" data-bs-toggle="tab" data-bs-target="#finance" type="button" role="tab" aria-controls="finance" aria-selected="false">
-                <i class="fas fa-coins me-2"></i> {{ _('Ø§Ù„Ù…Ø§Ù„ÙŠØ©') }}
+                <i class="fas fa-coins me-2"></i> {{ _('المالية') }}
             </button>
         </li>
         {% endif %}
         <li class="nav-item" role="presentation">
             <button class="nav-link fw-bold" id="info-tab" data-bs-toggle="tab" data-bs-target="#info" type="button" role="tab" aria-controls="info" aria-selected="false">
-                <i class="fas fa-info-circle me-2"></i> {{ _('Ù…Ø¹Ù„ÙˆÙ…Ø§Øª Ø§Ù„Ø¯ÙˆØ±') }}
+                <i class="fas fa-info-circle me-2"></i> {{ _('معلومات الدور') }}
             </button>
         </li>
     </ul>
@@ -85,7 +85,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø²ÙŠØ§Ø±Ø§Øª Ø§Ù„ÙŠÙˆÙ…') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('زيارات اليوم') }}</div>
                                     <div class="h2 mb-0 fw-bold gradient-text"><span data-stat="today-visits">{{ stats.today_visits or 0 }}</span></div>
                                 </div>
                                 <div class="icon-circle bg-primary bg-opacity-10 text-primary">
@@ -101,7 +101,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø²ÙŠØ§Ø±Ø§Øª Ù…ÙƒØªÙ…Ù„Ø©') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('زيارات مكتملة') }}</div>
                                     <div class="h2 mb-0 fw-bold gradient-text"><span data-stat="completed">{{ stats.completed_today or 0 }}</span></div>
                                 </div>
                                 <div class="icon-circle bg-success bg-opacity-10 text-success">
@@ -117,7 +117,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø²ÙŠØ§Ø±Ø§Øª Ù…Ø¹Ù„Ù‚Ø©') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('زيارات معلقة') }}</div>
                                     <div class="h2 mb-0 fw-bold gradient-text"><span data-stat="waiting">{{ stats.pending_visits or 0 }}</span></div>
                                 </div>
                                 <div class="icon-circle bg-warning bg-opacity-10 text-warning-emphasis">
@@ -133,7 +133,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„ÙŠÙˆÙ…') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('الوصفات اليوم') }}</div>
                                     <div class="h2 mb-0 fw-bold gradient-text"><span data-stat="prescriptions">{{ stats.prescriptions_today or 0 }}</span></div>
                                 </div>
                                 <div class="icon-circle bg-info bg-opacity-10 text-info">
@@ -154,10 +154,10 @@
                         <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-user-injured me-2"></i>
-                                {{ _('Ø§Ù„Ù…Ø±Ø¶Ù‰ Ø§Ù„Ù‚Ø§Ø¯Ù…ÙˆÙ†') }}
+                                {{ _('المرضى القادمون') }}
                             </h5>
                             <a href="{{ url_for('doctor.patient_queue') }}" class="btn btn-sm btn-outline-primary rounded-pill">
-                                {{ _('Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„') }}
+                                {{ _('عرض الكل') }}
                             </a>
                         </div>
                         <div class="card-body">
@@ -166,10 +166,10 @@
                                 <table class="table table-hover align-middle">
                                     <thead class="table-light">
                                         <tr>
-                                            <th>{{ _('Ø§Ù„Ù…Ø±ÙŠØ¶') }}</th>
-                                            <th>{{ _('Ø§Ù„ÙˆÙ‚Øª') }}</th>
-                                            <th>{{ _('Ø§Ù„Ù†ÙˆØ¹') }}</th>
-                                            <th>{{ _('Ø§Ù„Ø¥Ø¬Ø±Ø§Ø¡') }}</th>
+                                            <th>{{ _('المريض') }}</th>
+                                            <th>{{ _('الوقت') }}</th>
+                                            <th>{{ _('النوع') }}</th>
+                                            <th>{{ _('الإجراء') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -194,7 +194,7 @@
                                             </td>
                                             <td>
                                                 <a href="{{ url_for('doctor.patient_queue') }}" class="btn btn-sm btn-primary">
-                                                    <i class="fas fa-stethoscope"></i> {{ _('ÙØ­Øµ') }}
+                                                    <i class="fas fa-stethoscope"></i> {{ _('فحص') }}
                                                 </a>
                                             </td>
                                         </tr>
@@ -205,7 +205,7 @@
                             {% else %}
                             <div class="text-center py-5 text-muted">
                                 <i class="fas fa-user-slash fa-3x mb-3 opacity-50"></i>
-                                <p>{{ _('Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ù…Ø±Ø¶Ù‰ ÙÙŠ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø± Ø­Ø§Ù„ÙŠØ§Ù‹') }}</p>
+                                <p>{{ _('لا يوجد مرضى في الانتظار حالياً') }}</p>
                             </div>
                             {% endif %}
                         </div>
@@ -219,22 +219,22 @@
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-bolt me-2"></i>
-                                {{ _('Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø³Ø±ÙŠØ¹Ø©') }}
+                                {{ _('إجراءات سريعة') }}
                             </h5>
                         </div>
                         <div class="card-body">
                             <div class="d-grid gap-2">
                                 <a href="{{ url_for('doctor.patient_queue') }}" class="btn btn-outline-primary text-start p-3 hover-scale">
                                     <i class="fas fa-list-ol me-2 fa-lg"></i>
-                                    {{ _('Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø·Ø§Ø¨ÙˆØ±') }}
+                                    {{ _('إدارة الطابور') }}
                                 </a>
                                 <a href="{{ url_for('doctor.patients') }}" class="btn btn-outline-info text-start p-3 hover-scale">
                                     <i class="fas fa-users me-2 fa-lg"></i>
-                                    {{ _('Ø¨Ø­Ø« Ø§Ù„Ù…Ø±Ø¶Ù‰') }}
+                                    {{ _('بحث المرضى') }}
                                 </a>
                                 <a href="{{ url_for('doctor.prescriptions') }}" class="btn btn-outline-success text-start p-3 hover-scale">
                                     <i class="fas fa-file-prescription me-2 fa-lg"></i>
-                                    {{ _('Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„Ø·Ø¨ÙŠØ©') }}
+                                    {{ _('الوصفات الطبية') }}
                                 </a>
                             </div>
                         </div>
@@ -245,27 +245,27 @@
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-signature me-2"></i>
-                                {{ _('Ø§Ù„ØªÙˆÙ‚ÙŠØ¹ Ø§Ù„Ø±Ù‚Ù…ÙŠ') }}
+                                {{ _('التوقيع الرقمي') }}
                             </h5>
                         </div>
                         <div class="card-body text-center">
                             {% if current_user.digital_signature %}
                                 <div class="signature-preview mb-3 p-2 border rounded bg-light">
-                                    <img src="{{ current_user.digital_signature }}" alt="{{ _('Ø§Ù„ØªÙˆÙ‚ÙŠØ¹') }}" class="img-fluid" style="max-height: 80px;">
+                                    <img src="{{ current_user.digital_signature }}" alt="{{ _('التوقيع') }}" class="img-fluid" style="max-height: 80px;">
                                 </div>
                                 <div class="alert alert-success py-2 mb-2">
-                                    <i class="fas fa-check-circle me-1"></i> {{ _('Ø§Ù„ØªÙˆÙ‚ÙŠØ¹ Ù…ÙØ¹Ù„') }}
+                                    <i class="fas fa-check-circle me-1"></i> {{ _('التوقيع مفعل') }}
                                 </div>
                                 <a href="{{ url_for('auth.profile') }}" class="btn btn-sm btn-outline-secondary w-100">
-                                    {{ _('ØªØ­Ø¯ÙŠØ« Ø§Ù„ØªÙˆÙ‚ÙŠØ¹') }}
+                                    {{ _('تحديث التوقيع') }}
                                 </a>
                             {% else %}
                                 <div class="mb-3 text-muted">
                                     <i class="fas fa-file-signature fa-3x opacity-50"></i>
-                                    <p class="mt-2 small">{{ _('Ù„Ù… ÙŠØªÙ… Ø¥Ø¹Ø¯Ø§Ø¯ ØªÙˆÙ‚ÙŠØ¹ Ø±Ù‚Ù…ÙŠ Ø¨Ø¹Ø¯') }}</p>
+                                    <p class="mt-2 small">{{ _('لم يتم إعداد توقيع رقمي بعد') }}</p>
                                 </div>
                                 <a href="{{ url_for('auth.profile') }}" class="btn btn-primary w-100 pulse-animation">
-                                    <i class="fas fa-plus me-1"></i> {{ _('Ø¥Ø¶Ø§ÙØ© ØªÙˆÙ‚ÙŠØ¹') }}
+                                    <i class="fas fa-plus me-1"></i> {{ _('إضافة توقيع') }}
                                 </a>
                             {% endif %}
                         </div>
@@ -281,7 +281,7 @@
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-brain me-2"></i>
-                                {{ _('Ø¯Ø¹Ù… Ø§Ù„Ù‚Ø±Ø§Ø± Ø§Ù„Ø³Ø±ÙŠØ±ÙŠ') }}
+                                {{ _('دعم القرار السريري') }}
                             </h5>
                         </div>
                         <div class="card-body">
@@ -295,7 +295,7 @@
                                     {% endfor %}
                                 </ul>
                             {% else %}
-                                <div class="text-muted">{{ _('Ù„Ø§ ØªÙˆØ¬Ø¯ ØªÙˆØµÙŠØ§Øª Ø­Ø§Ù„ÙŠØ§Ù‹') }}</div>
+                                <div class="text-muted">{{ _('لا توجد توصيات حالياً') }}</div>
                             {% endif %}
                         </div>
                     </div>
@@ -305,18 +305,18 @@
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-chart-line me-2"></i>
-                                {{ _('Ø§Ù„ØªØ­Ù„ÙŠÙ„Ø§Øª ÙˆØ§Ù„ØªØ­Ø³ÙŠÙ†Ø§Øª') }}
+                                {{ _('التحليلات والتحسينات') }}
                             </h5>
                         </div>
                         <div class="card-body">
                             {% if stats.medical_analytics %}
                                 <div class="mb-3">
-                                    <div class="small text-muted">{{ _('Ù…Ø¹Ø¯Ù„ Ø§Ù„Ø¥Ù†Ø¬Ø§Ø²') }}</div>
+                                    <div class="small text-muted">{{ _('معدل الإنجاز') }}</div>
                                     <div class="fw-bold">{{ stats.medical_analytics.completion_rate }}%</div>
                                 </div>
                                 <div class="mb-3">
-                                    <div class="small text-muted">{{ _('Ù…ØªÙˆØ³Ø· Ù…Ø¯Ø© Ø§Ù„Ø²ÙŠØ§Ø±Ø©') }}</div>
-                                    <div class="fw-bold">{{ stats.medical_analytics.avg_visit_duration }} {{ _('Ø¯Ù‚ÙŠÙ‚Ø©') }}</div>
+                                    <div class="small text-muted">{{ _('متوسط مدة الزيارة') }}</div>
+                                    <div class="fw-bold">{{ stats.medical_analytics.avg_visit_duration }} {{ _('دقيقة') }}</div>
                                 </div>
                             {% endif %}
                             {% if stats.workflow_optimizations %}
@@ -329,7 +329,7 @@
                                     {% endfor %}
                                 </ul>
                             {% else %}
-                                <div class="text-muted">{{ _('Ù„Ø§ ØªÙˆØ¬Ø¯ ØªØ­Ø³ÙŠÙ†Ø§Øª Ù…Ù‚ØªØ±Ø­Ø© Ø­Ø§Ù„ÙŠØ§Ù‹') }}</div>
+                                <div class="text-muted">{{ _('لا توجد تحسينات مقترحة حالياً') }}</div>
                             {% endif %}
                         </div>
                     </div>
@@ -348,7 +348,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø¥ÙŠØ±Ø§Ø¯ Ø§Ù„Ø·Ø¨ÙŠØ¨ Ø§Ù„ÙŠÙˆÙ…') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('إيراد الطبيب اليوم') }}</div>
                                     <div class="h3 mb-0 fw-bold gradient-text">{{ stats.doctor_earnings_today|round(2) }} </div>
                                 </div>
                                 <div class="icon-circle bg-primary bg-opacity-10 text-primary">
@@ -363,7 +363,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø¥ÙŠØ±Ø§Ø¯ Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('إيراد الأسبوع') }}</div>
                                     <div class="h3 mb-0 fw-bold gradient-text">{{ stats.doctor_earnings_week|round(2) }}</div>
                                 </div>
                                 <div class="icon-circle bg-success bg-opacity-10 text-success">
@@ -378,7 +378,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-between align-items-center">
                                 <div>
-                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('Ø¥ÙŠØ±Ø§Ø¯ Ø§Ù„Ø´Ù‡Ø±') }}</div>
+                                    <div class="text-uppercase text-muted small fw-bold mb-2">{{ _('إيراد الشهر') }}</div>
                                     <div class="h3 mb-0 fw-bold gradient-text">{{ stats.doctor_earnings_month|round(2) }}</div>
                                 </div>
                                 <div class="icon-circle bg-info bg-opacity-10 text-info">
@@ -400,23 +400,23 @@
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-primary fw-bold">
                                 <i class="fas fa-info-circle me-2"></i>
-                                {{ _('Ø§Ù„ÙˆØ¸Ø§Ø¦Ù Ø§Ù„Ø·Ø¨ÙŠØ© Ø§Ù„Ø§Ø­ØªØ±Ø§ÙÙŠØ©') }}
+                                {{ _('الوظائف الطبية الاحترافية') }}
                             </h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-6">
                                     <ul class="list-unstyled mb-0">
-                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„ØªØ´Ø®ÙŠØµ Ø§Ù„Ø·Ø¨ÙŠ:') }}</strong> {{ _('ÙØ­Øµ ÙˆØªØ´Ø®ÙŠØµ Ø§Ù„Ù…Ø±Ø¶Ù‰ Ø§Ù„Ù…Ø®ØµØµÙŠÙ† Ù„Ù‡') }}</li>
-                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„ÙˆØµÙØ§Øª Ø§Ù„Ø·Ø¨ÙŠØ©:') }}</strong> {{ _('ÙƒØªØ§Ø¨Ø© ÙˆØµÙØ§Øª Ø¥Ù„ÙƒØªØ±ÙˆÙ†ÙŠØ© Ù…ØªÙ‚Ø¯Ù…Ø©') }}</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„ÙØ­ÙˆØµØ§Øª:') }}</strong> {{ _('Ø·Ù„Ø¨ ØªØ­Ø§Ù„ÙŠÙ„ ÙˆØ£Ø´Ø¹Ø© Ø­Ø³Ø¨ Ø§Ù„Ø­Ø§Ø¬Ø©') }}</li>
+                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('التشخيص الطبي:') }}</strong> {{ _('فحص وتشخيص المرضى المخصصين له') }}</li>
+                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('الوصفات الطبية:') }}</strong> {{ _('كتابة وصفات إلكترونية متقدمة') }}</li>
+                                        <li><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('الفحوصات:') }}</strong> {{ _('طلب تحاليل وأشعة حسب الحاجة') }}</li>
                                     </ul>
                                 </div>
                                 <div class="col-md-6">
                                     <ul class="list-unstyled mb-0">
-                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„Ø³Ø¬Ù„ Ø§Ù„Ø·Ø¨ÙŠ:') }}</strong> {{ _('Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„ØªØ§Ø±ÙŠØ® Ø§Ù„Ø·Ø¨ÙŠ Ù„Ù„Ù…Ø±ÙŠØ¶') }}</li>
-                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„Ø¹Ù„Ø§Ø¬:') }}</strong> {{ _('Ø¥Ø¯Ø§Ø±Ø© Ø®Ø·Ø© Ø§Ù„Ø¹Ù„Ø§Ø¬ ÙˆØ§Ù„Ù…ØªØ§Ø¨Ø¹Ø©') }}</li>
-                                        <li><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('Ø§Ù„ØªÙ‚Ø§Ø±ÙŠØ±:') }}</strong> {{ _('Ø·Ø¨Ø§Ø¹Ø© Ø§Ù„ØªÙ‚Ø§Ø±ÙŠØ± Ø§Ù„Ø·Ø¨ÙŠØ©') }}</li>
+                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('السجل الطبي:') }}</strong> {{ _('مراجعة التاريخ الطبي للمريض') }}</li>
+                                        <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('العلاج:') }}</strong> {{ _('إدارة خطة العلاج والمتابعة') }}</li>
+                                        <li><i class="fas fa-check-circle text-success me-2"></i> <strong>{{ _('التقارير:') }}</strong> {{ _('طباعة التقارير الطبية') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -432,15 +432,15 @@
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{{ _('ØªØ®ØµÙŠØµ Ø§Ù„Ù„ÙˆØ­Ø©') }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Ø¥ØºÙ„Ø§Ù‚') }}"></button>
+                <h5 class="modal-title">{{ _('تخصيص اللوحة') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
             </div>
             <div class="modal-body">
                 <div id="dashboardSettingsList"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('Ø¥ØºÙ„Ø§Ù‚') }}</button>
-                <button type="button" class="btn btn-primary" id="saveDashboardSettings">{{ _('Ø­ÙØ¸') }}</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إغلاق') }}</button>
+                <button type="button" class="btn btn-primary" id="saveDashboardSettings">{{ _('حفظ') }}</button>
             </div>
         </div>
     </div>

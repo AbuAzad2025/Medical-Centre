@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T22:10:49.178800+00:00",
+  "generated_at": "2026-11-29T22:32:56.427271+00:00",
   "base_url": "http://localhost:8010",
   "methodology": {
     "login": "/auth/login with per-tenant admin_<package_slug> / REDACTED_AUDIT_PASSWORD and explicit tenant slug selection",
@@ -74,26 +74,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-private-doctor-clinic/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -222,11 +205,7 @@
           "title": "الإحالات"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 2,
@@ -285,26 +264,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-doctor-clinic-reception/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -468,11 +430,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 3,
@@ -535,26 +493,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-doctor-clinic-full/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -693,8 +634,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-doctor-clinic-full/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-doctor-clinic-full/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -714,8 +655,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-doctor-clinic-full/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-doctor-clinic-full/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/medications",
@@ -858,11 +799,7 @@
           "title": "سجل التدقيق"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 4,
@@ -921,26 +858,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-small-clinic/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -1104,11 +1024,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 5,
@@ -1168,26 +1084,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-clinic-with-lab/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -1326,8 +1225,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-clinic-with-lab/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-clinic-with-lab/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -1347,8 +1246,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-clinic-with-lab/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-clinic-with-lab/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/reception/",
@@ -1386,11 +1285,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 6,
@@ -1450,26 +1345,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-clinic-with-radiology/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -1668,11 +1546,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 7,
@@ -1733,26 +1607,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-clinic-with-lab-radiology/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -1891,8 +1748,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-clinic-with-lab-radiology/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-clinic-with-lab-radiology/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -1912,8 +1769,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-clinic-with-lab-radiology/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-clinic-with-lab-radiology/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/radiology/",
@@ -1986,11 +1843,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 8,
@@ -2105,8 +1958,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-standalone-lab/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-standalone-lab/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -2126,8 +1979,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-standalone-lab/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-standalone-lab/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/what-if/",
@@ -2242,26 +2095,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-lab-with-reception/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -2365,8 +2201,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-lab-with-reception/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-lab-with-reception/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -2386,8 +2222,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-lab-with-reception/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-lab-with-reception/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/reception/",
@@ -2461,9 +2297,8 @@
         }
       ],
       "issue_counts": {
-        "bad_status": 2,
-        "console_error": 2,
-        "error_marker": 1
+        "bad_status": 1,
+        "console_error": 1
       }
     },
     {
@@ -2716,26 +2551,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-radiology-with-reception/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -2935,9 +2753,8 @@
         }
       ],
       "issue_counts": {
-        "bad_status": 2,
-        "console_error": 2,
-        "error_marker": 1
+        "bad_status": 1,
+        "console_error": 1
       }
     },
     {
@@ -3053,8 +2870,8 @@
           "path": "/barcode/registry",
           "module": "inventory",
           "status": 200,
-          "final_url": "/t/pkg-standalone-pharmacy/medication/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-standalone-pharmacy/barcode/registry",
+          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
         },
         {
           "path": "/medications",
@@ -3701,8 +3518,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-urgent-care/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-urgent-care/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -3722,8 +3539,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-urgent-care/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-urgent-care/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/nurse/",
@@ -3983,8 +3800,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-diagnostic-center/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-diagnostic-center/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -4004,8 +3821,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-diagnostic-center/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-diagnostic-center/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/radiology/",
@@ -4179,26 +3996,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-community-clinic/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -4337,8 +4137,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-community-clinic/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-community-clinic/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -4358,8 +4158,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-community-clinic/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-community-clinic/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/nurse/",
@@ -4502,11 +4302,7 @@
           "title": "سجل التدقيق"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 18,
@@ -4567,26 +4363,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-nursing-home/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -4690,8 +4469,8 @@
           "path": "/barcode/registry",
           "module": "inventory",
           "status": 200,
-          "final_url": "/t/pkg-nursing-home/reception/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-nursing-home/barcode/registry",
+          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
         },
         {
           "path": "/nurse/",
@@ -4799,11 +4578,7 @@
           "title": "قائمة المرضى - الاستقبال"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 19,
@@ -4869,26 +4644,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-multi-department-center/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -5062,8 +4820,8 @@
           "path": "/barcode/registry",
           "module": "inventory",
           "status": 200,
-          "final_url": "/t/pkg-multi-department-center/reception/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-multi-department-center/barcode/registry",
+          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
         },
         {
           "path": "/lab/",
@@ -5076,8 +4834,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-multi-department-center/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-multi-department-center/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -5097,8 +4855,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-multi-department-center/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-multi-department-center/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/nurse/",
@@ -5276,11 +5034,7 @@
           "title": "سجل التدقيق"
         }
       ],
-      "issue_counts": {
-        "bad_status": 1,
-        "error_marker": 1,
-        "console_error": 1
-      }
+      "issue_counts": {}
     },
     {
       "version_id": 20,
@@ -5347,26 +5101,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-polyclinic/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -5540,8 +5277,8 @@
           "path": "/barcode/registry",
           "module": "inventory",
           "status": 200,
-          "final_url": "/t/pkg-polyclinic/reception/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-polyclinic/barcode/registry",
+          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
         },
         {
           "path": "/lab/",
@@ -5554,8 +5291,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-polyclinic/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-polyclinic/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -5575,8 +5312,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-polyclinic/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-polyclinic/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/nurse/",
@@ -5860,9 +5597,8 @@
         }
       ],
       "issue_counts": {
-        "bad_status": 6,
-        "error_marker": 1,
-        "console_error": 6
+        "bad_status": 5,
+        "console_error": 5
       }
     },
     {
@@ -5932,26 +5668,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-hospital/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -6153,8 +5872,8 @@
           "path": "/barcode/registry",
           "module": "inventory",
           "status": 200,
-          "final_url": "/t/pkg-hospital/reception/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-hospital/barcode/registry",
+          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
         },
         {
           "path": "/lab/",
@@ -6167,8 +5886,8 @@
           "path": "/lab/tests",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-hospital/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-hospital/lab/worklist",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/lab/quality",
@@ -6188,8 +5907,8 @@
           "path": "/lab/results",
           "module": "lab",
           "status": 200,
-          "final_url": "/t/pkg-hospital/lab/dashboard",
-          "title": "لوحة تحكم المدير النظام"
+          "final_url": "/t/pkg-hospital/lab/worklist?status=DONE_TODAY",
+          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
         },
         {
           "path": "/nurse/",
@@ -6473,9 +6192,8 @@
         }
       ],
       "issue_counts": {
-        "bad_status": 7,
-        "error_marker": 1,
-        "console_error": 7
+        "bad_status": 6,
+        "console_error": 6
       }
     },
     {
@@ -6547,26 +6265,9 @@
         {
           "path": "/booking/dashboard",
           "module": "appointments",
-          "status": 500,
+          "status": 200,
           "final_url": "/t/pkg-billing-only/booking/dashboard",
-          "title": "",
-          "issues": {
-            "bad_status": [
-              {
-                "status": 500,
-                "path": "/booking/dashboard"
-              }
-            ],
-            "error_marker": [
-              "Internal Server Error"
-            ],
-            "console_error": [
-              [
-                "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-              ]
-            ]
-          },
-          "issue_count": 3
+          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
         },
         {
           "path": "/booking/create",
@@ -6661,9 +6362,8 @@
         }
       ],
       "issue_counts": {
-        "bad_status": 2,
-        "console_error": 2,
-        "error_marker": 1
+        "bad_status": 1,
+        "console_error": 1
       }
     },
     {
@@ -6815,8 +6515,7 @@
     "login_failures": [],
     "pages_walked": 807,
     "status_counts": {
-      "200": 773,
-      "500": 15,
+      "200": 788,
       "403": 18,
       "404": 1
     },
@@ -6824,66 +6523,10 @@
       {
         "id": "bad_status",
         "description": "HTTP status other than 200/302 on a non-parameterised page",
-        "tenants_affected": 20,
-        "occurrences": 34,
+        "tenants_affected": 10,
+        "occurrences": 19,
         "source_hint": "app/shared/nav_resolver.py:221-234 (/doctor/settings 403); routes/patient_portal.py:159,192,267,373,475,498 (patient-only role guard); app_factory.py:1254 + app/core/platform_capabilities.py:55-59 (/sso/config 404)",
         "examples": [
-          {
-            "package": "private_doctor_clinic",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "doctor_clinic_reception",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "doctor_clinic_full",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "small_clinic",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "clinic_with_lab",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "clinic_with_radiology",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
-            "package": "clinic_with_lab_radiology",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
           {
             "package": "standalone_lab",
             "path": "/doctor/settings",
@@ -6901,14 +6544,6 @@
             }
           },
           {
-            "package": "lab_with_reception",
-            "path": "/booking/dashboard",
-            "detail": {
-              "status": 500,
-              "path": "/booking/dashboard"
-            }
-          },
-          {
             "package": "standalone_radiology",
             "path": "/doctor/settings",
             "detail": {
@@ -6922,6 +6557,70 @@
             "detail": {
               "status": 403,
               "path": "/doctor/settings"
+            }
+          },
+          {
+            "package": "standalone_pharmacy",
+            "path": "/doctor/settings",
+            "detail": {
+              "status": 403,
+              "path": "/doctor/settings"
+            }
+          },
+          {
+            "package": "diagnostic_center",
+            "path": "/doctor/settings",
+            "detail": {
+              "status": 403,
+              "path": "/doctor/settings"
+            }
+          },
+          {
+            "package": "polyclinic",
+            "path": "/portal/",
+            "detail": {
+              "status": 403,
+              "path": "/portal/"
+            }
+          },
+          {
+            "package": "polyclinic",
+            "path": "/portal/bills",
+            "detail": {
+              "status": 403,
+              "path": "/portal/bills"
+            }
+          },
+          {
+            "package": "polyclinic",
+            "path": "/portal/feedback",
+            "detail": {
+              "status": 403,
+              "path": "/portal/feedback"
+            }
+          },
+          {
+            "package": "polyclinic",
+            "path": "/portal/settings",
+            "detail": {
+              "status": 403,
+              "path": "/portal/settings"
+            }
+          },
+          {
+            "package": "polyclinic",
+            "path": "/portal/dashboard",
+            "detail": {
+              "status": 403,
+              "path": "/portal/dashboard"
+            }
+          },
+          {
+            "package": "hospital",
+            "path": "/sso/config",
+            "detail": {
+              "status": 404,
+              "path": "/sso/config"
             }
           }
         ]
@@ -6929,59 +6628,10 @@
       {
         "id": "console_error",
         "description": "Browser console error / uncaught page exception",
-        "tenants_affected": 20,
-        "occurrences": 34,
+        "tenants_affected": 10,
+        "occurrences": 19,
         "source_hint": "resource load failures for 403/404 pages: app/shared/nav_resolver.py:221-234; routes/patient_portal.py:159/192/267; app/core/platform_capabilities.py:55-59",
         "examples": [
-          {
-            "package": "private_doctor_clinic",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "doctor_clinic_reception",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "doctor_clinic_full",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "small_clinic",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "clinic_with_lab",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "clinic_with_radiology",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
-            "package": "clinic_with_lab_radiology",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
           {
             "package": "standalone_lab",
             "path": "/doctor/settings",
@@ -6997,13 +6647,6 @@
             ]
           },
           {
-            "package": "lab_with_reception",
-            "path": "/booking/dashboard",
-            "detail": [
-              "console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
-            ]
-          },
-          {
             "package": "standalone_radiology",
             "path": "/doctor/settings",
             "detail": [
@@ -7016,79 +6659,66 @@
             "detail": [
               "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
             ]
-          }
-        ]
-      },
-      {
-        "id": "error_marker",
-        "description": "Server-error marker rendered in the page body",
-        "tenants_affected": 15,
-        "occurrences": 15,
-        "source_hint": "routes/* error handlers",
-        "examples": [
-          {
-            "package": "private_doctor_clinic",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
           },
           {
-            "package": "doctor_clinic_reception",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "standalone_pharmacy",
+            "path": "/doctor/settings",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "doctor_clinic_full",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "diagnostic_center",
+            "path": "/doctor/settings",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "small_clinic",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "polyclinic",
+            "path": "/portal/",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "clinic_with_lab",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "polyclinic",
+            "path": "/portal/bills",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "clinic_with_radiology",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "polyclinic",
+            "path": "/portal/feedback",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "clinic_with_lab_radiology",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "polyclinic",
+            "path": "/portal/settings",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "lab_with_reception",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "polyclinic",
+            "path": "/portal/dashboard",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 403 (FORBIDDEN)"
+            ]
           },
           {
-            "package": "radiology_with_reception",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
-          },
-          {
-            "package": "community_clinic",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
-          },
-          {
-            "package": "nursing_home",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
-          },
-          {
-            "package": "multi_department_center",
-            "path": "/booking/dashboard",
-            "detail": "Internal Server Error"
+            "package": "hospital",
+            "path": "/sso/config",
+            "detail": [
+              "console: Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+            ]
           }
         ]
       }
     ],
-    "duration_seconds": 968.6
+    "duration_seconds": 733.8
   }
 }

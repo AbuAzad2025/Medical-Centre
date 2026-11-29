@@ -1,39 +1,39 @@
 {% extends "base.html" %}
 {% from 'partials/_module_resources.html' import module_resources with context %}
-{% block title %}{{ _('Ù„ÙˆØ­Ø© ØªØ­ÙƒÙ… Ø§Ù„ØµÙŠØ¯Ù„ÙŠØ©') }}{% endblock %}
+{% block title %}{{ _('لوحة تحكم الصيدلية') }}{% endblock %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h4 class="mb-0"><i class="fas fa-pills me-2"></i>{{ _('Ù„ÙˆØ­Ø© ØªØ­ÙƒÙ… Ø§Ù„ØµÙŠØ¯Ù„ÙŠØ©') }}</h4>
+    <h4 class="mb-0"><i class="fas fa-pills me-2"></i>{{ _('لوحة تحكم الصيدلية') }}</h4>
     <a href="{{ url_for('medication.pos') }}" class="btn btn-success">
-        <i class="fas fa-cash-register me-1"></i>{{ _('Ù†Ù‚Ø·Ø© Ø§Ù„Ø¨ÙŠØ¹') }}
+        <i class="fas fa-cash-register me-1"></i>{{ _('نقطة البيع') }}
     </a>
 </div>
 <div class="row g-3 mb-4">
     <div class="col-md-3">
         <div class="card card-stat bg-primary">
             <div class="icon-bg"><i class="fas fa-pills"></i></div>
-            <h6>{{ _('Ø§Ù„Ø£Ø¯ÙˆÙŠØ©') }}</h6>
+            <h6>{{ _('الأدوية') }}</h6>
             <h3>{{ medications_count }}</h3>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card card-stat bg-warning">
             <div class="icon-bg"><i class="fas fa-exclamation-triangle"></i></div>
-            <h6>{{ _('Ù…Ù†Ø®ÙØ¶Ø© Ø§Ù„Ù…Ø®Ø²ÙˆÙ†') }}</h6>
+            <h6>{{ _('منخفضة المخزون') }}</h6>
             <h3>{{ low_stock_count }}</h3>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card card-stat bg-success">
             <div class="icon-bg"><i class="fas fa-prescription-bottle-alt"></i></div>
-            <h6>{{ _('Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙŠÙˆÙ…') }}</h6>
+            <h6>{{ _('مبيعات اليوم') }}</h6>
             <h3>{{ today_sales }} â‚ª</h3>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card card-stat bg-info">
             <div class="icon-bg"><i class="fas fa-calendar-alt"></i></div>
-            <h6>{{ _('Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„Ø´Ù‡Ø±') }}</h6>
+            <h6>{{ _('مبيعات الشهر') }}</h6>
             <h3>{{ month_sales }} â‚ª</h3>
         </div>
     </div>
@@ -42,12 +42,12 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header bg-white d-flex justify-content-between">
-                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>{{ _('Ø£Ø¯ÙˆÙŠØ© Ù…Ù†Ø®ÙØ¶Ø© Ø§Ù„Ù…Ø®Ø²ÙˆÙ†') }}</h5>
-                <a href="{{ url_for('medication.stock_alerts') }}" class="btn btn-sm btn-outline-warning">{{ _('Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„') }}</a>
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>{{ _('أدوية منخفضة المخزون') }}</h5>
+                <a href="{{ url_for('medication.stock_alerts') }}" class="btn btn-sm btn-outline-warning">{{ _('عرض الكل') }}</a>
             </div>
             <div class="card-body p-0 table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>{{ _('Ø§Ù„Ø¯ÙˆØ§Ø¡') }}</th><th>{{ _('Ø§Ù„Ù…Ø®Ø²ÙˆÙ†') }}</th><th>{{ _('Ø§Ù„Ø­Ø¯ Ø§Ù„Ø£Ø¯Ù†Ù‰') }}</th></tr></thead>
+                    <thead><tr><th>{{ _('الدواء') }}</th><th>{{ _('المخزون') }}</th><th>{{ _('الحد الأدنى') }}</th></tr></thead>
                     <tbody>
                     {% for m in low_stock_list %}
                     <tr>
@@ -56,7 +56,7 @@
                         <td>{{ m.minimum_stock }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="3" class="text-center text-muted">{{ _('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø£Ø¯ÙˆÙŠØ© Ù…Ù†Ø®ÙØ¶Ø© Ø§Ù„Ù…Ø®Ø²ÙˆÙ†') }}</td></tr>
+                    <tr><td colspan="3" class="text-center text-muted">{{ _('لا توجد أدوية منخفضة المخزون') }}</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>
@@ -66,12 +66,12 @@
     <div class="col-md-6">
         <div class="card">
             <div class="card-header bg-white d-flex justify-content-between">
-                <h5 class="mb-0"><i class="fas fa-prescription me-2"></i>{{ _('Ø±ÙˆØ´ØªØ§Øª ÙÙŠ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±') }}</h5>
-                <a href="{{ url_for('medication.prescriptions') }}" class="btn btn-sm btn-outline-primary">{{ _('Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„') }}</a>
+                <h5 class="mb-0"><i class="fas fa-prescription me-2"></i>{{ _('روشتات في الانتظار') }}</h5>
+                <a href="{{ url_for('medication.prescriptions') }}" class="btn btn-sm btn-outline-primary">{{ _('عرض الكل') }}</a>
             </div>
             <div class="card-body p-0 table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>{{ _('Ø§Ù„Ù…Ø±ÙŠØ¶') }}</th><th>{{ _('Ø§Ù„Ø­Ø§Ù„Ø©') }}</th><th>{{ _('Ø§Ù„ØªØ§Ø±ÙŠØ®') }}</th></tr></thead>
+                    <thead><tr><th>{{ _('المريض') }}</th><th>{{ _('الحالة') }}</th><th>{{ _('التاريخ') }}</th></tr></thead>
                     <tbody>
                     {% for rx in pending_prescriptions %}
                     <tr>
@@ -80,7 +80,7 @@
                         <td class="small text-muted">{{ rx.created_at.strftime('%Y-%m-%d') if rx.created_at else '-' }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="3" class="text-center text-muted">{{ _('Ù„Ø§ ØªÙˆØ¬Ø¯ Ø±ÙˆØ´ØªØ§Øª ÙÙŠ Ø§Ù„Ø§Ù†ØªØ¸Ø§Ø±') }}</td></tr>
+                    <tr><td colspan="3" class="text-center text-muted">{{ _('لا توجد روشتات في الانتظار') }}</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>
@@ -92,12 +92,12 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header bg-white d-flex justify-content-between">
-                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>{{ _('Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙŠÙˆÙ…') }}</h5>
-                <a href="{{ url_for('medication.sales_history') }}" class="btn btn-sm btn-outline-info">{{ _('Ø¹Ø±Ø¶ Ø§Ù„ÙƒÙ„') }}</a>
+                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>{{ _('مبيعات اليوم') }}</h5>
+                <a href="{{ url_for('medication.sales_history') }}" class="btn btn-sm btn-outline-info">{{ _('عرض الكل') }}</a>
             </div>
             <div class="card-body p-0 table-responsive">
                 <table class="table table-hover mb-0">
-                    <thead><tr><th>#</th><th>{{ _('Ø§Ù„Ù…Ø±ÙŠØ¶') }}</th><th>{{ _('Ø§Ù„Ù‚ÙŠÙ…Ø©') }}</th><th>{{ _('Ø§Ù„ÙˆÙ‚Øª') }}</th></tr></thead>
+                    <thead><tr><th>#</th><th>{{ _('المريض') }}</th><th>{{ _('القيمة') }}</th><th>{{ _('الوقت') }}</th></tr></thead>
                     <tbody>
                     {% for s in recent_sales %}
                     <tr>
@@ -107,7 +107,7 @@
                         <td class="small text-muted">{{ s.created_at.strftime('%H:%M') if s.created_at else '-' }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="4" class="text-center text-muted">{{ _('Ù„Ø§ ØªÙˆØ¬Ø¯ Ù…Ø¨ÙŠØ¹Ø§Øª Ø§Ù„ÙŠÙˆÙ…') }}</td></tr>
+                    <tr><td colspan="4" class="text-center text-muted">{{ _('لا توجد مبيعات اليوم') }}</td></tr>
                     {% endfor %}
                     </tbody>
                 </table>
@@ -119,28 +119,28 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header bg-white">
-                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>{{ _('Ø±ÙˆØ§Ø¨Ø· Ø³Ø±ÙŠØ¹Ø©') }}</h5>
+                <h5 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>{{ _('روابط سريعة') }}</h5>
             </div>
             <div class="card-body">
                 <div class="row g-2">
                     <div class="col-md-3">
                         <a href="{{ url_for('medication.pos') }}" class="btn btn-success btn-lg w-100 py-3">
-                            <i class="fas fa-cash-register fa-2x d-block mb-2"></i>{{ _('Ù†Ù‚Ø·Ø© Ø§Ù„Ø¨ÙŠØ¹') }}
+                            <i class="fas fa-cash-register fa-2x d-block mb-2"></i>{{ _('نقطة البيع') }}
                         </a>
                     </div>
                     <div class="col-md-3">
                         <a href="{{ url_for('medication.sales_history') }}" class="btn btn-info btn-lg w-100 py-3 text-white">
-                            <i class="fas fa-file-invoice fa-2x d-block mb-2"></i>{{ _('Ø§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª') }}
+                            <i class="fas fa-file-invoice fa-2x d-block mb-2"></i>{{ _('المبيعات') }}
                         </a>
                     </div>
                     <div class="col-md-3">
                         <a href="{{ url_for('medication.suppliers') }}" class="btn btn-secondary btn-lg w-100 py-3">
-                            <i class="fas fa-truck fa-2x d-block mb-2"></i>{{ _('Ø§Ù„Ù…ÙˆØ±Ø¯ÙŠÙ†') }}
+                            <i class="fas fa-truck fa-2x d-block mb-2"></i>{{ _('الموردين') }}
                         </a>
                     </div>
                     <div class="col-md-3">
                         <a href="{{ url_for('medication.purchases') }}" class="btn btn-primary btn-lg w-100 py-3">
-                            <i class="fas fa-boxes fa-2x d-block mb-2"></i>{{ _('Ø§Ù„Ù…Ø´ØªØ±ÙŠØ§Øª') }}
+                            <i class="fas fa-boxes fa-2x d-block mb-2"></i>{{ _('المشتريات') }}
                         </a>
                     </div>
                 </div>
