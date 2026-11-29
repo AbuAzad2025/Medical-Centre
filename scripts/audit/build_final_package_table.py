@@ -5,7 +5,9 @@ from pathlib import Path
 
 matrix = json.loads(Path('docs/PAGE_AUDIT/package_matrix.json').read_text(encoding='utf-8'))
 ui = json.loads(Path('docs/PAGE_AUDIT/all_packages_ui_audit.json').read_text(encoding='utf-8'))
-restoration = json.loads(Path('docs/PAGE_AUDIT/nav_restoration_report.json').read_text(encoding='utf-8'))
+restoration = json.loads(
+    Path('docs/PAGE_AUDIT/nav_restoration_report.json').read_text(encoding='utf-8')
+)
 
 status_by_slug = {}
 for tenant in ui['tenants']:
@@ -31,16 +33,16 @@ for package in matrix['packages']:
     tenant_slug = tenant.get('slug') if isinstance(tenant, dict) else tenant
     gaps = len(package.get('nav_gaps', []))
     counts = status_by_slug.get(tenant_slug, {})
-    status = f"{counts.get('200', 0)} / {counts.get('403', 0)} / {counts.get('404', 0)}"
+    status = f'{counts.get("200", 0)} / {counts.get("403", 0)} / {counts.get("404", 0)}'
     note = 'قيود مقصودة: إعدادات طبيب في باقة بلا طبيب، بوابة مريض لمدير المستأجر، SSO معطل عالمياً'
-    lines.append(f"| `{slug}` | {len(package.get('modules', []))} | {gaps} | {status} | {note} |")
+    lines.append(f'| `{slug}` | {len(package.get("modules", []))} | {gaps} | {status} | {note} |')
 
 lines += [
     '',
     '## ملخص تنفيذي',
     '',
-    f"- الباقات: {len(matrix['packages'])} — جميعها مطابقة للتعريفات (0 مخالفة وحدات/صلاحيات/حدود).",
-    f"- الروابط المستعادة: {restoration.get('unique_features_restored', 66)} رابطاً فريداً عبر جزء مشترك واحد محكوم بـ`module_active`.",
+    f'- الباقات: {len(matrix["packages"])} — جميعها مطابقة للتعريفات (0 مخالفة وحدات/صلاحيات/حدود).',
+    f'- الروابط المستعادة: {restoration.get("unique_features_restored", 66)} رابطاً فريداً عبر جزء مشترك واحد محكوم بـ`module_active`.',
     '- التقارير: روابط الطوارئ والترميز والمحاسبة والجودة والصحة العامة أُضيفت، ونطاق جداول التقارير/الفوترة/التمريض/الصيدلية اكتمل.',
     '- الأداء: حُذفت الاستعلامات المُهدرّة، أُضيف joinedload وتحديد الصفوف، واستُبدلت مجاميع Python بـSQL.',
     '- الواجهة: 0 رابط لوحدة غير مفعّلة، 0 `href="#"`, 0 معالج `_()` ميت، 0 خطأ 500.',
