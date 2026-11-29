@@ -1730,8 +1730,9 @@ class TestDataRoutes:
             # response keeps the file locked and os.remove in finally fails.
             download.close()
             assert 'users' in payload['data']
-            assert 'patients' in payload['data']
-            assert 'visits' in payload['data']
+            # Platform export must never contain tenant clinical data.
+            assert 'patients' not in payload['data']
+            assert 'visits' not in payload['data']
         finally:
             path = os.path.join('instance', filename)
             if os.path.exists(path):
