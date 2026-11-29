@@ -1,0 +1,591 @@
+{
+  "audit": "performance_and_ux_audit",
+  "generated_on": "2026-11-29",
+  "repository": "D:\\recovers\\data\\medical",
+  "scope": {
+    "routes": [
+      "routes/doctor/*.py",
+      "routes/reception/*.py",
+      "routes/lab/*.py",
+      "routes/radiology/*.py",
+      "routes/medication_routes/*.py",
+      "routes/finance.py",
+      "routes/accountant/*.py",
+      "routes/manager/*.py"
+    ],
+    "templates": [
+      "templates/{doctor,reception,lab,radiology,pharmacy,medication,finance,accountant,manager,partials,dashboards}/*.html",
+      "templates/base.html",
+      "static/css/*.css",
+      "config.py"
+    ],
+    "constraints": "Read-only on application source. This file is the only output written. No app code was modified; all fixes below are proposals."
+  },
+  "method": "Static analysis: grep for .all()/db.session.execute/limit/paginate/joinedload in routes, per-row ORM attribute access in Jinja loops, inline <style>/<script> blocks, and CSS cascade conflicts (config.py load order + !important + physical vs logical properties).",
+  "headline": {
+    "total_findings": 42,
+    "by_category": {
+      "n_plus_1": 17,
+      "unbounded_select": 9,
+      "blocking_wasted_work": 5,
+      "duplicated_inline_payload": 2,
+      "css_rtl_ltr_conflict": 9
+    },
+    "templates_with_db_session_execute_in_loops": 0,
+    "note": "No literal db.session.execute/query() calls were found inside templates (the only grep hits were the macro name payment_method_select). The ORM leaks are instead caused by templates dereferencing relationships (.patient, .doctor, .department, .journal) on rows loaded without joinedload in the route."
+  },
+  "top_10_bottlenecks_ranked": [
+    {
+      "rank": 1,
+      "id": "N1-SETTLEMENTS",
+      "title": "Monthly settlements run one DoctorPricing SELECT per visit, over an unbounded month of visits",
+      "files": [
+        "routes/manager/financial.py:86-97",
+        "routes/manager/financial.py:100-139",
+        "routes/manager/financial.py:231-295"
+      ],
+      "why": "compute_doctor_fee() re-queries DoctorPricing (ORDER BY effective_from DESC, .first()) for every visit. A month of visits for a multi-doctor clinic is hundreds-to-thousands of rows, so the page (and its CSV twin) issues N extra queries and sorts the pricing table N times. The export loop additionally dereferences v.department.name_ar, v.doctor.full_name and v.patient.full_name per row (3 more N+1s).",
+      "impact": "critical",
+      "safe_quick_win": true,
+      "fix": "Load active DoctorPricing rows for the tenant ONCE (select(...).filter(is_active, tenant_id)) into a dict keyed by (doctor_id, department_id), keeping the latest effective_from in Python; pass that dict into the fee helper. Add .options(joinedload(Visit.patient), joinedload(Visit.doctor), joinedload(Visit.department)) at lines 97 and 231 and cap the page with a date-window/pagination (or keep export unbounded but eager-loaded)."
+    },
+    {
+      "rank": 2,
+      "id": "N2-DOCTOR-DASH",
+      "title": "Admin doctor dashboard computes fees with a per-visit pricing query across three unbounded completed-visit lists",
+      "files": [
+        "routes/doctor/dashboard.py:284-311",
+        "routes/doctor/dashboard.py:313-358"
+      ],
+      "why": "compute_fee(v) issues a DoctorPricing SELECT per visit; it is called from three separate sum(...) comprehensions over today's, week's and month's completed visits. The same visits are scanned three times and each row causes a DB round-trip.",
+      "impact": "critical",
+      "safe_quick_win": true,
+      "fix": "Preload the tenant's active DoctorPricing rows once before line 313, build {(doctor_id, department_id): best_pricing}, pass it to compute_fee, and compute today/week/month totals from ONE bounded select(Visit) describing today/week/month with a CASE in SQL or a single Python pass."
+    },
+    {
+      "rank": 3,
+      "id": "U1-ACCOUNTANT-REPORTS",
+      "title": "Accountant financial report and daily summary load entire result sets into Python only to count/sum them",
+      "files": [
+        "routes/accountant/financial.py:43-71",
+        "routes/accountant/financial.py:90-136"
+      ],
+      "why": "financial_report() fetches every Payment in the (default 30-day) range via .all() then sums in Python; daily_summary() fetches all of today's payments, all completed visits and all new invoices via three separate .all() calls. The func.date(column) predicates also wrap the indexed timestamp columns, preventing index range scans.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Replace with SQL aggregates: select(func.coalesce(func.sum(Payment.amount),0), func.count()) plus CASE/ sum(amount) FILTER (WHERE method='CASH' ...) grouped in one query; use half-open timestamp ranges (created_at >= start_dt, created_at < end_dt) instead of func.date(). Keep the same JSON keys so templates are untouched."
+    },
+    {
+      "rank": 4,
+      "id": "N3-ACCOUNT-LEDGER",
+      "title": "Account ledger dereferences line.journal per row with no eager loading, over an unbounded line list",
+      "files": [
+        "routes/accountant/financial.py:328-340",
+        "routes/accountant/financial.py:343-359"
+      ],
+      "why": "all_lines = db.session.execute(lines_stmt).scalars().all() is unbounded, and the loop reads line.journal.journal_date / journal_number / id / description four times per line, each a lazy SELECT of GLJournal.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Add .options(joinedload(GLJournalLine.journal)) to lines_stmt and either paginate by journal_date or add a hard .limit(1000) with a UI warning. Reading line.journal once into a local variable also avoids repeated attribute hits."
+    },
+    {
+      "rank": 5,
+      "id": "U2-ALL-PATIENTS-DROPDOWN",
+      "title": "Reception forms load every patient (and every open visit / scheduled appointment) into <select> dropdowns",
+      "files": [
+        "routes/reception/queue.py:154-162",
+        "templates/reception/add_patient_to_queue.html:37-65",
+        "routes/reception/appointments.py:623-627,769-772",
+        "routes/reception/visits.py:880-883"
+      ],
+      "why": "select(Patient) with no limit returns the whole patient table for a single dropdown; the visit/appointment dropdowns then dereference visit.patient and appointment.patient per option without joinedload. With thousands of patients this dominates both query time and HTML parse/first paint.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Cap the dropdown (e.g. .limit(100) ordered by most recent, or switch the select to a server-filtered typeahead hitting the existing api_patient_search). Add .options(joinedload(Visit.patient)) / joinedload(Appointment.patient) to the visit and appointment selects, or render only id+number and fetch names lazily."
+    },
+    {
+      "rank": 6,
+      "id": "B1-DISCARDED-DASHBOARD-WORK",
+      "title": "Lab, radiology and pharmacy dashboards execute ~20 aggregate queries per request and discard every result",
+      "files": [
+        "routes/lab/dashboard.py:40-104",
+        "routes/radiology/dashboard.py:39-86",
+        "routes/medication_routes/dashboard.py:32-102"
+      ],
+      "why": "Each dashboard calls get_basic_dashboard_stats(), a service stats method, 3-6 raw count/sum SELECTs whose .scalar() values are never assigned, and 7 'smart analytics' helpers whose return dicts are never used, before finally calling render_command_center(current_user). The helpers themselves issue more full-table COUNT/AVG queries (see routes/lab/__init__.py:80-125,147-184), and db.func.extract('epoch', ...) is not portable to SQLite so some paths roll back the session.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Delete the dead blocks (lines 40-104 lab, 39-86 radiology, 32-102 pharmacy) and return render_command_center(current_user) directly. This is a pure no-op removal with no template contract change. If any of those stats are actually wanted, compute them once inside render_command_center and pass them explicitly."
+    },
+    {
+      "rank": 7,
+      "id": "N4-RECEPTION-VISITS",
+      "title": "Main reception visits list loads 50-200 Visit rows without joinedload while the template reads patient/department/doctor per row",
+      "files": [
+        "routes/reception/visits.py:47-71",
+        "templates/reception/visits.html:219-307",
+        "routes/reception/visits.py:157-161 (export already does it right)"
+      ],
+      "why": "query = Visit.query with no options() at line 47; template lines 226-239 read visit.patient.full_name/phone, visit.department.name_ar and visit.doctor.full_name. The sibling export_visits route already applies joinedload(Visit.patient/department/doctor) at lines 157-161, proving the fix is copy-safe.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Change line 47 to Visit.query.options(joinedload(Visit.patient), joinedload(Visit.department), joinedload(Visit.doctor)) (joinedload is already imported at line 10). No template change required."
+    },
+    {
+      "rank": 8,
+      "id": "N5-FINANCE-LISTS",
+      "title": "Accountant payment/invoice lists are unbounded and dereference patient per row; finance list pages do the same with pagination",
+      "files": [
+        "routes/accountant/payments.py:31-42",
+        "routes/accountant/payments.py:59-67",
+        "templates/accountant/payments.html:9",
+        "templates/accountant/open_invoices.html:9",
+        "routes/finance.py:171-181",
+        "routes/finance.py:201-211",
+        "templates/finance/payments.html:9",
+        "templates/finance/invoices.html:9"
+      ],
+      "why": "The accountant routes use .all() with no limit at all; both accountant and finance templates call i.patient.full_name / p.patient.full_name on rows loaded without joinedload. p.method_display is also a per-row property. These are the highest-traffic billing screens.",
+      "impact": "high",
+      "safe_quick_win": true,
+      "fix": "Add .limit(per_page).offset(...) to accountant/payments.py:31-42 and 59-67 (mirror finance.py:167-170) and add joinedload(Payment.patient) / joinedload(Invoice.patient) to all four selects. Optionally compute method_display once in the route if it is not a plain enum lookup."
+    },
+    {
+      "rank": 9,
+      "id": "N6-WORKLISTS",
+      "title": "Lab and radiology worklists dereference r.patient.full_name per row without eager loading; radiology worklist is also unbounded",
+      "files": [
+        "services/lab_service.py:188-196",
+        "templates/lab/process.html:372-397",
+        "services/radiology_service.py:175-187",
+        "templates/radiology/process.html:443-450",
+        "templates/radiology/radiology_requests.html:105-131",
+        "routes/radiology/requests.py:42-48,121-123"
+      ],
+      "why": "get_worklist() returns LabRequest.query...limit(200).all() / RadiologyRequest.query...all() with no joinedload; process.html and radiology_requests.html then read r.patient.full_name, r.patient.national_id and request.requester.full_name. radiology.requests limits to 100 but does not eager-load either; radiology.results is unbounded.",
+      "impact": "medium-high",
+      "safe_quick_win": true,
+      "fix": "Add .options(joinedload(LabRequest.patient)) / joinedload(RadiologyRequest.patient, RadiologyRequest.requester) in the two service methods, add .limit(200) to radiology_service.get_worklist and radiology/requests.py:121-123, and mirror those options in routes/radiology/requests.py:42-48."
+    },
+    {
+      "rank": 10,
+      "id": "D1-APPOINTMENTS-JSON",
+      "title": "Reception appointments list does 2 N+1 relationship loads and re-serializes the same 200 rows into an inline <script>",
+      "files": [
+        "routes/reception/appointments.py:319-324",
+        "routes/reception/appointments.py:396-406",
+        "templates/reception/appointments.html:210-234",
+        "templates/reception/appointments.html:375"
+      ],
+      "why": "appointments paginates correctly (50-200) but has no joinedload; a.patient.full_name and a.doctor.full_name are read twice per row (once for the table, once for appointments_json) and the JSON is inlined at template line 375, roughly doubling the payload and blocking parsing before first paint.",
+      "impact": "medium",
+      "safe_quick_win": true,
+      "fix": "Add joinedload(Appointment.patient), joinedload(Appointment.doctor) to the query at line 319. Have the page JS read the already-rendered table data-attributes instead of window.__M0__, or move appointments_json to a small fetch('/reception/api/...') call so it is not part of the initial HTML."
+    }
+  ],
+  "findings": [
+    {
+      "id": "N1-SETTLEMENTS",
+      "category": "n_plus_1",
+      "severity": "critical",
+      "file_line": "routes/manager/financial.py:97,100-119,136-139",
+      "detail": "One DoctorPricing SELECT per visit inside compute_doctor_fee(); visits query unbounded for a whole month.",
+      "minimal_fix": "Preload active pricing rows into a (doctor_id, department_id) dict once; joinedload patient/doctor/department; paginate or bound the month query.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N1B-SETTLEMENTS-EXPORT",
+      "category": "n_plus_1",
+      "severity": "high",
+      "file_line": "routes/manager/financial.py:231,233-265,273-295",
+      "detail": "CSV export repeats the per-visit pricing query and adds per-row v.department / v.doctor / v.patient lazy loads (lines 284-286).",
+      "minimal_fix": "Reuse the preloaded pricing dict and add the three joinedloads to the line 231 select.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N2-DOCTOR-DASH",
+      "category": "n_plus_1",
+      "severity": "critical",
+      "file_line": "routes/doctor/dashboard.py:284-311,313-358",
+      "detail": "compute_fee() issues a DoctorPricing query per visit and is called over three separate unbounded completed-visit lists.",
+      "minimal_fix": "Preload pricing once; derive today/week/month sums from one bounded visit select.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N3-ACCOUNT-LEDGER",
+      "category": "n_plus_1",
+      "severity": "high",
+      "file_line": "routes/accountant/financial.py:328-359",
+      "detail": "line.journal.* access per row over unbounded GLJournalLine list; 4 lazy loads per line.",
+      "minimal_fix": "joinedload(GLJournalLine.journal) and a limit/pagination; cache line.journal in a local variable.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N4-RECEPTION-VISITS",
+      "category": "n_plus_1",
+      "severity": "high",
+      "file_line": "routes/reception/visits.py:47-71; templates/reception/visits.html:226-239",
+      "detail": "No eager loading on the main visits list; 3 relationship loads per row (patient, department, doctor).",
+      "minimal_fix": "Copy the three joinedload options already used in export_visits (routes/reception/visits.py:157-161).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N5-FINANCE-LISTS",
+      "category": "n_plus_1",
+      "severity": "high",
+      "file_line": "routes/finance.py:171-181,201-211; templates/finance/payments.html:9; templates/finance/invoices.html:9",
+      "detail": "p.patient.full_name / i.patient.full_name per row with no joinedload on paginated selects.",
+      "minimal_fix": "Add joinedload(Payment.patient) / joinedload(Invoice.patient) to both selects.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N6-ACCOUNTANT-LISTS",
+      "category": "n_plus_1",
+      "severity": "high",
+      "file_line": "routes/accountant/payments.py:31-42,59-67; templates/accountant/payments.html:9; templates/accountant/open_invoices.html:9",
+      "detail": "Unbounded .all() plus per-row patient relationship access.",
+      "minimal_fix": "Add pagination as in finance.py:167-170 and joinedload(Payment.patient)/joinedload(Invoice.patient).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N7-WORKLIST-LAB",
+      "category": "n_plus_1",
+      "severity": "medium-high",
+      "file_line": "services/lab_service.py:189-196; templates/lab/process.html:375",
+      "detail": "LabRequest rows (limit 200) loaded without joinedload while template reads r.patient.full_name.",
+      "minimal_fix": "Add .options(joinedload(LabRequest.patient)) to get_worklist.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N8-WORKLIST-RADIOLOGY",
+      "category": "n_plus_1",
+      "severity": "medium-high",
+      "file_line": "services/radiology_service.py:175-187; templates/radiology/process.html:446; templates/radiology/radiology_requests.html:105-131",
+      "detail": "RadiologyRequest rows loaded without joinedload; template reads patient and requester per row; worklist has no limit.",
+      "minimal_fix": "Add joinedload(patient, requester) and a .limit(200) to get_worklist.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N9-RADIOLOGY-REQUESTS",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/radiology/requests.py:42-48,121-123; templates/radiology/radiology_requests.html:116-131; templates/radiology/results.html:24",
+      "detail": "requests() caps at 100 but does not eager-load; results() is unbounded; both templates read request.patient / req.patient.",
+      "minimal_fix": "Add joinedload(RadiologyRequest.patient, RadiologyRequest.requester) and .limit(200) to results().",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N10-APPOINTMENTS",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/reception/appointments.py:319-324,396-406; templates/reception/appointments.html:226-234",
+      "detail": "patient/doctor relationships read twice per row (table + appointments_json) with no eager loading.",
+      "minimal_fix": "joinedload(Appointment.patient), joinedload(Appointment.doctor).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N11-DOCTOR-QUEUE",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/doctor/queue.py:131-133; templates/doctor/patient_queue.html:237-241",
+      "detail": "Paginated (25) visit list lacks joinedload while template reads patient.full_name and patient.national_id.",
+      "minimal_fix": "Add .options(joinedload(Visit.patient)) at line 132; the same options are already used at line 179 for todays_visits.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N12-ACCOUNTANT-PENDING",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/accountant/patient.py:28-38; templates/accountant/pending_payments.html:118",
+      "detail": "Paginated Visit list without joinedload; template reads visit.patient.full_name per row.",
+      "minimal_fix": "Add joinedload(Visit.patient) to the select at line 28.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N13-PATIENT-ACCOUNTS",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/accountant/financial.py:465-471; templates/accountant/patient_accounts.html:16",
+      "detail": "100 PatientAccount rows without joinedload; template reads a.patient.full_name.",
+      "minimal_fix": "Add joinedload(PatientAccount.patient).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N14-USER-MANAGEMENT",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/manager/staff.py:474-482; templates/manager/user_management.html:158,194",
+      "detail": "Unbounded User list; template reads user.department.name and loops over users twice.",
+      "minimal_fix": "Add joinedload(User.department) and a .limit(200)/pagination.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N15-MANAGER-DRILLDOWN",
+      "category": "n_plus_1",
+      "severity": "medium",
+      "file_line": "routes/manager/reports.py:412-442; templates/manager/drill_down.html:37",
+      "detail": "200-row result sets without joinedload; template reads r.patient.full_name.",
+      "minimal_fix": "Add joinedload(Visit.patient) / joinedload(Payment.patient) to the three selects.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "N16-POS-SALES",
+      "category": "n_plus_1",
+      "severity": "low-medium",
+      "file_line": "routes/medication_routes/pos.py:325-336",
+      "detail": "Paginated API response calls len(s.items) per sale, lazy-loading the items collection for each row.",
+      "minimal_fix": "Add joinedload(PharmacySale.items) to stmt, or select a scalar subquery count(items) alongside the sale columns.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U1-ACCOUNTANT-REPORTS",
+      "category": "unbounded_select",
+      "severity": "high",
+      "file_line": "routes/accountant/financial.py:43-53,90-126",
+      "detail": "Full-range Payment/Visit/Invoice loads for Python-side count/sum; func.date() blocks index use.",
+      "minimal_fix": "SQL aggregates with half-open timestamp ranges; see top-10 #3.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U2-ALL-PATIENTS-DROPDOWN",
+      "category": "unbounded_select",
+      "severity": "high",
+      "file_line": "routes/reception/queue.py:154-162; routes/reception/appointments.py:623-627,769-772; routes/reception/visits.py:880-883",
+      "detail": "select(Patient) with no limit used to populate <select> menus; also all open visits and all scheduled appointments.",
+      "minimal_fix": "Cap at 100 rows or convert to server-side typeahead; add joinedload for the nested patient labels.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U3-ACCOUNTANT-LEDGER",
+      "category": "unbounded_select",
+      "severity": "high",
+      "file_line": "routes/accountant/financial.py:328-340",
+      "detail": "GLJournalLine list for an arbitrary date range has no limit.",
+      "minimal_fix": "Paginate by (journal_date, id) keyset or add a documented hard cap.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U4-RADIOLOGY-RESULTS",
+      "category": "unbounded_select",
+      "severity": "medium",
+      "file_line": "routes/radiology/requests.py:121-123; services/radiology_service.py:187",
+      "detail": "Radiology result/worklist selects call .all() with no limit.",
+      "minimal_fix": "Add .limit(200) (lab already uses 200).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U5-STOCK-ALERTS",
+      "category": "unbounded_select",
+      "severity": "medium",
+      "file_line": "routes/medication_routes/inventory.py:28-49",
+      "detail": "Two unbounded Medication selects (low stock and expiring soon) for a dashboard page.",
+      "minimal_fix": "Add .limit(100) and order by severity/expiry date.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U6-POS-QUICK-MEDS",
+      "category": "unbounded_select",
+      "severity": "medium",
+      "file_line": "routes/medication_routes/pos.py:29-41; templates/pharmacy/pos.html:27-33",
+      "detail": "Every in-stock medication is rendered as a quick-add button into the DOM on POS load.",
+      "minimal_fix": "Cap to a 'top 24' quick list and rely on the existing debounced api_medications_search for the rest.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U7-DOCTOR-MEDICAL-HISTORY",
+      "category": "unbounded_select",
+      "severity": "low-medium",
+      "file_line": "routes/doctor/patients.py:44-54,98-108",
+      "detail": "Medical records and prescription history for one patient are fetched with no limit (previous_visits at 56-65 is correctly limited to 10).",
+      "minimal_fix": "Add .limit(100) to the MedicalRecord and Prescription selects, mirroring previous_visits.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U8-STAFF-CAPACITY",
+      "category": "unbounded_select",
+      "severity": "low-medium",
+      "file_line": "routes/manager/staff.py:378-400",
+      "detail": "doctors_q = select(User) and abs_q = select(StaffAbsence) have no tenant filter when no department is selected, loading all tenants' staff/absences.",
+      "minimal_fix": "Always apply User.tenant_id == current_user.tenant_id and StaffAbsence.tenant_id == current_user.tenant_id.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "U9-LAB-REPORTS-FALLBACK",
+      "category": "unbounded_select",
+      "severity": "low",
+      "file_line": "routes/lab/reports.py:49-54",
+      "detail": "Fallback 'latest lab request' query omits the tenant filter (the explicit branch at 41-48 has it).",
+      "minimal_fix": "Add LabRequest.tenant_id == g.tenant_id to the fallback select.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "B1-DISCARDED-DASHBOARD-WORK",
+      "category": "blocking_wasted_work",
+      "severity": "high",
+      "file_line": "routes/lab/dashboard.py:40-104; routes/radiology/dashboard.py:39-86; routes/medication_routes/dashboard.py:32-102",
+      "detail": "~20 SQL aggregates + 21 'smart analytics' helper calls per dashboard request, all discarded before render_command_center().",
+      "minimal_fix": "Remove the dead blocks; return render_command_center(current_user) directly.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "B2-MANAGER-ANALYTICS-PSUTIL",
+      "category": "blocking_wasted_work",
+      "severity": "medium",
+      "file_line": "routes/manager/reports.py:246-268",
+      "detail": "psutil.cpu_percent(interval=0.1) blocks 100 ms on every analytics request; psutil.disk_usage('/') can block on slow disks; the two pg_stat_activity / pg_database_size queries are PostgreSQL-only and throw+log a full exception trace on SQLite deployments.",
+      "minimal_fix": "Use psutil.cpu_percent(None) with a cached value, move disk/DB sampling to a cached endpoint (e.g. 30 s TTL), and guard the two PG queries behind a dialect check instead of try/except logging each request.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "B3-STAFF-CAPACITY-LOOPS",
+      "category": "blocking_wasted_work",
+      "severity": "medium",
+      "file_line": "routes/manager/staff.py:405-445",
+      "detail": "Nested while (days) x departments x doctors x absences loops with next(...) linear scans compute capacity synchronously for the whole range.",
+      "minimal_fix": "Index departments by id once (dept_by_id = {d.id: d for d in departments}) and pre-bucket doctors by department_id; leave the day loop otherwise unchanged.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "B4-EXPORT-CSV-SYNC",
+      "category": "blocking_wasted_work",
+      "severity": "medium",
+      "file_line": "routes/manager/financial.py:267-303; routes/reception/visits.py:174-190",
+      "detail": "CSV exports build the whole file in an io.StringIO inside the request thread, over unbounded/N+1-heavy result sets.",
+      "minimal_fix": "After fixing the eager loading in N1B, stream with a generator Response (yield rows) so the worker does not hold the full string; no module rewrite needed.",
+      "safe_quick_win": false
+    },
+    {
+      "id": "B5-PERMISSION-FIRST-CALL",
+      "category": "blocking_wasted_work",
+      "severity": "low",
+      "file_line": "app/core/permission/service.py:139-183 (called from templates e.g. templates/reception/visits.html:291,351)",
+      "detail": "has_permission() is cached per request, but the first uncached call runs inspect(db.engine) plus 3 SELECTs; it is called inside per-row template loops, so the cache key set is large on a 200-row table.",
+      "minimal_fix": "Precompute a permission->bool dict for current_user in a context processor and have templates use permissions.get('x'); keeps rendering identical while removing 3 queries per distinct permission.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "D1-APPOINTMENTS-JSON",
+      "category": "duplicated_inline_payload",
+      "severity": "medium",
+      "file_line": "routes/reception/appointments.py:396-406; templates/reception/appointments.html:375",
+      "detail": "Up to 200 appointment objects serialized twice (HTML table + window.__M0__ inline script) on a blocking <script> before first paint.",
+      "minimal_fix": "Drop appointments_json and let the JS read data-* attributes, or fetch it after paint; if kept, shrink to only id, status and starts_at.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "D2-DOCTOR-DASH-JSON",
+      "category": "duplicated_inline_payload",
+      "severity": "low",
+      "file_line": "templates/doctor/dashboard.html:450-454; templates/dashboards/command_center.html:54-58",
+      "detail": "Small widget configuration arrays inlined before the module scripts; negligible at current sizes but part of the same render-blocking pattern.",
+      "minimal_fix": "Keep as-is until widget lists become large; then move to a deferred fetch.",
+      "safe_quick_win": false
+    }
+  ],
+  "css_rtl_ltr_conflicts": [
+    {
+      "id": "C1-RTL-ONLY-BOOTSTRAP",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "high",
+      "file_line": "config.py:29-33; static/vendor/bootstrap/css/bootstrap.rtl.min.css (only variant shipped); templates/base.html:2",
+      "detail": "Every shell loads bootstrap.rtl.min.css unconditionally, including when <html dir=\"ltr\">. Bootstrap's RTL grid/spacing utilities then conflict with project LTR overrides on all clinical/list pages.",
+      "minimal_fix": "Ship bootstrap.min.css and select the variant from the request locale in config.py/STYLESHEET_VENDOR (or keep RTL base but add a single [dir='ltr'] reset for the handful of physical utilities used).",
+      "safe_quick_win": false
+    },
+    {
+      "id": "C2-SIDEBAR-IMPORANT-DIRECTION",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "high",
+      "file_line": "static/css/medical-polish.css:243-257; static/css/sidebar-toggle.css:51-64; static/css/owner-modern.css:208-214,689-691",
+      "detail": "medical-polish.css forces inset-inline: 0 auto !important (sidebar on inline-start) and a direction-blind transform: translateX(100%) !important at <=1199px. sidebar-toggle.css and owner-modern.css already have dir-aware -100%/100% rules, but the !important override wins: in LTR the off-canvas sidebar slides into the content instead of off-screen.",
+      "minimal_fix": "Replace line 251/255 with logical-direction-safe values: [dir='ltr'] .owner-sidebar { transform: translateX(-100%) !important; } [dir='rtl'] .owner-sidebar { transform: translateX(100%) !important; } and keep .open at translateX(0).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C3-SIDEBAR-SIDE-DISAGREEMENT",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "medium",
+      "file_line": "static/css/clinical.css:622-632 vs static/css/medical-polish.css:240-247",
+      "detail": "clinical.css pins the mobile sidebar with inset-inline-end: 0 (left in RTL, right in LTR) while medical-polish.css !important pins it to inset-inline-start (right in RTL, left in LTR). medical-polish.css loads last (config.py:50), so clinical's side choice is silently overridden on every base-shell page.",
+      "minimal_fix": "Pick one logical side in medical-polish.css and delete the opposing inset-inline-end rule in clinical.css:625, or add a comment documenting that medical-polish.css is authoritative.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C4-DESIGN-TOKENS-RTL-LTR",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "medium",
+      "file_line": "static/css/design-tokens.css:257-268",
+      "detail": "Both the default and the [dir=\"rtl\"] branch set translateX(100%); the LTR sidebar therefore animates the wrong way before medical-polish.css overrides it.",
+      "minimal_fix": "Change the default (LTR) branch to translateX(-100%) and keep the [dir='rtl'] branch at translateX(100%).",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C5-VISITS-INLINE-STYLE",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "medium",
+      "file_line": "templates/reception/visits.html:389-436",
+      "detail": "Inline <style> hardcodes #f8f9fc/#e3e6f0/#5a5c69 (breaks dark mode/theme tokens), sets a 960px min-width on the table and a 130px max-width on .doctor-name. In RTL the wide table scrolls from the inline-start edge and collides with the inline-start sidebar; truncation is physical rather than logical.",
+      "minimal_fix": "Use var(--color-bg-subtle)/var(--color-border)/var(--color-text-muted); replace min-width: 960px with min-width: min(960px, 100%) and max-width: 130px with max-width: min(130px, 24vw) + overflow-wrap; scope selectors under #visitsTable.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C6-MANAGER-HARDCODED-WHITE",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "medium",
+      "file_line": "templates/manager/monitoring.html:295-329; templates/manager/pricing.html:242-256; templates/manager/user_management.html:271-284; templates/manager/unit_control.html:293-304,370-380",
+      "detail": "Four inline style blocks set background:#fff, color:white and #5a5c69/#e3e6f0. Bootstrap utilities and dark-mode.css cannot override them, and the blue #4e73df accents clash with the teal clinical token palette.",
+      "minimal_fix": "Swap to var(--color-surface), var(--color-text-muted), var(--color-border), var(--color-primary); delete the duplicated .card/.btn definitions in favour of the shared classes.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C7-UNGLOBAL-VISIT-PAYMENT-STYLE",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "medium",
+      "file_line": "templates/partials/_visit_step_payment.html:237-278",
+      "detail": "An included partial emits a page-wide <style> that redefines .form-label, .form-control:focus, .card, .card-header, .btn and .btn-primary with hardcoded light-mode hex colours. It is included from reception/create_visit.html:54, so it silently recolours the whole visit workflow and defeats token-based theming.",
+      "minimal_fix": "Scope all selectors under a wrapper class (e.g. .visit-step-payment) and replace hex values with design tokens.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C8-FIXED-PRESCRIPTION-COLUMNS",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "low-medium",
+      "file_line": "templates/doctor/prescription.html:78-88",
+      "detail": "Six <th> min-widths sum to 770px inside .table-responsive. In RTL the horizontal scroll gutter appears on the inline-start side where the sidebar sits, so the first column is obscured; the physical width:1% action column also doesn't flip.",
+      "minimal_fix": "Use token/var-based flexible widths and white-space: normal, e.g. width: 22%/16%/... or min-width: 0 with text-wrap: balance; keep the table responsive wrapper.",
+      "safe_quick_win": true
+    },
+    {
+      "id": "C9-BG-WHITE-UTILITIES",
+      "category": "css_rtl_ltr_conflict",
+      "severity": "low",
+      "file_line": "templates/pharmacy/pos.html:24,40; static/css/medical-polish.css:23-42,149-169",
+      "detail": "bg-white utility on POS card headers plus a long list of hardcoded #fff/!important button rules in medical-polish.css override dark-mode token colors on pharmacy and all base-shell pages.",
+      "minimal_fix": "Replace bg-white with a token-backed class (e.g. bg-surface) and convert the medical-polish !important colour literals to var(--color-on-primary) etc., keeping !important only where Bootstrap utilities must be beaten.",
+      "safe_quick_win": true
+    }
+  ],
+  "safe_quick_wins": [
+    "routes/reception/visits.py:47 - copy the three joinedload options from export_visits (line 157-161).",
+    "routes/lab/dashboard.py:40-104, routes/radiology/dashboard.py:39-86, routes/medication_routes/dashboard.py:32-102 - delete discarded aggregate/analytics calls.",
+    "routes/manager/financial.py:97-139 and 231-295 - preload DoctorPricing into one dict; add joinedload to both visit selects.",
+    "routes/doctor/dashboard.py:284-358 - preload DoctorPricing once instead of per visit.",
+    "routes/accountant/financial.py:43-71,90-136 - replace Python sums with SQL aggregates and sargable date ranges.",
+    "routes/accountant/financial.py:328-340 - joinedload GLJournalLine.journal.",
+    "routes/accountant/payments.py:31-42,59-67 - add pagination and joinedload(patient).",
+    "routes/finance.py:171-181,201-211 - add joinedload(patient) to the two paginated selects.",
+    "services/lab_service.py:189-196 and services/radiology_service.py:175-187 - add joinedload(patient) and a 200-row cap.",
+    "routes/reception/queue.py:154-162 - cap the patient dropdown and joinedload nested patients.",
+    "routes/reception/appointments.py:319-324 - add joinedload(patient, doctor) and stop double-serializing into window.__M0__.",
+    "static/css/medical-polish.css:249-257 - make the off-canvas transform direction-aware and stop overriding clinical.css:625.",
+    "templates/reception/visits.html:389-436, templates/manager/monitoring.html:295-329 - swap hardcoded hex colours for design tokens.",
+    "templates/partials/_visit_step_payment.html:237-278 - scope the global style block to its own wrapper."
+  ],
+  "not_problems_checked": [
+    "No db.session.execute / .query() call exists inside any template; grep found only the payment_method_select macro name. The ORM leaks are relationship dereferences in loops, not template SQL.",
+    "reception/patients.py:81-84, reception/visits.py:64-71, reception/appointments.py:314-324, finance.py:167-211, medication_routes/catalog.py:57-65, accountant/patient.py:24-38, accountant/financial.py:206-229 and manager/reports.py:417-442 already paginate or cap with limit - do not re-report these as unbounded.",
+    "routes/reception/queue.py:147-166 already batches QueueManagement rows into one IN() query and builds can_start_map in Python - a good pattern, unlike the fee helpers.",
+    "app/core/permission/service.py:139-149 already request-caches has_permission(), so template permission checks are not a full N+1; only the first call per distinct permission costs 3 queries.",
+    "app/shared/dashboard_service.py uses .limit() consistently for all widget lists; the waste is in the caller dashboards that discard their own extra queries, not in the command center itself."
+  ]
+}
