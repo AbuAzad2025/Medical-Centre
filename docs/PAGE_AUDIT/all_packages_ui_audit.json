@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T22:32:56.427271+00:00",
+  "generated_at": "2026-11-29T22:55:53.656126+00:00",
   "base_url": "http://localhost:8010",
   "methodology": {
     "login": "/auth/login with per-tenant admin_<package_slug> / REDACTED_AUDIT_PASSWORD and explicit tenant slug selection",
@@ -76,7 +76,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-private-doctor-clinic/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -266,7 +266,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-doctor-clinic-reception/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -495,7 +495,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-doctor-clinic-full/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -635,7 +635,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-doctor-clinic-full/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -656,7 +656,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-doctor-clinic-full/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/medications",
@@ -860,7 +860,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-small-clinic/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -1086,7 +1086,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -1226,7 +1226,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -1247,7 +1247,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/reception/",
@@ -1347,7 +1347,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-radiology/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -1609,7 +1609,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab-radiology/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -1749,7 +1749,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab-radiology/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -1770,7 +1770,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-clinic-with-lab-radiology/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/radiology/",
@@ -1959,7 +1959,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-standalone-lab/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -1980,7 +1980,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-standalone-lab/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/what-if/",
@@ -2097,7 +2097,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-lab-with-reception/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -2202,7 +2202,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-lab-with-reception/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -2223,7 +2223,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-lab-with-reception/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/reception/",
@@ -2553,7 +2553,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-radiology-with-reception/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -2871,7 +2871,7 @@
           "module": "inventory",
           "status": 200,
           "final_url": "/t/pkg-standalone-pharmacy/barcode/registry",
-          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
+          "title": "سجل الباركود"
         },
         {
           "path": "/medications",
@@ -3519,7 +3519,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-urgent-care/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -3540,7 +3540,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-urgent-care/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/nurse/",
@@ -3801,7 +3801,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-diagnostic-center/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -3822,7 +3822,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-diagnostic-center/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/radiology/",
@@ -3998,7 +3998,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-community-clinic/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -4138,7 +4138,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-community-clinic/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -4159,7 +4159,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-community-clinic/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/nurse/",
@@ -4365,7 +4365,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-nursing-home/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -4470,7 +4470,7 @@
           "module": "inventory",
           "status": 200,
           "final_url": "/t/pkg-nursing-home/barcode/registry",
-          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
+          "title": "سجل الباركود"
         },
         {
           "path": "/nurse/",
@@ -4646,7 +4646,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-multi-department-center/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -4821,7 +4821,7 @@
           "module": "inventory",
           "status": 200,
           "final_url": "/t/pkg-multi-department-center/barcode/registry",
-          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
+          "title": "سجل الباركود"
         },
         {
           "path": "/lab/",
@@ -4835,7 +4835,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-multi-department-center/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -4856,7 +4856,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-multi-department-center/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/nurse/",
@@ -5103,7 +5103,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-polyclinic/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -5278,7 +5278,7 @@
           "module": "inventory",
           "status": 200,
           "final_url": "/t/pkg-polyclinic/barcode/registry",
-          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
+          "title": "سجل الباركود"
         },
         {
           "path": "/lab/",
@@ -5292,7 +5292,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-polyclinic/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -5313,7 +5313,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-polyclinic/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/nurse/",
@@ -5670,7 +5670,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-hospital/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -5873,7 +5873,7 @@
           "module": "inventory",
           "status": 200,
           "final_url": "/t/pkg-hospital/barcode/registry",
-          "title": "Ø³Ø¬Ù„ Ø§Ù„Ø¨Ø§Ø±ÙƒÙˆØ¯"
+          "title": "سجل الباركود"
         },
         {
           "path": "/lab/",
@@ -5887,7 +5887,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-hospital/lab/worklist",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/lab/quality",
@@ -5908,7 +5908,7 @@
           "module": "lab",
           "status": 200,
           "final_url": "/t/pkg-hospital/lab/worklist?status=DONE_TODAY",
-          "title": "Ù‚Ø§Ø¦Ù…Ø© Ø¹Ù…Ù„ Ø§Ù„Ù…Ø®ØªØ¨Ø±"
+          "title": "قائمة عمل المختبر"
         },
         {
           "path": "/nurse/",
@@ -6267,7 +6267,7 @@
           "module": "appointments",
           "status": 200,
           "final_url": "/t/pkg-billing-only/booking/dashboard",
-          "title": "Ø­Ø³Ø§Ø¨ Ø§Ù„Ø­Ø¬Ø²"
+          "title": "حساب الحجز"
         },
         {
           "path": "/booking/create",
@@ -6719,6 +6719,6 @@
         ]
       }
     ],
-    "duration_seconds": 733.8
+    "duration_seconds": 639.8
   }
 }
