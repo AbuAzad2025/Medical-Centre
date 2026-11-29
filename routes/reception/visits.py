@@ -44,7 +44,13 @@ def visits():
     department_id = request.args.get('department_id', type=int)
     status = request.args.get('status', '')
 
-    query = Visit.query
+    # The table reads visit.patient/department/doctor for every row; eager-load
+    # them here just as export_visits does.
+    query = Visit.query.options(
+        joinedload(Visit.patient),
+        joinedload(Visit.department),
+        joinedload(Visit.doctor),
+    )
 
     if search:
         query = query.join(Patient).filter(
@@ -877,7 +883,14 @@ def create_visit():
             logging.error(f'Error creating visit: {e!s}', exc_info=True)
 
     # ========== GET Request: عرض النموذج ==========
-    patients = db.session.execute(select(Patient)).scalars().all()
+    # A single <select> must not materialise the whole patient table.
+    patients = (
+        db.session.execute(
+            select(Patient).order_by(Patient.created_at.desc(), Patient.id.desc()).limit(100)
+        )
+        .scalars()
+        .all()
+    )
     departments = db.session.execute(select(Department).filter_by(is_active=True)).scalars().all()
     doctors = (
         db.session.execute(select(User).filter_by(role='doctor', is_active=True)).scalars().all()

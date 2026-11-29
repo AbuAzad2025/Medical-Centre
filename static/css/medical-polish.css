@@ -247,7 +247,14 @@ body:has(aside.owner-sidebar) {
 }
 
 @media (width <= 1199px) {
-  .owner-sidebar {
+  /* The sidebar is pinned to inset-inline-start, so it has to leave the
+     viewport toward inline-start. A direction-blind translateX(100%) slid it
+     into the content in LTR; keep logical direction here. */
+  [dir='ltr'] .owner-sidebar {
+    transform: translateX(-100%) !important;
+  }
+
+  [dir='rtl'] .owner-sidebar {
     transform: translateX(100%) !important;
   }
 

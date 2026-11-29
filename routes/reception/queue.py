@@ -6,6 +6,7 @@ import logging
 from flask import flash, g, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from app.shared.enums import AppointmentState, QueueState, VisitArchiveStatus, VisitState
@@ -150,15 +151,41 @@ def add_patient_to_queue():
             flash('تعذر إضافة المريض إلى الطابور، يرجى المحاولة مرة أخرى', 'error')
             return redirect(url_for('reception.queue_management'))
 
-    # جلب البيانات المطلوبة للنموذج
-    patients = db.session.execute(select(Patient)).scalars().all()
+    # جلب البيانات المطلوبة للنموذج. These are <select> options, not worklists:
+    # cap the patient dropdown and eager-load the nested patient labels so the
+    # template does not issue one lazy SELECT per option.
+    patients = (
+        db.session.execute(
+            select(Patient).order_by(Patient.created_at.desc(), Patient.id.desc()).limit(100)
+        )
+        .scalars()
+        .all()
+    )
     departments = db.session.execute(select(Department).filter_by(is_active=True)).scalars().all()
     doctors = (
         db.session.execute(select(User).filter_by(role='doctor', is_active=True)).scalars().all()
     )
-    visits = db.session.execute(select(Visit).filter_by(status='OPEN')).scalars().all()
+    visits = (
+        db.session.execute(
+            select(Visit)
+            .options(joinedload(Visit.patient))
+            .filter_by(status='OPEN')
+            .order_by(Visit.created_at.desc())
+            .limit(200)
+        )
+        .scalars()
+        .all()
+    )
     appointments = (
-        db.session.execute(select(Appointment).filter_by(status='SCHEDULED')).scalars().all()
+        db.session.execute(
+            select(Appointment)
+            .options(joinedload(Appointment.patient))
+            .filter_by(status='SCHEDULED')
+            .order_by(Appointment.created_at.desc())
+            .limit(200)
+        )
+        .scalars()
+        .all()
     )
 
     return render_template(

@@ -6,7 +6,8 @@ from datetime import date, datetime, timedelta
 # Imports
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from app.shared.enums import VisitArchiveStatus
@@ -39,35 +40,42 @@ def financial_report():
         start_date = datetime.strptime(start_date, '%Y-%m-%d').date()
         end_date = datetime.strptime(end_date, '%Y-%m-%d').date()
 
-        # جلب البيانات المالية
-        payments = (
-            db.session.execute(
-                select(Payment).filter(
-                    Payment.tenant_id == current_user.tenant_id,
-                    func.date(Payment.created_at) >= start_date,
-                    func.date(Payment.created_at) <= end_date,
-                )
+        # Aggregate in SQL; a half-open range keeps created_at sargable. The old
+        # func.date() predicate wrapped the indexed timestamp and forced a scan.
+        # Adding one day reproduces the inclusive end_date of the original query.
+        start_dt = datetime.combine(start_date, datetime.min.time())
+        end_dt = datetime.combine(end_date + timedelta(days=1), datetime.min.time())
+        totals = db.session.execute(
+            select(
+                func.coalesce(func.sum(Payment.amount), 0).label('total_payments'),
+                func.coalesce(
+                    func.sum(case((Payment.method == 'CASH', Payment.amount), else_=0)),
+                    0,
+                ).label('cash_payments'),
+                func.coalesce(
+                    func.sum(case((Payment.method == 'CARD', Payment.amount), else_=0)),
+                    0,
+                ).label('card_payments'),
+                func.coalesce(
+                    func.sum(case((Payment.method == 'INSURANCE', Payment.amount), else_=0)),
+                    0,
+                ).label('insurance_payments'),
+                func.count().label('payments_count'),
+            ).filter(
+                Payment.tenant_id == current_user.tenant_id,
+                Payment.created_at >= start_dt,
+                Payment.created_at < end_dt,
             )
-            .scalars()
-            .all()
-        )
-
-        # حساب الإحصائيات
-        total_payments = sum(payment.amount for payment in payments)
-        cash_payments = sum(p.amount for p in payments if getattr(p, 'method', None) == 'CASH')
-        card_payments = sum(p.amount for p in payments if getattr(p, 'method', None) == 'CARD')
-        insurance_payments = sum(
-            p.amount for p in payments if getattr(p, 'method', None) == 'INSURANCE'
-        )
+        ).one()
 
         report_data = {
             'start_date': start_date,
             'end_date': end_date,
-            'total_payments': float(total_payments),
-            'cash_payments': float(cash_payments),
-            'card_payments': float(card_payments),
-            'insurance_payments': float(insurance_payments),
-            'payments_count': len(payments),
+            'total_payments': float(totals.total_payments),
+            'cash_payments': float(totals.cash_payments),
+            'card_payments': float(totals.card_payments),
+            'insurance_payments': float(totals.insurance_payments),
+            'payments_count': totals.payments_count,
         }
 
         return render_template('accountant/financial_report.html', report=report_data)
@@ -85,54 +93,46 @@ def daily_summary():
 
     try:
         today = date.today()
+        day_start = datetime.combine(today, datetime.min.time())
+        next_day = day_start + timedelta(days=1)
 
-        # المدفوعات اليوم
-        today_payments = (
-            db.session.execute(
-                select(Payment).filter(
-                    Payment.tenant_id == current_user.tenant_id,
-                    func.date(Payment.created_at) == today,
-                )
+        # Three COUNT/SUM aggregates replace three unbounded .all() fetches.
+        payment_totals = db.session.execute(
+            select(
+                func.coalesce(func.sum(Payment.amount), 0).label('payments_total'),
+                func.count().label('payments_count'),
+            ).filter(
+                Payment.tenant_id == current_user.tenant_id,
+                Payment.created_at >= day_start,
+                Payment.created_at < next_day,
             )
-            .scalars()
-            .all()
-        )
-
-        # الزيارات المكتملة اليوم
-        completed_visits = (
-            db.session.execute(
-                select(Visit).filter(
-                    Visit.tenant_id == current_user.tenant_id,
-                    Visit.archive_status == VisitArchiveStatus.ARCHIVED,
-                    Visit.completed_at >= datetime.combine(today, datetime.min.time()),
-                    Visit.completed_at <= datetime.combine(today, datetime.max.time()),
-                )
+        ).one()
+        completed_visits = db.session.execute(
+            select(func.count())
+            .select_from(Visit)
+            .filter(
+                Visit.tenant_id == current_user.tenant_id,
+                Visit.archive_status == VisitArchiveStatus.ARCHIVED,
+                Visit.completed_at >= day_start,
+                Visit.completed_at < next_day,
             )
-            .scalars()
-            .all()
-        )
-
-        # الفواتير الجديدة
-        new_invoices = (
-            db.session.execute(
-                select(Invoice).filter(
-                    Invoice.tenant_id == current_user.tenant_id,
-                    Invoice.created_at >= datetime.combine(today, datetime.min.time()),
-                    Invoice.created_at <= datetime.combine(today, datetime.max.time()),
-                )
+        ).scalar()
+        new_invoices = db.session.execute(
+            select(func.count())
+            .select_from(Invoice)
+            .filter(
+                Invoice.tenant_id == current_user.tenant_id,
+                Invoice.created_at >= day_start,
+                Invoice.created_at < next_day,
             )
-            .scalars()
-            .all()
-        )
+        ).scalar()
 
         summary = {
             'date': today,
-            'payments_count': len(today_payments),
-            'payments_total': sum(p.amount for p in today_payments),
-            'completed_visits': len(completed_visits),
-            'new_invoices': len(new_invoices),
-            'payments': today_payments,
-            'visits': completed_visits,
+            'payments_count': payment_totals.payments_count,
+            'payments_total': payment_totals.payments_total,
+            'completed_visits': completed_visits,
+            'new_invoices': new_invoices,
         }
 
         return render_template('accountant/daily_summary.html', summary=summary)
@@ -335,9 +335,10 @@ def account_ledger(account_id: int):
             GLJournal.journal_date <= end_dt,
             GLJournal.status == 'POSTED',
         )
+        .options(joinedload(GLJournalLine.journal))
         .order_by(GLJournal.journal_date, GLJournal.created_at, GLJournalLine.id)
     )
-    all_lines = db.session.execute(lines_stmt).scalars().all()
+    all_lines = db.session.execute(lines_stmt).unique().scalars().all()
     running = 0
     rows = []
     for line in all_lines:
@@ -347,11 +348,12 @@ def account_ledger(account_id: int):
             running += debit - credit
         else:
             running += credit - debit
+        journal = line.journal
         rows.append(
             {
-                'date': line.journal.journal_date,
-                'journal_number': line.journal.journal_number or str(line.journal.id),
-                'description': line.line_description or line.journal.description or '',
+                'date': journal.journal_date,
+                'journal_number': journal.journal_number or str(journal.id),
+                'description': line.line_description or journal.description or '',
                 'debit': debit,
                 'credit': credit,
                 'running_balance': running,

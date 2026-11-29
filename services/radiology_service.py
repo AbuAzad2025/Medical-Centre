@@ -13,6 +13,7 @@ from typing import Any
 
 from flask import g
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 from werkzeug.utils import secure_filename
 
 from app.extensions import db
@@ -176,7 +177,12 @@ class RadiologyService:
         from models.radiology_request import RadiologyRequest
 
         today = date.today()
-        q = RadiologyRequest.query
+        # Both process.html and radiology_requests.html dereference patient and
+        # requester per row; bound the list to the same 200 rows lab uses.
+        q = RadiologyRequest.query.options(
+            joinedload(RadiologyRequest.patient),
+            joinedload(RadiologyRequest.requester),
+        )
         if status == 'DONE_TODAY':
             q = q.filter(
                 RadiologyRequest.status == 'DONE',
@@ -184,7 +190,7 @@ class RadiologyService:
             )
         elif status:
             q = q.filter(RadiologyRequest.status == status)
-        return q.order_by(RadiologyRequest.created_at.desc()).all()
+        return q.order_by(RadiologyRequest.created_at.desc()).limit(200).all()
 
     @staticmethod
     @require_module('radiology')

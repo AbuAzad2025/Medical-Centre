@@ -8,6 +8,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from app.shared.enums import PaymentStatus
@@ -23,6 +24,31 @@ from utils.decorators import (
 )
 
 # FINANCIAL ROUTES
+
+
+def _load_doctor_pricing_map(tenant_id=None) -> dict:
+    """Read active doctor pricing once per request instead of once per visit.
+
+    The previous fee helper issued a SELECT (with an ORDER BY) for every row of
+    a month's settlement. Ordering by effective_from DESC and keeping the first
+    row per (doctor, department) pair reproduces the old ``.first()`` semantics
+    exactly, without any per-row round trip.
+    """
+    from models.pricing import DoctorPricing
+
+    stmt = select(DoctorPricing).filter(DoctorPricing.is_active)
+    if tenant_id is not None:
+        stmt = stmt.filter(DoctorPricing.tenant_id == tenant_id)
+    try:
+        rows = (
+            db.session.execute(stmt.order_by(DoctorPricing.effective_from.desc())).scalars().all()
+        )
+    except Exception:
+        return {}
+    pricing_map = {}
+    for pricing in rows:
+        pricing_map.setdefault((pricing.doctor_id, pricing.department_id), pricing)
+    return pricing_map
 
 
 @manager_bp.route('/settlements')
@@ -94,31 +120,24 @@ def settlements():
             dep = db.session.get(Department, department_id)
             target_name = dep.name_ar or dep.name if dep else None
 
-        visits = db.session.execute(q.order_by(Visit.visit_date.asc())).scalars().all()
+        visits = (
+            db.session.execute(
+                q.options(
+                    joinedload(Visit.patient),
+                    joinedload(Visit.doctor),
+                    joinedload(Visit.department),
+                ).order_by(Visit.visit_date.asc())
+            )
+            .scalars()
+            .all()
+        )
+        pricing_map = _load_doctor_pricing_map(current_user.tenant_id)
 
         # حساب التسوية
         def compute_doctor_fee(v: Visit) -> Decimal:
             total = Decimal(str(v.total_amount or 0))
             fee = None
-            try:
-                from models.pricing import DoctorPricing
-
-                pricing = (
-                    db.session.execute(
-                        select(DoctorPricing)
-                        .filter(
-                            DoctorPricing.doctor_id == v.doctor_id,
-                            DoctorPricing.department_id == v.department_id,
-                            DoctorPricing.is_active,
-                            DoctorPricing.tenant_id == current_user.tenant_id,
-                        )
-                        .order_by(DoctorPricing.effective_from.desc())
-                    )
-                    .scalars()
-                    .first()
-                )
-            except Exception:
-                pricing = None
+            pricing = pricing_map.get((v.doctor_id, v.department_id))
             vt = (v.visit_type or '').upper()
             if pricing:
                 if vt in ['FIRST', 'CONSULTATION'] and pricing.consultation_price:
@@ -228,29 +247,23 @@ def settlements_export():
             q = q.filter(Visit.doctor_id == doctor_id)
         elif mode == 'department' and department_id:
             q = q.filter(Visit.department_id == department_id)
-        visits = db.session.execute(q.order_by(Visit.visit_date.asc())).scalars().all()
+        visits = (
+            db.session.execute(
+                q.options(
+                    joinedload(Visit.patient),
+                    joinedload(Visit.doctor),
+                    joinedload(Visit.department),
+                ).order_by(Visit.visit_date.asc())
+            )
+            .scalars()
+            .all()
+        )
+        pricing_map = _load_doctor_pricing_map()
 
         def compute_doctor_fee(v: Visit) -> Decimal:
             total = Decimal(str(v.total_amount or 0))
             fee = None
-            try:
-                from models.pricing import DoctorPricing
-
-                pricing = (
-                    db.session.execute(
-                        select(DoctorPricing)
-                        .filter(
-                            DoctorPricing.doctor_id == v.doctor_id,
-                            DoctorPricing.department_id == v.department_id,
-                            DoctorPricing.is_active,
-                        )
-                        .order_by(DoctorPricing.effective_from.desc())
-                    )
-                    .scalars()
-                    .first()
-                )
-            except Exception:
-                pricing = None
+            pricing = pricing_map.get((v.doctor_id, v.department_id))
             vt = (v.visit_type or '').upper()
             if pricing:
                 if vt in ['FIRST', 'CONSULTATION'] and pricing.consultation_price:

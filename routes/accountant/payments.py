@@ -4,9 +4,10 @@ import logging
 from datetime import UTC
 
 # Imports
-from flask import abort, flash, redirect, render_template, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import select
+from sqlalchemy.orm import joinedload
 from werkzeug.exceptions import HTTPException
 
 from app.extensions import db
@@ -27,7 +28,11 @@ def open_invoices():
     """الفواتير المفتوحة"""
 
     try:
-        # جلب الفواتير المفتوحة
+        # جلب الفواتير المفتوحة — same bounded paging as the finance screens.
+        per_page = request.args.get('per_page', type=int) or 50
+        per_page = max(10, min(per_page, 200))
+        page = request.args.get('page', type=int) or 1
+        page = max(1, page)
         invoices = (
             db.session.execute(
                 select(Invoice)
@@ -36,6 +41,8 @@ def open_invoices():
                     Invoice.status.in_([InvoiceStatus.DRAFT, InvoiceStatus.ISSUED]),
                 )
                 .order_by(Invoice.created_at.desc())
+                .limit(per_page)
+                .offset((page - 1) * per_page)
             )
             .scalars()
             .all()
@@ -55,12 +62,19 @@ def payments():
     """سجل المدفوعات"""
 
     try:
-        # جلب المدفوعات
+        # جلب المدفوعات — bounded paging plus the patient label used per row.
+        per_page = request.args.get('per_page', type=int) or 50
+        per_page = max(10, min(per_page, 200))
+        page = request.args.get('page', type=int) or 1
+        page = max(1, page)
         payments = (
             db.session.execute(
                 select(Payment)
+                .options(joinedload(Payment.patient))
                 .filter(Payment.tenant_id == current_user.tenant_id)
                 .order_by(Payment.created_at.desc())
+                .limit(per_page)
+                .offset((page - 1) * per_page)
             )
             .scalars()
             .all()

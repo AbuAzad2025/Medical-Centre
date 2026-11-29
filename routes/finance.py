@@ -4,6 +4,7 @@ from datetime import date
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from app.shared.enums import InvoiceStatus, PaymentStatus
@@ -171,6 +172,7 @@ def payments():
         payments = (
             db.session.execute(
                 select(Payment)
+                .options(joinedload(Payment.patient))
                 .filter_by(tenant_id=g.tenant_id)
                 .order_by(Payment.created_at.desc())
                 .limit(per_page)

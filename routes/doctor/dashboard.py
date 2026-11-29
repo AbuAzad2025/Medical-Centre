@@ -281,22 +281,28 @@ def dashboard_for_doctor(doctor_id):
 
             from models.pricing import DoctorPricing
 
-            def compute_fee(v):
-                total = Decimal(str(v.total_amount or 0))
-                fee = None
-                pricing = (
+            # One pricing read for the whole request; the old helper ran a SELECT
+            # per visit, once for each of the three earnings buckets.
+            try:
+                pricing_rows = (
                     db.session.execute(
                         select(DoctorPricing)
-                        .filter(
-                            DoctorPricing.doctor_id == v.doctor_id,
-                            DoctorPricing.department_id == v.department_id,
-                            DoctorPricing.is_active,
-                        )
+                        .filter(DoctorPricing.is_active)
                         .order_by(DoctorPricing.effective_from.desc())
                     )
                     .scalars()
-                    .first()
+                    .all()
                 )
+            except Exception:
+                pricing_rows = []
+            pricing_map = {}
+            for pricing in pricing_rows:
+                pricing_map.setdefault((pricing.doctor_id, pricing.department_id), pricing)
+
+            def compute_fee(v):
+                total = Decimal(str(v.total_amount or 0))
+                fee = None
+                pricing = pricing_map.get((v.doctor_id, v.department_id))
                 vt = (v.visit_type or '').upper()
                 if pricing:
                     if vt in ['FIRST', 'CONSULTATION'] and pricing.consultation_price:
@@ -311,12 +317,13 @@ def dashboard_for_doctor(doctor_id):
                 return fee.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
             month_start = date(today.year, today.month, 1)
-            earnings_today = sum(
-                compute_fee(v)
-                for v in db.session.execute(
+            # One date-bounded pass replaces three overlapping full lists.
+            earliest = min(week_ago, month_start)
+            completed = (
+                db.session.execute(
                     select(Visit).filter(
                         Visit.doctor_id == doctor_id,
-                        Visit.visit_date == today,
+                        Visit.visit_date >= earliest,
                         Visit.status == VisitState.COMPLETED,
                         Visit.tenant_id == g.tenant_id
                         if hasattr(Visit, 'tenant_id') and g.tenant_id
@@ -326,36 +333,20 @@ def dashboard_for_doctor(doctor_id):
                 .scalars()
                 .all()
             )
-            earnings_week = sum(
-                compute_fee(v)
-                for v in db.session.execute(
-                    select(Visit).filter(
-                        Visit.doctor_id == doctor_id,
-                        Visit.visit_date >= week_ago,
-                        Visit.status == VisitState.COMPLETED,
-                        Visit.tenant_id == g.tenant_id
-                        if hasattr(Visit, 'tenant_id') and g.tenant_id
-                        else True,
-                    )
-                )
-                .scalars()
-                .all()
-            )
-            earnings_month = sum(
-                compute_fee(v)
-                for v in db.session.execute(
-                    select(Visit).filter(
-                        Visit.doctor_id == doctor_id,
-                        Visit.visit_date >= month_start,
-                        Visit.status == VisitState.COMPLETED,
-                        Visit.tenant_id == g.tenant_id
-                        if hasattr(Visit, 'tenant_id') and g.tenant_id
-                        else True,
-                    )
-                )
-                .scalars()
-                .all()
-            )
+            earnings_today = Decimal('0')
+            earnings_week = Decimal('0')
+            earnings_month = Decimal('0')
+            for v in completed:
+                day = v.visit_date
+                if day is None:
+                    continue
+                fee = compute_fee(v)
+                if day == today:
+                    earnings_today += fee
+                if day >= week_ago:
+                    earnings_week += fee
+                if day >= month_start:
+                    earnings_month += fee
             stats['doctor_earnings_today'] = float(earnings_today)
             stats['doctor_earnings_week'] = float(earnings_week)
             stats['doctor_earnings_month'] = float(earnings_month)

@@ -11,6 +11,7 @@ from typing import Any
 
 from flask import g
 from sqlalchemy import func, select
+from sqlalchemy.orm import joinedload
 
 from app.extensions import db
 from services.feature_gate_service import require_module
@@ -186,7 +187,10 @@ class LabService:
         if status not in allowed:
             status = 'REQUESTED'
         tid = getattr(g, 'tenant_id', None)
-        q = LabRequest.query.filter(LabRequest.tenant_id == tid) if tid else LabRequest.query
+        # process.html reads r.patient.full_name for every worklist row.
+        q = LabRequest.query.options(joinedload(LabRequest.patient))
+        if tid:
+            q = q.filter(LabRequest.tenant_id == tid)
         if status == 'DONE_TODAY':
             q = q.filter(
                 LabRequest.status == 'DONE', db.func.date(LabRequest.completed_at) == today
