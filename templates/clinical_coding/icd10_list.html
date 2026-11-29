@@ -3,6 +3,11 @@
 {% block content %}
 <div class="container-fluid">
   <h2 class="mb-4">{{ _(_('أكواد ICD-10')) }}</h2>
+  <ul class="nav nav-pills mb-3">
+    <li class="nav-item"><a class="nav-link active" href="{{ url_for('clinical_coding.icd10_list') }}">{{ _('ICD-10') }}</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ url_for('clinical_coding.cpt_list') }}">{{ _('CPT') }}</a></li>
+    <li class="nav-item"><a class="nav-link" href="{{ url_for('clinical_coding.drg_list') }}">{{ _('DRG') }}</a></li>
+  </ul>
   <form method="get" class="row g-2 mb-3">
     <div class="col-md-4"><input type="text" name="q" class="form-control" placeholder="بحث بالكود أو الوصف" value="{{ q }}"></div>
     <div class="col-md-2"><button class="btn btn-primary" type="submit">{{ _(_('بحث')) }}</button></div>

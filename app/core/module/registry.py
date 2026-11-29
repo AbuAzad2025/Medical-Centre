@@ -219,6 +219,7 @@ MODULE_REGISTRY: dict[str, ModuleMeta] = {
         description_ar='إدارة الأدوية والمخزون والصرف',
         tables=(
             'patients',
+            'visits',
             'medications',
             'prescriptions',
             'prescription_items',
@@ -285,6 +286,9 @@ MODULE_REGISTRY: dict[str, ModuleMeta] = {
             'tasks',
             'task_comments',
             'task_attachments',
+            'beds',
+            'admissions',
+            'wards',
         ),
     ),
     'billing': ModuleMeta(
@@ -302,6 +306,7 @@ MODULE_REGISTRY: dict[str, ModuleMeta] = {
         description_ar='الفواتير والدفعات والتأمين',
         tables=(
             'patients',
+            'visits',
             'invoices',
             'invoice_services',
             'payments',
@@ -402,6 +407,16 @@ MODULE_REGISTRY: dict[str, ModuleMeta] = {
             'reports',
             'report_templates',
             'report_executions',
+            # Reporting aggregates these operational tables; without claiming
+            # them, module-scoped tenants see permanently empty reports.
+            'visits',
+            'patients',
+            'payments',
+            'lab_requests',
+            'radiology_requests',
+            'emergency_cases',
+            'invoices',
+            'budgets',
             'performance_analytics',
             'population_health_indicators',
             'quality_measures',

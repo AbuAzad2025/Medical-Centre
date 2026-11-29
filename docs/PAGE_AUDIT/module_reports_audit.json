@@ -1,0 +1,4228 @@
+{
+  "meta": {
+    "title": "Module REPORT/INDEX completeness audit",
+    "generated_at": "2026-11-29T23:22:33",
+    "repo": "D:\\recovers\\data\\medical",
+    "registry": "app/core/module/registry.py (MODULE_REGISTRY, 23 modules)",
+    "scope": "All report/list/dashboard/analytics-style routes rendered from routes/ and app/modules/, mapped to templates and checked against shared nav resolvers and module templates.",
+    "method": "Flask app built in testing mode; 965 URL rules enumerated; render_template() targets extracted per view and per Python file; href/url_for links harvested from app/shared/nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, mobile_nav.py, templates/base.html and every templates/**/*.html including dashboards/widgets/*; module default routes and manager nav endpoint specs treated as shared-nav links; table symbols in each report view resolved to __tablename__ and compared with MODULE_REGISTRY plus tenant_filter.py _CROSS_CUTTING_TABLES and get_modules_for_table().",
+    "no_application_code_modified": true
+  },
+  "summary": {
+    "total_routes_enumerated": 965,
+    "report_list_dashboard_routes_inventoried": 190,
+    "report_routes_rendering_html": 90,
+    "orphan_routes_no_visible_link": 15,
+    "report_routes_with_zero_links_all_types": 15,
+    "orphan_templates_no_route_or_include": 32,
+    "templates_rendered_only_by_unreachable_routes_low_confidence": 43,
+    "cross_module_scope_issues": 17,
+    "cross_module_scope_tenant_facing": 15,
+    "top_10_fixes": [
+      {
+        "rank": 1,
+        "issue": "Reporting module: population-health registry + quality measures have no link anywhere",
+        "fix": "Add two report-hub cards in templates/manager/reports.html:81 linking to url_for(\"pop_health.disease_registry\") and url_for(\"pop_health.quality_measures\"). No new templates/routes.",
+        "location": "templates/manager/reports.html:81"
+      },
+      {
+        "rank": 2,
+        "issue": "Emergency report + print-report pages are orphaned",
+        "fix": "Add Report/Print row actions in templates/emergency/list.html:444-449 using the existing endpoints.",
+        "location": "templates/emergency/list.html:444"
+      },
+      {
+        "rank": 3,
+        "issue": "Clinical coding CPT and DRG lists have no navigation",
+        "fix": "Add ICD-10/CPT/DRG tab nav at templates/clinical_coding/icd10_list.html:6 and mirror in the two sibling templates.",
+        "location": "templates/clinical_coding/icd10_list.html:6"
+      },
+      {
+        "rank": 4,
+        "issue": "Billing-only tenant: finance dashboard and daily summary read out-of-scope visits",
+        "fix": "Add 'visits' to billing.tables (app/core/module/registry.py:303) so the report is not silently emptied.",
+        "location": "app/core/module/registry.py:303"
+      },
+      {
+        "rank": 5,
+        "issue": "Reporting-only tenant: budget/analytics/drill-down/quality dashboards read out-of-scope tables",
+        "fix": "Add 'visits','patients','payments','lab_requests','radiology_requests','emergency_cases','invoices','budgets' to reporting.tables (app/core/module/registry.py:401).",
+        "location": "app/core/module/registry.py:401"
+      },
+      {
+        "rank": 6,
+        "issue": "Nursing-only tenant: bed dashboard reads inpatient beds/admissions/wards",
+        "fix": "Add 'beds','admissions','wards' to nursing.tables (app/core/module/registry.py:274), or require the inpatient module for /bed/*.",
+        "location": "app/core/module/registry.py:274"
+      },
+      {
+        "rank": 7,
+        "issue": "Pharmacy-only tenant: consumption report reads out-of-scope visits",
+        "fix": "Add 'visits' to pharmacy.tables (app/core/module/registry.py:220), or group strictly by pharmacy_sales.",
+        "location": "app/core/module/registry.py:220"
+      },
+      {
+        "rank": 8,
+        "issue": "Pharmacy consumption report and accountant audit summaries have no visible entry point",
+        "fix": "Add a consumption-report button in templates/pharmacy/dashboard_new.html:135 and audit/daily-summary/payment-report links in templates/accountant/dashboard.html:122.",
+        "location": "templates/pharmacy/dashboard_new.html:135; templates/accountant/dashboard.html:122"
+      },
+      {
+        "rank": 9,
+        "issue": "Referral list and doctor print-medical-report are unreachable",
+        "fix": "Add a Referrals quick link in templates/doctor/dashboard.html:226-234 and a Print button in templates/doctor/visit_summary.html:145.",
+        "location": "templates/doctor/dashboard.html:226; templates/doctor/visit_summary.html:145"
+      },
+      {
+        "rank": 10,
+        "issue": "Redundant route aliases keep dead pages alive",
+        "fix": "Delete /doctor/dashboard-new (routes/doctor/dashboard.py:24-28) and the /backup/backup/dashboard alias (routes/backup_routes.py:70); canonical routes are already in nav. No new templates/routes.",
+        "location": "routes/doctor/dashboard.py:24; routes/backup_routes.py:70"
+      }
+    ]
+  },
+  "findings": {
+    "orphan_routes": [
+      {
+        "endpoint": "doctor.dashboard_new",
+        "rule": "/doctor/dashboard-new",
+        "module_prefixes": [
+          "doctor"
+        ],
+        "template": [
+          "doctor/dashboard_new.html"
+        ],
+        "route_location": "routes/doctor/dashboard.py:25",
+        "fix_location": "routes/doctor/dashboard.py:24-28 (delete alias) OR templates/doctor/dashboard.html:226",
+        "minimal_fix": "Delete the redundant alias route (canonical /doctor/dashboard is already the doctor module nav link). If kept, add a link from templates/doctor/dashboard.html:226 quick-links column. No new template/route needed: the canonical page already exists.",
+        "severity": "low",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "doctor.print_medical_report",
+        "rule": "/doctor/print-medical-report/<int:visit_id>",
+        "module_prefixes": [
+          "doctor"
+        ],
+        "template": [
+          "print/doctor_medical_report.html"
+        ],
+        "route_location": "routes/doctor/patients.py:119",
+        "fix_location": "templates/doctor/visit_summary.html:145",
+        "minimal_fix": "Add a \"Print report\" <a> to the visit-summary actions next to the existing back button. The print template already exists, so no new template/route.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "emergency.emergency_report",
+        "rule": "/emergency/emergency-report/<int:emergency_id>",
+        "module_prefixes": [
+          "emergency"
+        ],
+        "template": [
+          "emergency/emergency_report.html"
+        ],
+        "route_location": "routes/emergency/reports.py:17",
+        "fix_location": "templates/emergency/list.html:444-449",
+        "minimal_fix": "Add a per-row \"Report\" action link in the emergency case list, next to View/Edit. Template already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "emergency.print_emergency_report",
+        "rule": "/emergency/print-emergency-report/<int:emergency_id>",
+        "module_prefixes": [
+          "emergency"
+        ],
+        "template": [
+          "print/emergency_report.html"
+        ],
+        "route_location": "routes/emergency/reports.py:35",
+        "fix_location": "templates/emergency/list.html:444-449",
+        "minimal_fix": "Add a per-row \"Print\" action link in the emergency case list, next to View/Edit. Template already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "finance.audit",
+        "rule": "/finance/audit",
+        "module_prefixes": [
+          "billing"
+        ],
+        "template": [
+          "finance/audit.html"
+        ],
+        "route_location": "routes/finance.py:220",
+        "fix_location": "templates/billing/dashboard_new.html:7-8",
+        "minimal_fix": "Add an \"Audit\" link to the finance dashboard header beside Invoices/Payments. Template finance/audit.html already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "accountant.monthly_audit_report",
+        "rule": "/accountant/audit/monthly",
+        "module_prefixes": [
+          "billing"
+        ],
+        "template": [
+          "accountant/monthly_audit_report.html"
+        ],
+        "route_location": "routes/accountant/audit.py:48",
+        "fix_location": "templates/accountant/dashboard.html:122",
+        "minimal_fix": "Add a \"Monthly audit\" link in the accountant dashboard report band beside the existing debt-tracking link.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "accountant.daily_summary",
+        "rule": "/accountant/daily-summary",
+        "module_prefixes": [
+          "billing"
+        ],
+        "template": [
+          "accountant/daily_summary.html"
+        ],
+        "route_location": "routes/accountant/financial.py:80",
+        "fix_location": "templates/accountant/dashboard.html:122",
+        "minimal_fix": "Add a \"Daily summary\" link in the accountant dashboard report band beside the existing debt-tracking link.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "backup.dashboard_legacy",
+        "rule": "/backup/backup/dashboard",
+        "module_prefixes": [],
+        "template": [
+          "backup/dashboard.html"
+        ],
+        "route_location": "routes/backup_routes.py:32",
+        "fix_location": "routes/backup_routes.py:70 (delete alias)",
+        "minimal_fix": "Delete the add_url_rule alias; /backup/dashboard already exists and is linked. No new template/route.",
+        "severity": "low",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "medication.consumption_report",
+        "rule": "/medication/consumption-report",
+        "module_prefixes": [
+          "pharmacy",
+          "pharmacy_pos"
+        ],
+        "template": [
+          "medication/consumption_report.html"
+        ],
+        "route_location": "routes/medication_routes/external.py:125",
+        "fix_location": "templates/pharmacy/dashboard_new.html:135-140",
+        "minimal_fix": "Add a \"Consumption report\" button to the pharmacy dashboard quick-actions row beside Sales history. Template already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "payment.payment_reports",
+        "rule": "/payment/reports",
+        "module_prefixes": [
+          "billing"
+        ],
+        "template": [
+          "accountant/financial_reports.html"
+        ],
+        "route_location": "routes/payment_routes.py:650",
+        "fix_location": "templates/accountant/dashboard.html:122",
+        "minimal_fix": "Add a \"Payment reports\" link to the accountant dashboard (accountant.reports currently redirects here but is itself unreachable). Template accountant/financial_reports.html already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "clinical_coding.cpt_list",
+        "rule": "/clinical-coding/cpt",
+        "module_prefixes": [
+          "doctor",
+          "clinic_intake"
+        ],
+        "template": [
+          "clinical_coding/cpt_list.html"
+        ],
+        "route_location": "routes/clinical_coding.py:51",
+        "fix_location": "templates/clinical_coding/icd10_list.html:6",
+        "minimal_fix": "Add a three-tab nav (ICD-10 / CPT / DRG) at the top of the ICD-10 list page, and mirror it in the other two list templates. All three routes/templates exist.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "clinical_coding.drg_list",
+        "rule": "/clinical-coding/drg",
+        "module_prefixes": [
+          "doctor",
+          "clinic_intake"
+        ],
+        "template": [
+          "clinical_coding/drg_list.html"
+        ],
+        "route_location": "routes/clinical_coding.py:66",
+        "fix_location": "templates/clinical_coding/icd10_list.html:6",
+        "minimal_fix": "Add the same three-tab nav at the top of the ICD-10 list page (see cpt_list finding). No new template/route.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "referral.list_referrals",
+        "rule": "/referral/list",
+        "module_prefixes": [
+          "doctor"
+        ],
+        "template": [
+          "referral/list.html"
+        ],
+        "route_location": "routes/referral_routes.py:16",
+        "fix_location": "templates/doctor/dashboard.html:226-234",
+        "minimal_fix": "Add a \"Referrals\" quick link to the doctor dashboard quick-links column. Template referral/list.html already exists.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "pop_health.disease_registry",
+        "rule": "/population-health/disease-registry",
+        "module_prefixes": [
+          "reporting"
+        ],
+        "template": [
+          "population_health/disease_registry.html"
+        ],
+        "route_location": "routes/population_health_routes.py:38",
+        "fix_location": "templates/manager/reports.html:81 (insert before closing </div>)",
+        "minimal_fix": "Add a report-hub card to the existing manager reports grid linking to url_for(pop_health.disease_registry). No new template/route.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      },
+      {
+        "endpoint": "pop_health.quality_measures",
+        "rule": "/population-health/quality-measures",
+        "module_prefixes": [
+          "reporting"
+        ],
+        "template": [
+          "population_health/quality_measures.html"
+        ],
+        "route_location": "routes/population_health_routes.py:53",
+        "fix_location": "templates/manager/reports.html:81 (insert before closing </div>)",
+        "minimal_fix": "Add a report-hub card to the same manager reports grid linking to url_for(pop_health.quality_measures). No new template/route.",
+        "severity": "high",
+        "note": "No url_for() or literal href to this endpoint/path exists in nav_resolver.py, manager_nav_registry.py, owner_nav_registry.py, any templates/<module>/*.html, or dashboards/widgets/*."
+      }
+    ],
+    "orphan_templates": [
+      {
+        "template": "accountant/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it; finance.dashboard renders billing/dashboard_new.html.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "emergency/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it; emergency.dashboard renders another template.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "lab/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it; it is the ONLY page linking to lab.reports, so that report is stranded.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "nurse/dashboard.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "nurse/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "pharmacy/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it; medication.dashboard renders the shared command center.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "radiology/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "reception/dashboard_new.html",
+        "category": "legacy_duplicate",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "doctor/print_medical_report.html",
+        "category": "superseded",
+        "detail": "Superseded by print/doctor_medical_report.html.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "doctor/lab_requests.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "doctor/radiology_requests.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "lab/lab_requests_details.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "lab/lab_requests_results.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "radiology/view_request.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "advanced/document_ocr.html",
+        "category": "superseded",
+        "detail": "No route renders it.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "owner/create_tenant.html",
+        "category": "legacy_redirect",
+        "detail": "Route owner.owner_create_tenant is now a redirect to the unified provisioning page.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "owner/payment_vault.html",
+        "category": "legacy_redirect",
+        "detail": "Route owner.owner_payment_vault redirects to cards vault.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "portal/book_appointment.html",
+        "category": "legacy_redirect",
+        "detail": "Route portal.book_appointment redirects to public booking flow.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "macros/components.html",
+        "category": "unused_fragment",
+        "detail": "Not imported by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "macros/entitlements.html",
+        "category": "unused_fragment",
+        "detail": "Not imported by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_attachment_panel.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_audit_timeline.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_billing_status_badge.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_entitlement_lock.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_form_field.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_module_empty_state.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_nurse_role_info.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_order_status_badge.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_patient_info_card.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_sidebar.html",
+        "category": "unused_fragment",
+        "detail": "Superseded by partials/_owner_sidebar.html in layouts/platform_shell.html.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "partials/_status_badge.html",
+        "category": "unused_fragment",
+        "detail": "Superseded by partials/_visit_status_badge.html.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      },
+      {
+        "template": "print/_print_qr_barcode.html",
+        "category": "unused_fragment",
+        "detail": "Not included by any print template or route.",
+        "minimal_fix": "Delete file if no CI asset/test depends on it; otherwise wire an existing route to render it. Do not create a new template/route."
+      }
+    ],
+    "cross_module_scope": [
+      {
+        "endpoint": "owner.owner_reports",
+        "rule": "/owner/reports",
+        "module": "owner",
+        "route_location": "app/modules/owner/routes.py:3749",
+        "template": [
+          "owner/reports.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          },
+          {
+            "symbol": "PharmacySale",
+            "table": "pharmacy_sales",
+            "owners": [
+              "pharmacy",
+              "pharmacy_pos"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Platform-owner route uses bound_tenant_scope(); intended cross-tenant assumption - no change expected.",
+        "fix_location": "app/core/module/registry.py tables tuple for module owner (see module definition around line ?)",
+        "platform_route": true
+      },
+      {
+        "endpoint": "super_admin.analytics",
+        "rule": "/super-admin/analytics",
+        "module": "owner",
+        "route_location": "routes/super_admin/analytics.py:216",
+        "template": [
+          "super_admin/analytics.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          },
+          {
+            "symbol": "Payment",
+            "table": "payments",
+            "owners": [
+              "billing",
+              "portal"
+            ]
+          },
+          {
+            "symbol": "Prescription",
+            "table": "prescriptions",
+            "owners": [
+              "doctor",
+              "pharmacy"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Platform-owner route uses bound_tenant_scope(); intended cross-tenant assumption - no change expected.",
+        "fix_location": "app/core/module/registry.py tables tuple for module owner (see module definition around line ?)",
+        "platform_route": true
+      },
+      {
+        "endpoint": "doctor.dashboard_new",
+        "rule": "/doctor/dashboard-new",
+        "module": "doctor",
+        "route_location": "routes/doctor/dashboard.py:25",
+        "template": [
+          "doctor/dashboard_new.html"
+        ],
+        "linked": false,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Appointment",
+            "table": "appointments",
+            "owners": [
+              "appointments",
+              "portal"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Remove the alias instead (finding OR-01); no table change needed if this page is deleted.",
+        "fix_location": "app/core/module/registry.py tables tuple for module doctor (see module definition around line 101)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "doctor.dashboard_for_doctor",
+        "rule": "/doctor/dashboard/<int:doctor_id>",
+        "module": "doctor",
+        "route_location": "routes/doctor/dashboard.py:191",
+        "template": [
+          "doctor/dashboard.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "DoctorPricing",
+            "table": "doctor_pricing",
+            "owners": [
+              "billing"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'doctor_pricing' to the doctor module's tables tuple so a doctor-only tenant can read its own pricing.",
+        "fix_location": "app/core/module/registry.py tables tuple for module doctor (see module definition around line 101)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "radiology.worklist_request",
+        "rule": "/radiology/worklist/request/<int:request_id>",
+        "module": "radiology",
+        "route_location": "routes/radiology/worklist.py:142",
+        "template": [
+          "radiology/process.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits' to the radiology module's tables tuple (radiology worklists read visit context).",
+        "fix_location": "app/core/module/registry.py tables tuple for module radiology (see module definition around line 198)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "finance.dashboard",
+        "rule": "/finance/dashboard",
+        "module": "billing",
+        "route_location": "routes/finance.py:28",
+        "template": [
+          "billing/dashboard_new.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits' to the billing module's tables tuple; otherwise a billing-only tenant's dashboard silently shows zero visits.",
+        "fix_location": "app/core/module/registry.py tables tuple for module billing (see module definition around line 303)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "accountant.daily_summary",
+        "rule": "/accountant/daily-summary",
+        "module": "billing",
+        "route_location": "routes/accountant/financial.py:80",
+        "template": [
+          "accountant/daily_summary.html"
+        ],
+        "linked": false,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits' to the billing module's tables tuple (same root cause as finance.dashboard).",
+        "fix_location": "app/core/module/registry.py tables tuple for module billing (see module definition around line 303)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "manager.budget_dashboard",
+        "rule": "/manager/budget",
+        "module": "reporting",
+        "route_location": "routes/manager/financial.py:319",
+        "template": [
+          "manager/budget.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Budget",
+            "table": "budgets",
+            "owners": [
+              "billing"
+            ]
+          },
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          },
+          {
+            "symbol": "Payment",
+            "table": "payments",
+            "owners": [
+              "billing",
+              "portal"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits','patients','payments','budgets' to the reporting module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module reporting (see module definition around line 401)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "manager.analytics",
+        "rule": "/manager/analytics",
+        "module": "reporting",
+        "route_location": "routes/manager/reports.py:165",
+        "template": [
+          "manager/monitoring.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Invoice",
+            "table": "invoices",
+            "owners": [
+              "billing",
+              "portal"
+            ]
+          },
+          {
+            "symbol": "LabRequest",
+            "table": "lab_requests",
+            "owners": [
+              "doctor",
+              "lab",
+              "lab_intake"
+            ]
+          },
+          {
+            "symbol": "RadiologyRequest",
+            "table": "radiology_requests",
+            "owners": [
+              "ai_imaging",
+              "doctor",
+              "radiology",
+              "radiology_intake"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits','lab_requests','radiology_requests','invoices' to the reporting module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module reporting (see module definition around line 401)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "manager.drill_down",
+        "rule": "/manager/drill-down/<report_type>",
+        "module": "reporting",
+        "route_location": "routes/manager/reports.py:395",
+        "template": [
+          "manager/drill_down.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          },
+          {
+            "symbol": "Payment",
+            "table": "payments",
+            "owners": [
+              "billing",
+              "portal"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits','patients','payments' to the reporting module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module reporting (see module definition around line 401)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "booking.dashboard_portal",
+        "rule": "/booking/dashboard",
+        "module": "appointments",
+        "route_location": "routes/booking_routes.py:179",
+        "template": [
+          "booking/dashboard.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "PatientAccount",
+            "table": "patient_accounts",
+            "owners": [
+              "billing",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "pharmacy_pos",
+              "portal",
+              "reception"
+            ]
+          },
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'patients','patient_accounts' to the appointments module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module appointments (see module definition around line 373)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "medication.consumption_report",
+        "rule": "/medication/consumption-report",
+        "module": "pharmacy",
+        "route_location": "routes/medication_routes/external.py:125",
+        "template": [
+          "medication/consumption_report.html"
+        ],
+        "linked": false,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits' to the pharmacy module's tables tuple; or group the report by pharmacy_sales only (no new template/route).",
+        "fix_location": "app/core/module/registry.py tables tuple for module pharmacy (see module definition around line 220)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "nurse.patient_monitoring",
+        "rule": "/nurse/patient-monitoring",
+        "module": "nursing",
+        "route_location": "routes/nurse_routes/care.py:49",
+        "template": [
+          "nurse/patient_monitoring.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'patients' to the nursing module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module nursing (see module definition around line 274)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "bed.dashboard",
+        "rule": "/bed/dashboard",
+        "module": "nursing",
+        "route_location": "routes/bed_management_routes.py:17",
+        "template": [
+          "bed/dashboard.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Admission",
+            "table": "admissions",
+            "owners": [
+              "inpatient"
+            ]
+          },
+          {
+            "symbol": "Bed",
+            "table": "beds",
+            "owners": [
+              "inpatient"
+            ]
+          },
+          {
+            "symbol": "Ward",
+            "table": "wards",
+            "owners": [
+              "inpatient"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'beds','admissions','wards' to the nursing module's tables tuple, or guard /bed/* with the inpatient module.",
+        "fix_location": "app/core/module/registry.py tables tuple for module nursing (see module definition around line 274)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "portal.dashboard",
+        "rule": "/portal/dashboard",
+        "module": "portal",
+        "route_location": "routes/patient_portal.py:190",
+        "template": [
+          "portal/dashboard.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Immunization",
+            "table": "immunizations",
+            "owners": [
+              "doctor"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits','immunizations' to the portal module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module portal (see module definition around line 444)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "nursing_assessment.patient_assessments",
+        "rule": "/nursing-assessment/patient/<int:patient_id>",
+        "module": "nursing",
+        "route_location": "routes/nursing_assessment_routes.py:18",
+        "template": [
+          "nursing_assessment/patient_list.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "Patient",
+            "table": "patients",
+            "owners": [
+              "billing",
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "lab_intake",
+              "pharmacy",
+              "pharmacy_customer_intake",
+              "radiology_intake",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'patients' to the nursing module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module nursing (see module definition around line 274)",
+        "platform_route": false
+      },
+      {
+        "endpoint": "quality.dashboard",
+        "rule": "/quality/dashboard",
+        "module": "reporting",
+        "route_location": "routes/quality_compliance.py:21",
+        "template": [
+          "quality_compliance/dashboard.html"
+        ],
+        "linked": true,
+        "out_of_scope_tables": [
+          {
+            "symbol": "EmergencyCase",
+            "table": "emergency_cases",
+            "owners": [
+              "emergency"
+            ]
+          },
+          {
+            "symbol": "LabRequest",
+            "table": "lab_requests",
+            "owners": [
+              "doctor",
+              "lab",
+              "lab_intake"
+            ]
+          },
+          {
+            "symbol": "RadiologyRequest",
+            "table": "radiology_requests",
+            "owners": [
+              "ai_imaging",
+              "doctor",
+              "radiology",
+              "radiology_intake"
+            ]
+          },
+          {
+            "symbol": "Visit",
+            "table": "visits",
+            "owners": [
+              "clinic_intake",
+              "doctor",
+              "emergency",
+              "inpatient",
+              "nursing",
+              "reception",
+              "standalone_intake"
+            ]
+          }
+        ],
+        "effect": "For a module-restricted tenant with only the route's module enabled, tenant_filter.py:548-549 / :624-629 appends WHERE false() to queries on these tables, so the report renders empty/zero data (not necessarily a 500).",
+        "minimal_fix": "Add 'visits','lab_requests','radiology_requests','emergency_cases' to the reporting module's tables tuple.",
+        "fix_location": "app/core/module/registry.py tables tuple for module reporting (see module definition around line 401)",
+        "platform_route": false
+      }
+    ]
+  },
+  "inventory": [
+    {
+      "endpoint": "main.dashboard",
+      "rule": "/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "api_dashboard.dashboard_snapshot",
+      "rule": "/api/dashboard/snapshot",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "owner.owner_dashboard",
+      "rule": "/owner/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "owner/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "owner.owner_audit_logs",
+      "rule": "/owner/audit-logs",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "owner/audit_logs.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "owner.api_list_bundles",
+      "rule": "/owner/api/bundles",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "owner.owner_monitoring",
+      "rule": "/owner/monitoring",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "owner/monitoring.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "owner.owner_list_assumptions",
+      "rule": "/owner/api/assumptions",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "owner.owner_tenant_list",
+      "rule": "/owner/tenants/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "owner.owner_users_list",
+      "rule": "/owner/users-list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "owner.owner_error_audit_logs",
+      "rule": "/owner/error-audit-logs",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "owner/error_audit_logs.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "owner.owner_reports",
+      "rule": "/owner/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "owner/reports.html"
+      ],
+      "route_location": "app/modules/owner/routes.py:3749",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "auth.api_tenants_list",
+      "rule": "/auth/api/tenants-list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "super_admin.reports",
+      "rule": "/super-admin/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/reports.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.analytics",
+      "rule": "/super-admin/analytics",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/analytics.html"
+      ],
+      "route_location": "routes/super_admin/analytics.py:216",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.system_monitor",
+      "rule": "/super-admin/system-monitor",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/system_monitor.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.api_audit_log",
+      "rule": "/super-admin/api/audit-log",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "super_admin.backup_report",
+      "rule": "/super-admin/backup/report",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/backup_report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.dashboard",
+      "rule": "/super-admin/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.data_warehouse",
+      "rule": "/super-admin/data-warehouse",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/data_warehouse.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.data_warehouse_export",
+      "rule": "/super-admin/data-warehouse/export",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "super_admin.audit_trail",
+      "rule": "/super-admin/audit-trail",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/audit_trail.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.security_center",
+      "rule": "/super-admin/security-center",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [
+        "super_admin/security_center.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "super_admin.list_security_logs",
+      "rule": "/super-admin/api/security-logs",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "super_admin.security_summary",
+      "rule": "/super-admin/api/security-logs/summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "owner"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.approve_emergency_debt",
+      "rule": "/reception/queue/approve-emergency-debt/<int:ticket_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.waitlist_management",
+      "rule": "/reception/waitlist",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.waitlist_management",
+      "rule": "/reception/appointments/waitlist",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.remove_waitlist_entry",
+      "rule": "/reception/appointments/waitlist/<int:entry_id>",
+      "methods": [
+        "DELETE",
+        "POST"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.no_show_list",
+      "rule": "/reception/no-shows",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.no_show_list",
+      "rule": "/reception/appointments/no-shows",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "reception.dashboard",
+      "rule": "/reception/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reception"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "doctor.dashboard_new",
+      "rule": "/doctor/dashboard-new",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "doctor/dashboard_new.html"
+      ],
+      "route_location": "routes/doctor/dashboard.py:25",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "doctor.dashboard",
+      "rule": "/doctor/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "doctor.dashboard_for_doctor",
+      "rule": "/doctor/dashboard/<int:doctor_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "doctor/dashboard.html"
+      ],
+      "route_location": "routes/doctor/dashboard.py:191",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "doctor.api_dashboard_stats",
+      "rule": "/doctor/api/dashboard-stats",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "doctor.api_dashboard_layout",
+      "rule": "/doctor/api/dashboard-layout",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "doctor.print_medical_report",
+      "rule": "/doctor/print-medical-report/<int:visit_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "print/doctor_medical_report.html"
+      ],
+      "route_location": "routes/doctor/patients.py:119",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "doctor.dental_chart",
+      "rule": "/doctor/dental-chart/<int:patient_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "doctor/dental_chart.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "doctor.save_dental_chart",
+      "rule": "/doctor/dental-chart/save",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "doctor.visit_summary",
+      "rule": "/doctor/visit-summary/<int:visit_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "doctor/visit_summary.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "doctor.save_visit_summary",
+      "rule": "/doctor/save-visit-summary/<int:visit_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "order_set.api_list",
+      "rule": "/order-sets/api/list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "emergency.list_emergency_cases",
+      "rule": "/emergency/cases",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [
+        "emergency/list.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "emergency.reports",
+      "rule": "/emergency/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [
+        "emergency/reports.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "emergency.dashboard",
+      "rule": "/emergency/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "emergency.triage_list",
+      "rule": "/emergency/triage",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "emergency.emergency_report",
+      "rule": "/emergency/emergency-report/<int:emergency_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [
+        "emergency/emergency_report.html"
+      ],
+      "route_location": "routes/emergency/reports.py:17",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "emergency.print_emergency_report",
+      "rule": "/emergency/print-emergency-report/<int:emergency_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "emergency"
+      ],
+      "template": [
+        "print/emergency_report.html"
+      ],
+      "route_location": "routes/emergency/reports.py:35",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.dashboard",
+      "rule": "/lab/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "lab.api_worklist",
+      "rule": "/lab/api/worklist",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "lab.api_fhir_lab_diagnostic_report",
+      "rule": "/lab/api/fhir/diagnosticreport/lab/<int:result_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "lab.quality",
+      "rule": "/lab/quality",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [
+        "lab/quality.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.quality_control",
+      "rule": "/lab/quality-control",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [
+        "lab/quality_control.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.reports",
+      "rule": "/lab/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [
+        "lab/report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.worklist",
+      "rule": "/lab/worklist",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [
+        "lab/process.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.worklist_request",
+      "rule": "/lab/worklist/request/<int:request_id>",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [
+        "lab/process.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "lab.worklist_claim",
+      "rule": "/lab/worklist/claim/<int:request_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "lab.worklist_complete",
+      "rule": "/lab/worklist/complete/<int:request_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "lab",
+        "lab_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.dashboard",
+      "rule": "/radiology/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.api_worklist",
+      "rule": "/radiology/api/worklist",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.api_fhir_radiology_diagnostic_report",
+      "rule": "/radiology/api/fhir/diagnosticreport/radiology/<int:result_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.quality",
+      "rule": "/radiology/quality",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [
+        "radiology/quality.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "radiology.reports",
+      "rule": "/radiology/reports",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [
+        "radiology/radiology_report_form.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "radiology.print_report",
+      "rule": "/radiology/print_report/<int:radiology_scan_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [
+        "print/radiology_report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "radiology.print_report_pdf",
+      "rule": "/radiology/print_report/<int:radiology_scan_id>/pdf",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.api_report_templates",
+      "rule": "/radiology/api/report-templates",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.upsert_report_template",
+      "rule": "/radiology/api/report-templates",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.delete_report_template",
+      "rule": "/radiology/api/report-templates/<string:template_id>/delete",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.api_report_macros",
+      "rule": "/radiology/api/report-macros",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.upsert_report_macro",
+      "rule": "/radiology/api/report-macros",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.delete_report_macro",
+      "rule": "/radiology/api/report-macros/<string:macro_id>/delete",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.worklist",
+      "rule": "/radiology/worklist",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [
+        "radiology/process.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "radiology.worklist_request",
+      "rule": "/radiology/worklist/request/<int:request_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [
+        "radiology/process.html"
+      ],
+      "route_location": "routes/radiology/worklist.py:142",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "radiology.worklist_claim",
+      "rule": "/radiology/worklist/claim/<int:request_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "radiology.worklist_complete",
+      "rule": "/radiology/worklist/complete/<int:request_id>",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "radiology",
+        "radiology_intake"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "finance.dashboard",
+      "rule": "/finance/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "billing/dashboard_new.html"
+      ],
+      "route_location": "routes/finance.py:28",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "finance.audit",
+      "rule": "/finance/audit",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "finance/audit.html"
+      ],
+      "route_location": "routes/finance.py:220",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "finance.slow_queries",
+      "rule": "/finance/slow-queries",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "finance/slow_queries.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "finance.slow_queries_weekly",
+      "rule": "/finance/slow-queries/weekly",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "finance/slow_queries_weekly.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "finance.slow_queries_weekly_detail",
+      "rule": "/finance/slow-queries/weekly/<int:report_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "finance/slow_queries_weekly_detail.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "finance.capture_slow_queries_weekly",
+      "rule": "/finance/slow-queries/capture",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "finance.billing_summary",
+      "rule": "/finance/summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "finance.billing_summary",
+      "rule": "/finance/billing/summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "finance.billing_summary",
+      "rule": "/finance/billing-summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "accountant.daily_audit_report",
+      "rule": "/accountant/audit/daily",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/daily_audit_report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "accountant.monthly_audit_report",
+      "rule": "/accountant/audit/monthly",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/monthly_audit_report.html"
+      ],
+      "route_location": "routes/accountant/audit.py:48",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "accountant.debt_tracking_report",
+      "rule": "/accountant/audit/debts",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/debt_tracking_report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "accountant.export_audit_report",
+      "rule": "/accountant/audit/export/<report_type>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "accountant.dashboard",
+      "rule": "/accountant/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "accountant.financial_report",
+      "rule": "/accountant/financial-report",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/financial_report.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "accountant.daily_summary",
+      "rule": "/accountant/daily-summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/daily_summary.html"
+      ],
+      "route_location": "routes/accountant/financial.py:80",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "accountant.reports",
+      "rule": "/accountant/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "accountant.financial",
+      "rule": "/accountant/financial",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/payment_management.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "backup.dashboard",
+      "rule": "/backup/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "backup/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "backup.dashboard_legacy",
+      "rule": "/backup/backup/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "backup/dashboard.html"
+      ],
+      "route_location": "routes/backup_routes.py:32",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "backup.list_backups",
+      "rule": "/backup/list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "backup/list_backups.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.api_what_if",
+      "rule": "/manager/api/what-if",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "manager.dashboard",
+      "rule": "/manager/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.settlements",
+      "rule": "/manager/settlements",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/settlements.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.settlements_export",
+      "rule": "/manager/settlements/export",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "manager.financial_reports",
+      "rule": "/manager/financial-reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/reports.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.budget_dashboard",
+      "rule": "/manager/budget",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/budget.html"
+      ],
+      "route_location": "routes/manager/financial.py:319",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.reports",
+      "rule": "/manager/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/reports.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.reports_center",
+      "rule": "/manager/reports-center",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/reports_center.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.analytics",
+      "rule": "/manager/analytics",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/monitoring.html"
+      ],
+      "route_location": "routes/manager/reports.py:165",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.kpi_dashboard",
+      "rule": "/manager/kpi-dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/kpi_dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.drill_down",
+      "rule": "/manager/drill-down/<report_type>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/drill_down.html"
+      ],
+      "route_location": "routes/manager/reports.py:395",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "manager.patient_satisfaction_dashboard",
+      "rule": "/manager/patient-satisfaction",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "manager/patient_satisfaction.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "booking.dashboard_portal",
+      "rule": "/booking/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [
+        "booking/dashboard.html"
+      ],
+      "route_location": "routes/booking_routes.py:179",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "booking.booking_waitlist_management",
+      "rule": "/booking/appointments/waitlist",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_management",
+      "rule": "/booking/waitlist",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_cancel",
+      "rule": "/booking/appointments/waitlist/<int:entry_id>/cancel",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_cancel",
+      "rule": "/booking/waitlist/<int:entry_id>/cancel",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_notify",
+      "rule": "/booking/appointments/waitlist/<int:entry_id>/notify",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_notify",
+      "rule": "/booking/waitlist/<int:entry_id>/notify",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_convert",
+      "rule": "/booking/appointments/waitlist/<int:entry_id>/convert",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_waitlist_convert",
+      "rule": "/booking/waitlist/<int:entry_id>/convert",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_no_show_list",
+      "rule": "/booking/appointments/no-shows",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "booking.booking_no_show_list",
+      "rule": "/booking/no-shows",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "appointments"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.list_medications",
+      "rule": "/medication/list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [
+        "medication/list.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "medication.dashboard",
+      "rule": "/medication/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.consumption_report",
+      "rule": "/medication/consumption-report",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [
+        "medication/consumption_report.html"
+      ],
+      "route_location": "routes/medication_routes/external.py:125",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "medication.api_sales_list",
+      "rule": "/medication/sales/api/list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.api_sales_report",
+      "rule": "/medication/sales/api/report",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.list_prescription_refills",
+      "rule": "/medication/api/prescription-refills",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.list_prescription_refills",
+      "rule": "/medication/api/refills",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.list_prescription_refills",
+      "rule": "/medication/prescription-refills",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "medication.list_prescription_refills",
+      "rule": "/medication/refills",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "pharmacy",
+        "pharmacy_pos"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "procurement.list_purchases",
+      "rule": "/procurement/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "procurement/list.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "procurement.supplier_summary",
+      "rule": "/procurement/supplier/<int:supplier_id>/summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "payment.dashboard",
+      "rule": "/payment/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "payment.payment_reports",
+      "rule": "/payment/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "billing"
+      ],
+      "template": [
+        "accountant/financial_reports.html"
+      ],
+      "route_location": "routes/payment_routes.py:650",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "nurse.patient_monitoring",
+      "rule": "/nurse/patient-monitoring",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "nurse/patient_monitoring.html"
+      ],
+      "route_location": "routes/nurse_routes/care.py:49",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "nurse.dashboard",
+      "rule": "/nurse/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "nurse.reports",
+      "rule": "/nurse/reports",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "nurse/reports.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "nurse.wards",
+      "rule": "/nurse/wards",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "nurse/patient_monitoring.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "clinical_coding.icd10_list",
+      "rule": "/clinical-coding/icd10",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor",
+        "clinic_intake"
+      ],
+      "template": [
+        "clinical_coding/icd10_list.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "clinical_coding.cpt_list",
+      "rule": "/clinical-coding/cpt",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor",
+        "clinic_intake"
+      ],
+      "template": [
+        "clinical_coding/cpt_list.html"
+      ],
+      "route_location": "routes/clinical_coding.py:51",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "clinical_coding.drg_list",
+      "rule": "/clinical-coding/drg",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor",
+        "clinic_intake"
+      ],
+      "template": [
+        "clinical_coding/drg_list.html"
+      ],
+      "route_location": "routes/clinical_coding.py:66",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "bed.dashboard",
+      "rule": "/bed/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing",
+        "inpatient"
+      ],
+      "template": [
+        "bed/dashboard.html"
+      ],
+      "route_location": "routes/bed_management_routes.py:17",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "emar.dashboard",
+      "rule": "/emar/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "emar/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "referral.list_referrals",
+      "rule": "/referral/list",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "referral/list.html"
+      ],
+      "route_location": "routes/referral_routes.py:16",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "barcode.registry",
+      "rule": "/barcode/registry",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "inventory"
+      ],
+      "template": [
+        "barcode/registry.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "fhir_ext.fhir_diagnostic_reports",
+      "rule": "/api/fhir/DiagnosticReport",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "integration"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "fhir_ext2.fhir_lists",
+      "rule": "/api/fhir/List",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "integration"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "fhir_ext2.fhir_audit_events",
+      "rule": "/api/fhir/AuditEvent",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "integration"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "dicom.api_worklist",
+      "rule": "/dicom/api/worklist",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "dicom.api_worklist_patient",
+      "rule": "/dicom/api/worklist/patient/<int:patient_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "radiology"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "device_integration.iot_list_devices",
+      "rule": "/device-integration/iot/devices",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "device_integration.mdi_list_devices",
+      "rule": "/device-integration/mdi/devices",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "device_integration.mdi_dashboard",
+      "rule": "/device-integration/mdi/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "portal.dashboard",
+      "rule": "/portal/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "portal"
+      ],
+      "template": [
+        "portal/dashboard.html"
+      ],
+      "route_location": "routes/patient_portal.py:190",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "pop_health.dashboard",
+      "rule": "/population-health/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "population_health/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "pop_health.disease_registry",
+      "rule": "/population-health/disease-registry",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "population_health/disease_registry.html"
+      ],
+      "route_location": "routes/population_health_routes.py:38",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "pop_health.quality_measures",
+      "rule": "/population-health/quality-measures",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "population_health/quality_measures.html"
+      ],
+      "route_location": "routes/population_health_routes.py:53",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "report_builder.builder",
+      "rule": "/report-builder/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "report_builder/builder.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "report_builder.preview",
+      "rule": "/report-builder/preview",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "report_builder.templates_list",
+      "rule": "/report-builder/templates",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "report_builder.templates_save",
+      "rule": "/report-builder/templates",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "report_builder.templates_get",
+      "rule": "/report-builder/templates/<int:template_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "report_builder.templates_run",
+      "rule": "/report-builder/templates/<int:template_id>/run",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "nursing_assessment.patient_assessments",
+      "rule": "/nursing-assessment/patient/<int:patient_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "nursing_assessment/patient_list.html"
+      ],
+      "route_location": "routes/nursing_assessment_routes.py:18",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "nursing_assessment.dashboard",
+      "rule": "/nursing-assessment/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "nursing"
+      ],
+      "template": [
+        "nursing_assessment/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "specialty_forms.list_forms",
+      "rule": "/specialty-forms",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "specialty_forms/list.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "specialty_forms.list_submissions",
+      "rule": "/specialty-forms/<int:form_id>/submissions",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "doctor"
+      ],
+      "template": [
+        "specialty_forms/submissions.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "compliance.audit_summary",
+      "rule": "/compliance/audit-summary",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit-retention-check",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit_retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit-log-retention-check",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit-log-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention_check",
+      "rule": "/compliance/audit-log-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_log_retention",
+      "rule": "/compliance/audit-log-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_retention_check",
+      "rule": "/compliance/audit-log-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.audit_retention",
+      "rule": "/compliance/audit-log-retention",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "compliance.soc2_cc4_monitoring",
+      "rule": "/compliance/soc2/cc4-monitoring",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "data_warehouse.dashboard",
+      "rule": "/data-warehouse/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "data_warehouse/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "data_warehouse.sync",
+      "rule": "/data-warehouse/sync",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "what_if.index",
+      "rule": "/what-if/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "what_if/index.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "what_if.new_scenario",
+      "rule": "/what-if/new",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "what_if/new.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "what_if.view_scenario",
+      "rule": "/what-if/<int:scenario_id>",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "what_if/view.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "quality.dashboard",
+      "rule": "/quality/dashboard",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "quality_compliance/dashboard.html"
+      ],
+      "route_location": "routes/quality_compliance.py:21",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "quality.audits",
+      "rule": "/quality/audits",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "quality_compliance/audits.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "quality.incidents",
+      "rule": "/quality/incidents",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [
+        "quality_compliance/incidents.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "quality.api_quality_metrics",
+      "rule": "/quality/api/quality-metrics",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [
+        "reporting"
+      ],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "handover.handover_dashboard",
+      "rule": "/handover/",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "shift_handover/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "inbox.dashboard",
+      "rule": "/inbox",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [
+        "inbox/dashboard.html"
+      ],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": true,
+      "reachable_from_nav_link_graph": true,
+      "renders_html_page": true
+    },
+    {
+      "endpoint": "monitoring.metrics",
+      "rule": "/metrics",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "ihe.atna_audit",
+      "rule": "/ihe/atna/audit",
+      "methods": [
+        "POST"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    },
+    {
+      "endpoint": "insurance.list_claims",
+      "rule": "/api/claims",
+      "methods": [
+        "GET"
+      ],
+      "module_prefixes": [],
+      "template": [],
+      "route_location": "<unknown>:?",
+      "visible_link_in_nav_or_templates": false,
+      "reachable_from_nav_link_graph": false,
+      "renders_html_page": false
+    }
+  ],
+  "notes": [
+    "A \"visible link\" means a url_for(endpoint) or literal href present in shared nav resolvers, manager/owner nav registries, any templates/<module>/*.html, or dashboards/widgets/*. Links appearing only in tools/scenario_gen/* or tests/* do not count as visible links.",
+    "Widget templates are rendered via templates/dashboards/command_center.html:46 dynamic include {% include w.template %}; they are not orphan templates.",
+    "Module-scope filtering only applies to tenants that opted into the module system (tenant_filter.py:_module_scope). For single-install clinics (restricted=False) cross-module tables remain visible; flags above concern module-restricted tenants.",
+    "Out-of-scope data is suppressed with WHERE false() (tenant_filter.py:548-549 and :624-629), so affected reports usually render with empty/zero figures rather than raising a 500.",
+    "Strict link-graph reachability from nav roots flags additional clusters (e.g. lab.reports is linked only from the unrendered lab/dashboard_new.html). Those are lower-confidence because many shells load links from JS or dynamic helpers; they are counted separately and not in the headline orphan-route count."
+  ]
+}

@@ -78,5 +78,25 @@
             </div>
         </a>
     </div>
+    {% if module_active('pop_health') %}
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('pop_health.disease_registry') }}" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2"><i class="fas fa-disease fa-2x text-info me-3"></i><h5 class="mb-0">{{ _('سجل الأمراض') }}</h5></div>
+                <p class="text-muted small mb-0">{{ _('أمراض المنطقة ومؤشراتها الوبائية.') }}</p>
+            </div>
+        </a>
+    </div>
+    {% endif %}
+    {% if module_active('quality') %}
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('quality.dashboard') }}" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2"><i class="fas fa-clipboard-check fa-2x text-success me-3"></i><h5 class="mb-0">{{ _('مؤشرات الجودة') }}</h5></div>
+                <p class="text-muted small mb-0">{{ _('قياس جودة الرعاية ومتابعة التحسين.') }}</p>
+            </div>
+        </a>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
