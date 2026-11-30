@@ -64,7 +64,7 @@
                 <form method="post" action="{{ url_for('lab.test_catalog_edit', id=t.id) }}">
                   {{ csrf() }}
                   <div class="modal-content">
-                    <div class="modal-header"><h5>{{ _('تعديل الفحص') }}: {{ t.name_ar }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-header"><h5>{{ _('تعديل الفحص') }}: {{ t.name_ar }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
                     <div class="modal-body">
                       {% include 'lab/test_catalog_form_body.html' %}
                     </div>
@@ -91,7 +91,7 @@
     <form method="post" action="{{ url_for('lab.test_catalog_add') }}">
       {{ csrf() }}
       <div class="modal-content">
-        <div class="modal-header"><h5>{{ _(_('إضافة فحص جديد')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header"><h5>{{ _(_('إضافة فحص جديد')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
         <div class="modal-body">
           {% with t=None %}
           {% include 'lab/test_catalog_form_body.html' %}

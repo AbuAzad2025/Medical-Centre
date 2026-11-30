@@ -289,7 +289,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header bg-warning text-dark">
                     <h5 class="modal-title"><i class="fas fa-edit me-2"></i>{{ _(_('تعديل بيانات العميل')) }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
@@ -365,7 +365,7 @@
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="modal-header bg-warning text-dark">
                     <h5 class="modal-title"><i class="fas fa-edit me-2"></i>{{ _(_('تعديل مستخدم')) }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3">
@@ -419,7 +419,7 @@
                 <input type="hidden" name="user_id" id="rtuUserId" value="">
                 <div class="modal-header bg-warning text-dark">
                     <h5 class="modal-title"><i class="fas fa-key me-2"></i>{{ _(_('تعيين كلمة مرور')) }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
                 </div>
                 <div class="modal-body">
                     <p class="text-muted small" id="rtuUserLabel"></p>

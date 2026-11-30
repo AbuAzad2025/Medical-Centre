@@ -59,7 +59,7 @@
             </td>
             <td class="text-nowrap">
               {% if s.status == 'OPEN' and current_user.id == s.opened_by_id %}
-                <button class="btn btn-outline-danger btn-sm btn-close-shift" data-id="{{ s.id }}">{{ _(_('إغلاق')) }}</button>
+                <button class="btn btn-outline-danger btn-sm btn-close-shift" data-id="{{ s.id }}" aria-label="{{ _('إغلاق') }}">{{ _(_('إغلاق')) }}</button>
               {% elif s.status == 'CLOSED' and current_user.id == s.to_user_id %}
                 <button class="btn btn-success btn-sm btn-ack-shift" data-id="{{ s.id }}">{{ _(_('تأكيد الاستلام')) }}</button>
               {% endif %}
@@ -93,7 +93,7 @@
       <form id="close-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="modal-header"><h5 class="modal-title">{{ _(_('إغلاق الشيفت #')) }}<span id="cm-id"></span></h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
         <div class="modal-body">
           <div class="mb-2">
             <label class="form-label small" for="cm-note">{{ _(_('سبب الفرق في الصندوق (إلزامي عند وجود فرق)')) }}</label>

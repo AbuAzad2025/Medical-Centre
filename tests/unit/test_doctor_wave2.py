@@ -2534,13 +2534,13 @@ class TestNotesGaps:
         _doctor_client(client, db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         db.session.commit()
         db.session.add(
             SystemConfig(
-                config_key='doctor_note_templates',
+                config_key=f'doctor_note_templates_{test_tenant.id}',
                 tenant_id=test_tenant.id,
                 config_type='json',
                 config_value=json.dumps(
@@ -2586,7 +2586,7 @@ class TestNotesGaps:
         _doctor_client(client, db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         templates = [
@@ -2595,7 +2595,7 @@ class TestNotesGaps:
         ]
         db.session.add(
             SystemConfig(
-                config_key='doctor_note_templates',
+                config_key=f'doctor_note_templates_{test_tenant.id}',
                 tenant_id=test_tenant.id,
                 config_type='json',
                 config_value=json.dumps(templates),
@@ -2623,12 +2623,12 @@ class TestDoctorPackageHelpers:
         doc = _make_doctor(db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         db.session.add(
             SystemConfig(
-                config_key='doctor_note_templates',
+                config_key=f'doctor_note_templates_{test_tenant.id}',
                 tenant_id=test_tenant.id,
                 config_type='json',
                 config_value='{"not": "a list"}',
@@ -2654,7 +2654,7 @@ class TestDoctorPackageHelpers:
         doc = _make_doctor(db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         db.session.commit()
@@ -2674,7 +2674,7 @@ class TestDoctorPackageHelpers:
         doc = _make_doctor(db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         db.session.commit()
@@ -2685,7 +2685,7 @@ class TestDoctorPackageHelpers:
         cfg = (
             db.session.execute(
                 select(SystemConfig).filter_by(
-                    config_key='doctor_note_templates', tenant_id=test_tenant.id
+                    config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
                 )
             )
             .scalars()
@@ -2701,7 +2701,7 @@ class TestDoctorPackageHelpers:
         doc = _make_doctor(db, test_tenant)
         db.session.execute(
             delete(SystemConfig).filter_by(
-                config_key='doctor_note_templates', tenant_id=test_tenant.id
+                config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
             )
         )
         db.session.commit()
@@ -2710,7 +2710,7 @@ class TestDoctorPackageHelpers:
         cfg = (
             db.session.execute(
                 select(SystemConfig).filter_by(
-                    config_key='doctor_note_templates', tenant_id=test_tenant.id
+                    config_key=f'doctor_note_templates_{test_tenant.id}', tenant_id=test_tenant.id
                 )
             )
             .scalars()

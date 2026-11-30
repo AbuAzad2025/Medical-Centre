@@ -292,7 +292,7 @@
 <div class="modal fade" id="addAllergyModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة حساسية')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة حساسية')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
       <div class="modal-body">
         <div class="mb-3"><label class="form-label">{{ _(_('المادة المسببة *')) }}</label><input id="allergy_allergen" class="form-control" placeholder="{{ _('مثال: بنسلين') }}"></div>
         <div class="mb-3"><label class="form-label">{{ _(_('الخطورة')) }}</label>
@@ -308,7 +308,7 @@
 <div class="modal fade" id="addProblemModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة مشكلة / تشخيص')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة مشكلة / تشخيص')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
       <div class="modal-body">
         <div class="mb-3"><label class="form-label">{{ _(_('الوصف *')) }}</label><textarea id="problem_desc" class="form-control" rows="2"></textarea></div>
         <div class="row"><div class="col-6"><label class="form-label">{{ _(_('النوع')) }}</label><select id="problem_type" class="form-select"><option value="DIAGNOSIS">{{ _(_('تشخيص')) }}</option><option value="SYMPTOM">{{ _(_('عرض')) }}</option><option value="COMPLAINT">{{ _(_('شكوى')) }}</option></select></div><div class="col-6"><label class="form-label">{{ _(_('الخطورة')) }}</label><select id="problem_severity" class="form-select"><option value="MILD">{{ _(_('خفيفة')) }}</option><option value="MODERATE" selected>{{ _(_('متوسطة')) }}</option><option value="SEVERE">{{ _(_('شديدة')) }}</option></select></div></div>

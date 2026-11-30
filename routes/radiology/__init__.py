@@ -69,9 +69,22 @@ def _log_radiology_workflow(request_id, status, action, notes=None):
         logging.warning(f'Error in {__name__}: {e}')
 
 
+def _radiology_templates_key():
+    # config_key is globally unique — scope it per tenant.
+    return f'radiology_report_templates_{current_user.tenant_id}'
+
+
+def _radiology_macros_key():
+    return f'radiology_report_macros_{current_user.tenant_id}'
+
+
 def _radiology_templates_cfg():
     return (
-        db.session.execute(select(SystemConfig).filter_by(config_key='radiology_report_templates'))
+        db.session.execute(
+            select(SystemConfig)
+            .filter_by(config_key=_radiology_templates_key())
+            .filter(SystemConfig.tenant_id == current_user.tenant_id)
+        )
         .scalars()
         .first()
     )
@@ -79,7 +92,11 @@ def _radiology_templates_cfg():
 
 def _radiology_macros_cfg():
     return (
-        db.session.execute(select(SystemConfig).filter_by(config_key='radiology_report_macros'))
+        db.session.execute(
+            select(SystemConfig)
+            .filter_by(config_key=_radiology_macros_key())
+            .filter(SystemConfig.tenant_id == current_user.tenant_id)
+        )
         .scalars()
         .first()
     )
@@ -144,7 +161,7 @@ def _get_radiology_report_templates():
     cfg = _radiology_templates_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='radiology_report_templates',
+            config_key=_radiology_templates_key(),
             config_type='json',
             config_value='[]',
             category='general',
@@ -175,7 +192,7 @@ def _save_radiology_report_templates(templates):
     cfg = _radiology_templates_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='radiology_report_templates',
+            config_key=_radiology_templates_key(),
             config_type='json',
             config_value='[]',
             category='general',
@@ -198,7 +215,7 @@ def _get_radiology_report_macros():
     cfg = _radiology_macros_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='radiology_report_macros',
+            config_key=_radiology_macros_key(),
             config_type='json',
             config_value='[]',
             category='general',
@@ -229,7 +246,7 @@ def _save_radiology_report_macros(macros):
     cfg = _radiology_macros_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='radiology_report_macros',
+            config_key=_radiology_macros_key(),
             config_type='json',
             config_value='[]',
             category='general',

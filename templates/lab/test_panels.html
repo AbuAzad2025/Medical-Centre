@@ -49,7 +49,7 @@
         <form method="post" action="{{ url_for('lab.test_panels_edit', id=p.id) }}">
           {{ csrf() }}
           <div class="modal-content">
-            <div class="modal-header"><h5>{{ _('تعديل الباقة') }}: {{ p.name_ar }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header"><h5>{{ _('تعديل الباقة') }}: {{ p.name_ar }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
             <div class="modal-body">
               {% include 'lab/test_panel_form_body.html' %}
             </div>
@@ -72,7 +72,7 @@
     <form method="post" action="{{ url_for('lab.test_panels_add') }}">
       {{ csrf() }}
       <div class="modal-content">
-        <div class="modal-header"><h5>{{ _(_('إضافة باقة جديدة')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-header"><h5>{{ _(_('إضافة باقة جديدة')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
         <div class="modal-body">
           {% with p=None %}
           {% include 'lab/test_panel_form_body.html' %}

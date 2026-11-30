@@ -83,7 +83,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title"><i class="fas fa-plug me-2"></i>{{ _(_('إضافة تكامل جديد')) }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
                 </div>
                 <form method="POST" action="{{ url_for('owner.owner_integrations') }}">
                     {{ csrf() }}

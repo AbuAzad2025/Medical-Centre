@@ -55,11 +55,16 @@ def index():
     return redirect(url_for('doctor.dashboard'))
 
 
+def _doctor_note_templates_key():
+    # config_key is globally unique — scope it per tenant.
+    return f'doctor_note_templates_{current_user.tenant_id}'
+
+
 def _doctor_note_templates_cfg():
     return (
         db.session.execute(
             select(SystemConfig)
-            .filter_by(config_key='doctor_note_templates')
+            .filter_by(config_key=_doctor_note_templates_key())
             .filter(SystemConfig.tenant_id == current_user.tenant_id)
         )
         .scalars()
@@ -94,7 +99,7 @@ def _get_doctor_note_templates():
     cfg = _doctor_note_templates_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='doctor_note_templates',
+            config_key=_doctor_note_templates_key(),
             tenant_id=current_user.tenant_id,
             config_type='json',
             config_value='[]',
@@ -134,7 +139,7 @@ def _save_doctor_note_templates(templates):
     cfg = _doctor_note_templates_cfg()
     if not cfg:
         cfg = SystemConfig(
-            config_key='doctor_note_templates',
+            config_key=_doctor_note_templates_key(),
             tenant_id=current_user.tenant_id,
             config_type='json',
             config_value='[]',
