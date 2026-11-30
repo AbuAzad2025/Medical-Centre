@@ -13,7 +13,7 @@ from datetime import timezone as timezone
 from io import BytesIO as BytesIO
 
 import qrcode as qrcode
-from flask import Blueprint
+from flask import Blueprint, g
 from flask import current_app as current_app
 from flask import flash as flash
 from flask import jsonify as jsonify
@@ -69,13 +69,17 @@ def _log_radiology_workflow(request_id, status, action, notes=None):
         logging.warning(f'Error in {__name__}: {e}')
 
 
+def _radiology_tenant_id():
+    return getattr(current_user, 'tenant_id', None) or getattr(g, 'tenant_id', None) or 0
+
+
 def _radiology_templates_key():
     # config_key is globally unique — scope it per tenant.
-    return f'radiology_report_templates_{current_user.tenant_id}'
+    return f'radiology_report_templates_{_radiology_tenant_id()}'
 
 
 def _radiology_macros_key():
-    return f'radiology_report_macros_{current_user.tenant_id}'
+    return f'radiology_report_macros_{_radiology_tenant_id()}'
 
 
 def _radiology_templates_cfg():
@@ -83,7 +87,7 @@ def _radiology_templates_cfg():
         db.session.execute(
             select(SystemConfig)
             .filter_by(config_key=_radiology_templates_key())
-            .filter(SystemConfig.tenant_id == current_user.tenant_id)
+            .filter(SystemConfig.tenant_id == _radiology_tenant_id())
         )
         .scalars()
         .first()
@@ -95,7 +99,7 @@ def _radiology_macros_cfg():
         db.session.execute(
             select(SystemConfig)
             .filter_by(config_key=_radiology_macros_key())
-            .filter(SystemConfig.tenant_id == current_user.tenant_id)
+            .filter(SystemConfig.tenant_id == _radiology_tenant_id())
         )
         .scalars()
         .first()
