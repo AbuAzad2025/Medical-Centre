@@ -19,22 +19,18 @@
 <a href="{{ url_for('reception.reception_staff_schedule') }}" class="list-group-item list-group-item-action">{{ _('جدول موظفي الاستقبال') }}</a>
 {% endif %}
 {% if module_active('reception') %}
-<a href="{{ url_for('reception.recurring_appointments') }}" class="list-group-item list-group-item-action">{{ _('المواعيد المتكررة') }}</a>
 {% endif %}
 {% if module_active('reception') %}
 <a href="{{ url_for('reception.visits') }}" class="list-group-item list-group-item-action">{{ _('الزيارات') }}</a>
 {% endif %}
 {% if module_active('reception') %}
-<a href="{{ url_for('reception.waitlist_management') }}" class="list-group-item list-group-item-action">{{ _('قائمة الانتظار') }}</a>
 {% endif %}
 {% endset %}
 {% elif surface == 'booking' %}
 {% set resources.links %}
 {% if module_active('appointments') %}
-<a href="{{ url_for('booking.booking_recurring_appointments') }}" class="list-group-item list-group-item-action">{{ _('الحجوزات المتكررة') }}</a>
 {% endif %}
 {% if module_active('appointments') %}
-<a href="{{ url_for('booking.booking_waitlist_management') }}" class="list-group-item list-group-item-action">{{ _('قائمة انتظار الحجوزات') }}</a>
 {% endif %}
 {% endset %}
 {% elif surface == 'doctor' %}
