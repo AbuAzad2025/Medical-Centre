@@ -5,12 +5,21 @@
 {% block extra_css %}
 <style>
 .about-hero { background: linear-gradient(145deg, #0c4a6e, #082f4a); color: #fff; padding: 4rem 2rem; text-align: center; }
-.about-hero h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
-.about-hero p { opacity: 0.75; font-size: 0.95rem; max-width: 500px; margin: 0 auto; }
-.about-card { border: none; border-radius: 14px; box-shadow: 0 4px 20px rgba(12,74,110,0.06); }
+.about-hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 0.6rem; }
+.about-hero p { opacity: 0.94; font-size: 1.1rem; max-width: 620px; margin: 0 auto; }
+/* These pages use base.html (dark theme tokens) but contain light surfaces.
+   Pin readable dark text on those surfaces instead of inheriting theme tokens. */
+.breadcrumb, .breadcrumb a, .breadcrumb .breadcrumb-item { color: #475569 !important; }
+.about-card { border: none; border-radius: 14px; box-shadow: 0 4px 20px rgba(12,74,110,0.1); background: #fff !important; color: #0f172a !important; }
+.about-card .card-body { background: #fff !important; color: #0f172a !important; }
+.about-card .bg-light { background: #eef6fb !important; color: #0f172a !important; }
+.about-card h4, .about-card .lead, .about-card h5, .about-card p, .about-card strong { color: #0f172a !important; }
+.about-card .lead { font-size: 1.08rem !important; }
+.about-card .text-muted { color: #475569 !important; font-weight: 600; }
 .about-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
-.about-features .feat { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; background: #f8fafc; border-radius: 10px; font-size: 0.9rem; }
-.about-features .feat i { color: #059669; font-size: 0.85rem; }
+.about-features .feat { display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem; background: #ccfbf1; border-radius: 10px; font-size: 1rem; font-weight: 600; color: #0f766e !important; }
+.about-features .feat i { color: #0f766e !important; font-size: 1rem; }
+.about-card hr { border-color: #cbd5e1 !important; }
 </style>
 {% endblock %}
 

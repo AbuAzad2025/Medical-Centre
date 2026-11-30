@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ 'en' if session.get('lang') == 'en' else 'ar' }}" dir="{{ 'ltr' if session.get('lang') == 'en' else 'rtl' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,7 +28,7 @@
         }
         body {
             font-family: var(--lp-font);
-            direction: rtl;
+            direction: inherit;
             background: var(--lp-bg);
             color: var(--lp-text);
             -webkit-font-smoothing: antialiased;
@@ -233,14 +233,16 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.8rem 2rem;
-            font-size: 1rem;
-            font-weight: 700;
+            padding: 0.9rem 2.2rem;
+            font-size: 1.05rem;
+            font-weight: 800;
             font-family: var(--lp-font);
             border-radius: var(--lp-radius);
             text-decoration: none;
             background: #fff;
             color: var(--lp-navy);
+            border: 2px solid #5eead4;
+            box-shadow: 0 6px 20px rgb(0 0 0 / 0.28);
             transition: transform 0.15s ease, box-shadow 0.2s ease;
         }
         .lp-hero .hero-actions .btn-primary:hover {
@@ -251,20 +253,20 @@
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            padding: 0.8rem 1.5rem;
-            font-size: 0.95rem;
-            font-weight: 600;
+            padding: 0.9rem 1.7rem;
+            font-size: 1rem;
+            font-weight: 700;
             font-family: var(--lp-font);
             border-radius: var(--lp-radius);
             text-decoration: none;
-            border: 1.5px solid rgba(255,255,255,0.25);
+            border: 2px solid #5eead4;
             color: #fff;
-            background: transparent;
+            background: rgb(255 255 255 / 0.16);
             transition: border-color 0.2s, background 0.2s;
         }
         .lp-hero .hero-actions .btn-secondary:hover {
-            border-color: rgba(255,255,255,0.5);
-            background: rgba(255,255,255,0.08);
+            border-color: #fff;
+            background: rgb(255 255 255 / 0.26);
         }
         .lp-hero .owner-link {
             display: block;

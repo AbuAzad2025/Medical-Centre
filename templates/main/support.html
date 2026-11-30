@@ -5,14 +5,23 @@
 {% block extra_css %}
 <style>
 .support-hero { background: linear-gradient(145deg, #0c4a6e, #082f4a); color: #fff; padding: 4rem 2rem; text-align: center; }
-.support-hero h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; }
-.support-hero p { opacity: 0.75; font-size: 0.95rem; max-width: 500px; margin: 0 auto; }
-.support-card { border: none; border-radius: 14px; box-shadow: 0 4px 20px rgba(12,74,110,0.06); }
-.contact-box { padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 12px; text-align: center; height: 100%; background: #f8fafc; }
-.contact-box i { font-size: 1.75rem; margin-bottom: 0.75rem; }
-.contact-box h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
-.contact-box p { font-size: 0.9rem; margin-bottom: 0.25rem; }
-.contact-box small { color: #94a3b8; font-size: 0.78rem; }
+.support-hero h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 0.6rem; }
+.support-hero p { opacity: 0.94; font-size: 1.1rem; max-width: 620px; margin: 0 auto; }
+/* base.html applies dark-theme text tokens; these cards are light surfaces. */
+.breadcrumb, .breadcrumb a, .breadcrumb .breadcrumb-item { color: #475569 !important; }
+.support-card { border: none; border-radius: 14px; box-shadow: 0 4px 20px rgba(12,74,110,0.1); background: #fff !important; color: #0f172a !important; }
+.support-card .card-body { background: #fff !important; color: #0f172a !important; }
+.support-card p, .support-card h5, .support-card strong { color: #0f172a !important; }
+.support-info { background: #eef6fb !important; color: #0f172a !important; border: 1px solid #cbd5e1; }
+.support-card .accordion-item { background: #fff !important; color: #0f172a !important; }
+.support-card .accordion-button { background: #f1f5f9 !important; color: #0f172a !important; font-weight: 700; }
+.support-card .accordion-button:not(.collapsed) { background: #ccfbf1 !important; color: #0f766e !important; }
+.support-card .accordion-body { background: #fff !important; color: #334155 !important; }
+.contact-box { padding: 1.6rem; border: 1px solid #cbd5e1; border-radius: 12px; text-align: center; height: 100%; background: #eef6fb; }
+.contact-box i { font-size: 2rem; margin-bottom: 0.8rem; }
+.contact-box h4 { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.4rem; color: #0c4a6e !important; }
+.contact-box p { font-size: 1rem; margin-bottom: 0.3rem; font-weight: 600; color: #0f172a !important; }
+.contact-box small { color: #475569 !important; font-size: 0.88rem; font-weight: 600; }
 </style>
 {% endblock %}
 
