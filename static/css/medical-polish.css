@@ -519,6 +519,7 @@ body:has(.owner-shell) textarea::placeholder {
 }
 
 /* Breadcrumb labels were inheriting a near-white utility colour on light shells. */
+
 .breadcrumb-item,
 .breadcrumb-item a {
   color: var(--color-text-muted) !important;
