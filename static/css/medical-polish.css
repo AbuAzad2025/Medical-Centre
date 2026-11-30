@@ -518,6 +518,16 @@ body:has(.owner-shell) textarea::placeholder {
   color: var(--med-muted) !important;
 }
 
+/* Breadcrumb labels were inheriting a near-white utility colour on light shells. */
+.breadcrumb-item,
+.breadcrumb-item a {
+  color: var(--color-text-muted) !important;
+}
+
+.breadcrumb-item.active {
+  color: var(--color-text) !important;
+}
+
 /* Keep the skip link readable: body.clinical-theme a overrides .skip-link. */
 
 body.clinical-theme .skip-link {

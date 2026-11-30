@@ -1,5 +1,6 @@
 import logging
-from datetime import date
+from datetime import date, datetime, timedelta
+from decimal import Decimal
 
 from flask import Blueprint, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -7,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db
-from app.shared.enums import InvoiceStatus, PaymentStatus
+from app.shared.enums import InvoiceStatus, PaymentMethod, PaymentStatus
 from models.audit_trail import AuditTrail
 from models.invoice import Invoice
 from models.payment import Payment
@@ -88,6 +89,43 @@ def dashboard():
             .all()
         )
 
+        # Daily cash box: tenant-scoped, actual (non-provisional) payments only.
+        day_start = datetime.combine(today, datetime.min.time())
+        next_day = day_start + timedelta(days=1)
+        method_rows = db.session.execute(
+            select(
+                Payment.method,
+                Payment.currency,
+                func.coalesce(func.sum(Payment.amount), 0),
+                func.count(),
+            )
+            .filter(
+                Payment.tenant_id == g.tenant_id,
+                ~Payment.is_provisional,
+                Payment.status.in_([PaymentStatus.CONFIRMED, PaymentStatus.PAID]),
+                Payment.created_at >= day_start,
+                Payment.created_at < next_day,
+            )
+            .group_by(Payment.method, Payment.currency)
+        ).all()
+        cash_total = Decimal('0')
+        other_total = Decimal('0')
+        cash_count = 0
+        for method, _currency, amount, count in method_rows:
+            if str(method).upper() == PaymentMethod.CASH.value.upper():
+                cash_total += Decimal(str(amount or 0))
+                cash_count += count or 0
+            else:
+                other_total += Decimal(str(amount or 0))
+        cash_box = {
+            'date': today,
+            'currency': method_rows[0][1] if method_rows else 'ILS',
+            'cash_total': cash_total,
+            'cash_count': cash_count,
+            'other_total': other_total,
+            'total': cash_total + other_total,
+        }
+
         stats = {
             'total_revenue': total_revenue,
             'pending_payments': pending_payments,
@@ -102,6 +140,7 @@ def dashboard():
             pending_invoices=pending_invoices,
             refunded_count=refunded_count,
             recent_invoices=recent_invoices,
+            cash_box=cash_box,
         )
 
     except Exception:
@@ -336,7 +375,7 @@ def _finance_enhancements_loaded():
     return True
 
 
-from datetime import UTC, datetime
+from datetime import UTC
 
 from flask import Response
 from flask_login import login_required

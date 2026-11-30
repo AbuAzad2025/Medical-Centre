@@ -7,13 +7,15 @@ and comprehensive error resilience.
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+import logging
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 from flask import g, render_template, url_for
 from sqlalchemy import func, select
 
+from app.extensions import db
 from app.shared.dashboard_registry import (
     QUICK_ACTION_MODULES,
     ROLE_DASHBOARD_TITLES,
@@ -23,6 +25,9 @@ from app.shared.dashboard_registry import (
     WidgetMeta,
     resolve_dashboard_widgets,
 )
+from models.invoice import Invoice, InvoiceService
+from models.medication import Medication
+from models.visit import Visit
 
 
 def _enabled_modules() -> set[str]:
@@ -695,6 +700,95 @@ def build_now_cards(
     return cards[:4]
 
 
+def _solo_clinic_data(role: str, enabled: set[str]) -> dict[str, Any] | None:
+    """Lightweight stock + aggregate reports for a solo clinic.
+
+    Only for a doctor/admin shell with the doctor module and no pharmacy or
+    reception modules — heavier packages keep their own dashboards.
+    """
+    if role not in ('doctor', 'admin') or 'doctor' not in enabled:
+        return None
+    if 'pharmacy' in enabled or 'reception' in enabled:
+        return None
+    tenant_id = getattr(g, 'tenant_id', None)
+    if not tenant_id:
+        return None
+
+    today = date.today()
+    day_start = datetime.combine(today, datetime.min.time())
+    next_day = day_start + timedelta(days=1)
+    month_start = datetime(today.year, today.month, 1)
+
+    try:
+        stock = (
+            db.session.execute(
+                select(Medication)
+                .filter(Medication.tenant_id == tenant_id, Medication.is_active.is_(True))
+                .order_by(
+                    func.coalesce(Medication.stock_quantity, 0).asc(),
+                    Medication.expiry_date.asc(),
+                )
+                .limit(50)
+            )
+            .scalars()
+            .all()
+        )
+        visits_today = (
+            db.session.execute(
+                select(func.count())
+                .select_from(Visit)
+                .filter(Visit.tenant_id == tenant_id, Visit.visit_date == today)
+            ).scalar()
+            or 0
+        )
+        visits_month = (
+            db.session.execute(
+                select(func.count())
+                .select_from(Visit)
+                .filter(Visit.tenant_id == tenant_id, Visit.visit_date >= month_start)
+            ).scalar()
+            or 0
+        )
+        top_services = db.session.execute(
+            select(InvoiceService.service_name, func.count().label('uses'))
+            .join(Invoice, Invoice.id == InvoiceService.invoice_id)
+            .filter(
+                Invoice.tenant_id == tenant_id,
+                Invoice.created_at >= day_start,
+                Invoice.created_at < next_day,
+                InvoiceService.service_name.isnot(None),
+                InvoiceService.service_name != '',
+            )
+            .group_by(InvoiceService.service_name)
+            .order_by(func.count().desc())
+            .limit(5)
+        ).all()
+        top_diagnoses = db.session.execute(
+            select(Visit.diagnosis, func.count().label('uses'))
+            .filter(
+                Visit.tenant_id == tenant_id,
+                Visit.visit_date >= month_start,
+                Visit.diagnosis.isnot(None),
+                Visit.diagnosis != '',
+            )
+            .group_by(Visit.diagnosis)
+            .order_by(func.count().desc())
+            .limit(5)
+        ).all()
+    except Exception:
+        logging.exception('Solo clinic dashboard aggregates failed')
+        return None
+
+    return {
+        'stock': stock,
+        'visits_today': visits_today,
+        'visits_month': visits_month,
+        'top_services': [(name, uses) for name, uses in top_services],
+        'top_diagnoses': [(name, uses) for name, uses in top_diagnoses],
+        'period': f'{month_start:%Y-%m}',
+    }
+
+
 def build_command_center_context(user, role: str | None = None, **extra: Any) -> dict[str, Any]:
     role = role or getattr(user, 'role', '') or ''
     enabled = _enabled_modules()
@@ -750,6 +844,7 @@ def build_command_center_context(user, role: str | None = None, **extra: Any) ->
         'dashboard_title': ROLE_DASHBOARD_TITLES.get(role, 'لوحة القيادة'),
         'customizable_widgets': customizable_widgets,
         'hidden_widget_ids': list(hidden),
+        'solo_clinic': _solo_clinic_data(role, enabled),
     }
     ctx.update(extra)
     return ctx

@@ -47,6 +47,50 @@
       </div>
     {% endfor %}
   </div>
+
+  {% if solo_clinic %}
+  <div class="row g-3 mt-1">
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header py-3 fw-bold"><i class="fas fa-boxes me-2"></i>{{ _('مخزون مبسّط') }}</div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead><tr><th>{{ _('الدواء') }}</th><th>{{ _('الكمية') }}</th><th>{{ _('الحد الأدنى') }}</th></tr></thead>
+              <tbody>
+                {% for m in solo_clinic.stock %}
+                <tr><td>{{ m.trade_name }}</td><td>{{ m.stock_quantity or 0 }}</td><td>{{ m.minimum_stock or 0 }}</td></tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center text-muted py-3">{{ _('لا توجد أدوية') }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header py-3 fw-bold"><i class="fas fa-chart-line me-2"></i>{{ _('الزيارات والمراجعين') }}</div>
+        <div class="card-body">
+          <p class="mb-2"><strong>{{ _('اليوم:') }}</strong> {{ solo_clinic.visits_today }}</p>
+          <p class="mb-0"><strong>{{ solo_clinic.period }}:</strong> {{ solo_clinic.visits_month }}</p>
+          <hr>
+          <p class="mb-1 fw-bold">{{ _('أكثر الخدمات طلباً اليوم') }}</p>
+          {% for name, uses in solo_clinic.top_services %}<div class="small d-flex justify-content-between"><span>{{ name }}</span><span>{{ uses }}</span></div>{% else %}<p class="text-muted small mb-0">{{ _('لا توجد بيانات') }}</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header py-3 fw-bold"><i class="fas fa-stethoscope me-2"></i>{{ _('ملخص التشخيصات') }}</div>
+        <div class="card-body">
+          {% for name, uses in solo_clinic.top_diagnoses %}<div class="small d-flex justify-content-between"><span>{{ name }}</span><span>{{ uses }}</span></div>{% else %}<p class="text-muted small mb-0">{{ _('لا توجد بيانات') }}</p>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}
 

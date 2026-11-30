@@ -304,6 +304,24 @@
             </div>
         </div>
     </div>
+    <div class="row mb-4" id="external-referral">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header"><h6 class="m-0 fw-bold text-primary"><i class="fas fa-share me-2"></i>{{ _('إحالة خارجية') }}</h6></div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('referral.list_referrals') }}" class="row g-3">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="visit_id" value="{{ visit.id }}">
+                        <div class="col-md-4"><label class="form-label" for="referral_facility">{{ _('الجهة المحال إليها') }}</label><input class="form-control" id="referral_facility" name="receiving_facility" required></div>
+                        <div class="col-md-4"><label class="form-label" for="referral_specialty">{{ _('التخصص المطلوب') }}</label><input class="form-control" id="referral_specialty" name="receiving_specialty"></div>
+                        <div class="col-md-4"><label class="form-label" for="referral_urgency">{{ _('الأولوية') }}</label><select class="form-select" id="referral_urgency" name="urgency"><option value="ROUTINE">{{ _('روتيني') }}</option><option value="URGENT">{{ _('عاجل') }}</option></select></div>
+                        <div class="col-12"><label class="form-label" for="referral_reason">{{ _('سبب الإحالة') }}</label><textarea class="form-control" id="referral_reason" name="reason_for_referral" rows="2" required></textarea></div>
+                        <div class="col-12"><button type="submit" class="btn btn-outline-primary"><i class="fas fa-paper-plane me-1"></i>{{ _('إنشاء الإحالة') }}</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
     {% endif %}
 
     <!-- Medical Information Tabs -->
