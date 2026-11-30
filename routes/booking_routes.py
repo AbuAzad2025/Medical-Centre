@@ -179,7 +179,15 @@ def register():
 @booking_bp.route('/dashboard')
 @login_required
 def dashboard_portal():
-    if current_user.role not in ['patient', 'admin', 'super_admin', 'manager', 'reception']:
+    if current_user.role not in [
+        'patient',
+        'doctor',
+        'accountant',
+        'admin',
+        'super_admin',
+        'manager',
+        'reception',
+    ]:
         flash('ليس لديك صلاحية للوصول إلى هذه الصفحة', 'error')
         return redirect(url_for('main.dashboard'))
 
@@ -192,7 +200,14 @@ def dashboard_portal():
     )
     patient = db.session.get(Patient, link.patient_id) if link else None
 
-    is_staff_view = current_user.role in ('admin', 'manager', 'super_admin', 'reception', 'doctor')
+    is_staff_view = current_user.role in (
+        'admin',
+        'manager',
+        'super_admin',
+        'reception',
+        'doctor',
+        'accountant',
+    )
     bookings = []
     if is_staff_view:
         # Clinics without reception still need to see the bookings their
@@ -322,7 +337,14 @@ def cancel_booking(booking_id):
 @login_required
 def convert_booking_to_visit(booking_id):
     """Turn a public booking into a visit from the booking dashboard itself."""
-    if current_user.role not in {'reception', 'admin', 'manager', 'doctor', 'super_admin'}:
+    if current_user.role not in {
+        'reception',
+        'admin',
+        'manager',
+        'doctor',
+        'accountant',
+        'super_admin',
+    }:
         flash('ليس لديك صلاحية لتحويل الحجز', 'error')
         return redirect(url_for('booking.dashboard_portal'))
 
