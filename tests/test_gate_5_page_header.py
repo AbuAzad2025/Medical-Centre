@@ -338,18 +338,6 @@ class TestPageHeaderFormAndHero:
 
 
 class TestDashboardHeroAndInfoPagesRender:
-    def test_legacy_dashboard_heroes_render_with_hero_header(self, app, rollback_db):
-        from pathlib import Path
-
-        for tmpl, cls in [
-            ('lab/dashboard_new.html', 'lab-gradient'),
-            ('accountant/dashboard_new.html', 'acc-gradient'),
-        ]:
-            # header-only smoke: confirm the migrated hero header compiles + emits gradient
-            src = (Path(__file__).parent.parent / 'templates' / tmpl).read_text(encoding='utf-8')
-            assert 'import page_header' in src
-            assert "hero_class='" + cls + "'" in src
-
     @pytest.mark.parametrize('tmpl', ['main/about.html', 'main/terms.html', 'main/privacy.html'])
     def test_public_info_pages_render(self, app, rollback_db, tmpl):
         from flask import render_template

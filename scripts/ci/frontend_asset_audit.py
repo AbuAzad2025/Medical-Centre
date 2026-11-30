@@ -99,7 +99,7 @@ def scan():
         'doctor/patient_queue.html',
         'lab/process.html',
         'super_admin/users.html',
-        'emergency/dashboard_new.html',
+        'emergency/patient_queue.html',
     ]
     for s in samples:
         p = TEMPLATES_DIR / s
