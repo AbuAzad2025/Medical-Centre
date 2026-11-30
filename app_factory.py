@@ -1752,7 +1752,9 @@ def create_app(config_name: str | None = None) -> Flask:  # noqa: RET503
         from flask import request
 
         breadcrumbs = []
-        if request and request.blueprint:
+        # Public pages (landing, about, support, privacy, terms) share the
+        # `main` blueprint; a "Home / Main" trail adds no navigation value.
+        if request and request.blueprint and request.blueprint != 'main':
             bp_labels = {
                 'reception': 'الاستقبال',
                 'doctor': 'الطبيب',

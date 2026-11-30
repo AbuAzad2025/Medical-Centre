@@ -155,6 +155,10 @@
             }
         }
         
+        function tenantUrl(t) {
+            return '/t/' + encodeURIComponent(t.slug) + '/auth/login';
+        }
+
         function displayResults(tenants) {
             const box = document.getElementById('tenantResults');
             if (!box) return;
@@ -165,7 +169,7 @@
             }
             tenants.forEach(t => {
                 const a = document.createElement('a');
-                a.href = '/t/' + encodeURIComponent(t.slug) + '/auth/login';
+                a.href = tenantUrl(t);
                 a.className = 'tenant-result';
                 a.textContent = t.name_ar || t.name;
                 box.appendChild(a);
@@ -184,10 +188,19 @@
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
+                clearTimeout(searchTimeout);
                 const query = this.value.trim();
-                if (query.length >= 2) {
-                    window.location.href = `/t/${encodeURIComponent(query)}/auth/login`;
-                }
+                if (query.length < 2) return;
+                // Enter resolves a single match directly; otherwise show all
+                // matches so the visitor can choose instead of hitting a 404.
+                fetch(`{{ url_for('main.api_search_tenants') }}?q=${encodeURIComponent(query)}`)
+                    .then(r => r.ok ? r.json() : Promise.reject())
+                    .then(data => {
+                        const list = data.tenants || [];
+                        displayResults(list);
+                        if (list.length === 1) window.location.href = tenantUrl(list[0]);
+                    })
+                    .catch(() => displayResults([]));
             }
         });
     })();

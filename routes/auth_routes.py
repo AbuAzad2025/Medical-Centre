@@ -51,6 +51,9 @@ def api_tenants_list():
     try:
         from app.core.tenant.models import Tenant
         from app.shared.enums import TenantStatus
+        from app.shared.i18n_runtime import translate
+
+        lang = session.get('lang', 'ar')
 
         tenants = (
             db.session.execute(
@@ -71,7 +74,16 @@ def api_tenants_list():
         return jsonify(
             {
                 'tenants': [
-                    {'id': t.id, 'slug': t.slug, 'name': t.name_ar or t.name} for t in tenants
+                    {
+                        'id': t.id,
+                        'slug': t.slug,
+                        'name': (
+                            translate(t.name_ar or t.name, lang)
+                            if lang == 'en'
+                            else (t.name_ar or t.name)
+                        ),
+                    }
+                    for t in tenants
                 ]
             }
         )
@@ -89,10 +101,15 @@ def login() -> ResponseReturnValue:
     if request.method == 'GET':
         # عرض صفحة تسجيل الدخول مع ضبط CSRF cookie
         mode = request.args.get('mode', '')
+        # Allow switching language from the login screen without leaving it.
+        lang = request.args.get('lang')
+        if lang in ('ar', 'en'):
+            session['lang'] = lang
+        next_url = request.args.get('next', '')
         token = generate_csrf()
         from flask import make_response
 
-        resp = make_response(render_template('auth/login.html', mode=mode))
+        resp = make_response(render_template('auth/login.html', mode=mode, next_url=next_url))
         secure = current_app.config.get('SESSION_COOKIE_SECURE', True)
         resp.set_cookie('csrf_token', token, samesite='Lax', secure=secure)
         return resp
@@ -332,6 +349,11 @@ def login() -> ResponseReturnValue:
                         'on',
                         'yes',
                     }
+                    # Drop the "please log in first" flash queued by the
+                    # original deep-link challenge; it is stale after success.
+                    from flask import get_flashed_messages
+
+                    get_flashed_messages()
                     login_user(user, remember=remember_flag)
 
                     from flask import g as _g
@@ -376,6 +398,26 @@ def login() -> ResponseReturnValue:
                         )
                         if t and (not user.tenant_id or user.tenant_id == t.id):
                             redirect_url = f'/t/{tenant_slug}{redirect_url}'
+
+                    # Honour a safe local `next` so a deep link survives login
+                    # instead of dropping the visitor on the default dashboard.
+                    next_target = (data.get('next') or request.args.get('next') or '').strip()
+                    if (
+                        next_target
+                        and next_target.startswith('/')
+                        and not next_target.startswith('//')
+                        and '\\' not in next_target
+                        and not next_target.startswith('/auth/login')
+                        and login_mode != 'owner'
+                    ):
+                        next_parts = next_target.split('/')
+                        same_tenant = (
+                            len(next_parts) < 3
+                            or next_parts[1] != 't'
+                            or (bool(tenant_slug) and next_parts[2] == tenant_slug)
+                        )
+                        if same_tenant:
+                            redirect_url = next_target
 
                     if is_ajax:
                         return jsonify(

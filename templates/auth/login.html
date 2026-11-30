@@ -48,6 +48,22 @@
 
         <!-- Login panel -->
         <div class="login-panel">
+            <div class="login-topbar">
+                <a class="login-back-link" href="{{ url_for('main.index') }}">
+                    <i class="fas fa-arrow-left"></i> {{ _(_('العودة للرئيسية')) }}
+                </a>
+                <div class="login-lang-switch" aria-label="{{ _('اللغة') }}">
+                    <a href="?{{ 'mode=owner&amp;' if mode == 'owner' else '' }}lang=ar" class="{{ 'active' if current_locale == 'ar' else '' }}">🇸🇦 العربية</a>
+                    <a href="?{{ 'mode=owner&amp;' if mode == 'owner' else '' }}lang=en" class="{{ 'active' if current_locale == 'en' else '' }}">🇬🇧 EN</a>
+                </div>
+            </div>
+            {% if current_user.is_authenticated %}
+            <div class="login-already">
+                <i class="fas fa-circle-check"></i>
+                <span>{{ _(_('أنت مسجل الدخول بالفعل')) }}</span>
+                <a href="{{ url_for('main.index') }}">{{ _(_('الذهاب للوحة التحكم')) }}</a>
+            </div>
+            {% endif %}
             <div class="login-card">
                 <div class="login-card-header">
                     <h1>{% if mode == 'owner' %}{{ _('دخول المالك') }}{% else %}{{ _('تسجيل الدخول') }}{% endif %}</h1>
@@ -66,6 +82,9 @@
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     {% if mode == 'owner' %}
                     <input type="hidden" name="mode" value="owner">
+                    {% endif %}
+                    {% if next_url %}
+                    <input type="hidden" name="next" value="{{ next_url }}">
                     {% endif %}
 
                     <!-- حقل اسم المستخدم always visible -->

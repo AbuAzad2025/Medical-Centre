@@ -249,7 +249,9 @@ def api_search_tenants():
     """البحث عن المستأجرين (Public - لا يتطلب تسجيل دخول)"""
     from app.core.tenant.models import Tenant
     from app.shared.enums import TenantStatus
+    from app.shared.i18n_runtime import translate
 
+    lang = session.get('lang', 'ar')
     query = request.args.get('q', '').strip()
     if not query or len(query) < 2:
         return jsonify({'tenants': []})
@@ -275,7 +277,13 @@ def api_search_tenants():
     return jsonify(
         {
             'tenants': [
-                {'id': t.id, 'name': t.name, 'name_ar': t.name_ar, 'slug': t.slug} for t in tenants
+                {
+                    'id': t.id,
+                    'name': translate(t.name_ar or t.name, lang) if lang == 'en' else t.name,
+                    'name_ar': t.name_ar,
+                    'slug': t.slug,
+                }
+                for t in tenants
             ]
         }
     )

@@ -316,6 +316,10 @@ AR_TO_EN: dict[str, str] = {
     'رعاية حيوية': 'Vital care',
     'كشف دقيق': 'Precise diagnosis',
     'سجل موثوق': 'Trusted records',
+    'العودة للرئيسية': 'Back to home',
+    'أنت مسجل الدخول بالفعل': 'You are already signed in',
+    'الذهاب للوحة التحكم': 'Go to dashboard',
+    'اللغة': 'Language',
 }
 
 

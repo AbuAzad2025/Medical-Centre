@@ -203,10 +203,80 @@ html, body {
 .login-panel {
   display: flex;
   flex: 1;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1rem;
   padding: 2.5rem;
   background: var(--md-bg);
+}
+
+.login-topbar {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.login-back-link,
+.login-lang-switch a {
+  color: var(--md-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-back-link:hover,
+.login-lang-switch a:hover {
+  color: var(--md-navy);
+}
+
+.login-back-link i {
+  margin-inline-end: 0.35rem;
+}
+
+html[dir="ltr"] .login-back-link i {
+  transform: scaleX(-1);
+}
+
+.login-lang-switch {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.login-lang-switch a {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--md-border);
+  border-radius: 6px;
+}
+
+.login-lang-switch a.active {
+  border-color: var(--md-navy);
+  background: var(--md-navy);
+  color: #fff;
+}
+
+.login-already {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--md-navy);
+  border-radius: 8px;
+  background: #eaf3f9;
+  color: var(--md-text);
+  font-size: 0.85rem;
+}
+
+.login-already a {
+  margin-inline-start: auto;
+  color: var(--md-navy);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .login-card {
