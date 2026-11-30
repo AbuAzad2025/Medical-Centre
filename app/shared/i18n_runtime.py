@@ -320,6 +320,7 @@ AR_TO_EN: dict[str, str] = {
     'أنت مسجل الدخول بالفعل': 'You are already signed in',
     'الذهاب للوحة التحكم': 'Go to dashboard',
     'اللغة': 'Language',
+    'روابط الصفحات العامة': 'Public pages',
 }
 
 

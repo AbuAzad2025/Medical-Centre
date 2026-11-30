@@ -54,13 +54,28 @@
     </script>
     <link rel="icon" href="{{ ui.favicon_url if ui else url_for('static', filename='favicon/favicon.ico') }}" type="image/png">
 
+    {% if request.blueprint == 'main' %}
+    <style>
+        .public-back-bar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0; }
+        .public-back-link { color: #0c4a6e; font-weight: 700; text-decoration: none; }
+        .public-back-link i { margin-inline-end: 0.35rem; }
+        html[dir="ltr"] .public-back-link i { transform: scaleX(-1); }
+        .public-back-nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+        .public-back-nav a { color: #475569; font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+        .public-back-link:hover, .public-back-nav a:hover { color: #0d9488; }
+        body.public-page .main-layout { display: block; }
+        body.public-page .sidebar, body.public-page .sidebar-overlay { display: none !important; }
+        body.public-page .main-container { margin-inline-start: 0 !important; padding-inline: 1rem; }
+    </style>
+    {% endif %}
     {% block extra_css %}{% endblock %}
 </head>
-<body class="clinical-theme{% if current_user.is_authenticated %} has-mobile-nav{% endif %}">
+<body class="clinical-theme{% if request.blueprint == 'main' %} public-page{% endif %}{% if current_user.is_authenticated %} has-mobile-nav{% endif %}">
     <a href="#mainContent" class="skip-link" tabindex="0">{{ _(_('الانتقال للمحتوى الرئيسي')) }}</a>
     <!-- Mobile Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     {% include 'partials/_navbar.html' %}
+    {% if request.blueprint == 'main' %}{% include 'partials/_public_back.html' %}{% endif %}
     {% include 'partials/_flash.html' %}
     {% include 'partials/_entitlement_banner.html' %}
     {% if session.get('impersonator_id') %}
@@ -73,7 +88,7 @@
     </div>
     {% endif %}
     <div class="main-layout">
-        {% include 'partials/_sidebar_dynamic.html' %}
+        {% if request.blueprint != 'main' %}{% include 'partials/_sidebar_dynamic.html' %}{% endif %}
 
         <main class="main-container" id="mainContent">
             {% include 'partials/_breadcrumbs.html' %}

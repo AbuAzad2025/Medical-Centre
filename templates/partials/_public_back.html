@@ -1,0 +1,14 @@
+{# Shared navigation for public landing branches (about, support, policies). #}
+<div class="public-back-bar">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <a href="{{ url_for('main.index') }}" class="public-back-link">
+            <i class="fas fa-arrow-right"></i> {{ _(_('العودة للرئيسية')) }}
+        </a>
+        <nav class="public-back-nav" aria-label="{{ _(_('روابط الصفحات العامة')) }}">
+            <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
+            <a href="{{ url_for('main.technical_support') }}">{{ _(_('الدعم الفني')) }}</a>
+            <a href="{{ url_for('main.privacy_policy') }}">{{ _(_('سياسة الخصوصية')) }}</a>
+            <a href="{{ url_for('main.terms_of_use') }}">{{ _(_('شروط الاستخدام')) }}</a>
+        </nav>
+    </div>
+</div>
