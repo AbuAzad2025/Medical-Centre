@@ -58,7 +58,10 @@ def api_tenants_list():
                 .filter(
                     Tenant.status.in_(
                         (TenantStatus.ACTIVE, TenantStatus.TRIAL, TenantStatus.PENDING)
-                    )
+                    ),
+                    # The platform tenant is a management shell, not a clinic.
+                    # Owners sign in through /auth/login?mode=owner.
+                    Tenant.slug != 'platform',
                 )
                 .order_by(Tenant.name_ar, Tenant.name)
             )
