@@ -323,6 +323,19 @@ AR_TO_EN: dict[str, str] = {
     'روابط الصفحات العامة': 'Public pages',
     'جارٍ البحث...': 'Searching...',
     'تعذّر البحث، حاول مرة أخرى': 'Search failed, please try again',
+    'الحجوزات المسجّلة لها أولوية أعلى. يفضّل التسجيل كمريض، أو اكتب اسمك الكامل كضيف.': (
+        'Registered bookings have higher priority. Register as a patient, or enter your full name as a guest.'
+    ),
+    'التسجيل كمريض': 'Register as a patient',
+    'رقم الواتساب': 'WhatsApp number',
+    'سبب الحجز': 'Reason for booking',
+    'ما سبب الزيارة؟': 'What is the reason for your visit?',
+    'أي ملاحظات إضافية للعيادة': 'Any additional notes for the clinic',
+    'نوع الحجز:': 'Booking type:',
+    'مسجّل': 'Registered',
+    'ضيف': 'Guest',
+    'رقم الواتساب:': 'WhatsApp:',
+    'سبب الحجز:': 'Reason:',
 }
 
 

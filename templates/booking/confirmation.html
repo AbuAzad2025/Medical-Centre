@@ -12,6 +12,16 @@
         <div class="col-md-6">{{ _(_('الطبيب:')) }} <strong>{{ booking.doctor.full_name if booking.doctor else '-' }}</strong></div>
         <div class="col-md-6">{{ _(_('التاريخ:')) }} <strong>{{ booking.appointment_date }}</strong></div>
         <div class="col-md-6">{{ _(_('الوقت:')) }} <strong>{{ booking.appointment_time.strftime('%H:%M') if booking.appointment_time else '-' }}</strong></div>
+        <div class="col-md-6">{{ _(_('نوع الحجز:')) }}
+          <span class="badge bg-{{ 'success' if not booking.is_guest else 'secondary' }}">
+            {{ _(_('مسجّل')) if not booking.is_guest else _(_('ضيف')) }}
+          </span>
+        </div>
+        <div class="col-md-6">{{ _(_('رقم الهوية:')) }} <strong>{{ booking.national_id or '-' }}</strong></div>
+        <div class="col-md-6">{{ _(_('رقم الواتساب:')) }} <strong>{{ booking.whatsapp or '-' }}</strong></div>
+        <div class="col-md-6">{{ _(_('العمر:')) }} <strong>{{ booking.age or '-' }}</strong></div>
+        <div class="col-12">{{ _(_('سبب الحجز:')) }} <strong>{{ booking.reason or '-' }}</strong></div>
+        <div class="col-12">{{ _(_('ملاحظات:')) }} <strong>{{ booking.notes or '-' }}</strong></div>
       </div>
       {% if meeting_link %}
       <div class="alert alert-info mt-3">

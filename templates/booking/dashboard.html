@@ -40,7 +40,10 @@
                 <td>{{ b.doctor.full_name if b.doctor else '-' }}</td>
                 <td>{{ b.appointment_date }}</td>
                 <td>{{ b.appointment_time.strftime('%H:%M') if b.appointment_time else '-' }}</td>
-                <td><span class="badge bg-{{ b.get_status_color() }}">{{ b.get_status_display() }}</span></td>
+                <td>
+                  <span class="badge bg-{{ b.get_status_color() }}">{{ b.get_status_display() }}</span>
+                  <span class="badge bg-{{ 'success' if not b.is_guest else 'secondary' }}" title="{{ b.reason or '' }}">{{ _(_('مسجّل')) if not b.is_guest else _(_('ضيف')) }}</span>
+                </td>
                 <td class="text-end">
                   {% if is_staff_view and (b.status or '')|lower in ['pending', 'confirmed'] %}
                     <form method="POST" action="{{ url_for('booking.convert_booking_to_visit', booking_id=b.id) }}" class="d-inline">

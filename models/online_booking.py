@@ -31,6 +31,8 @@ class OnlineBooking(TenantMixin, db.Model):
     last_name = db.Column(EncryptedString(100), nullable=False)
     national_id = db.Column(EncryptedString(20), nullable=True)
     phone = db.Column(EncryptedString(20), nullable=False)
+    whatsapp = db.Column(EncryptedString(20), nullable=True)
+    age = db.Column(db.Integer, nullable=True)
     email = db.Column(EncryptedString(120), nullable=True)
     date_of_birth = db.Column(db.Date, nullable=True)
     gender = db.Column(db.String(10), nullable=True)
@@ -46,6 +48,7 @@ class OnlineBooking(TenantMixin, db.Model):
     appointment_time = db.Column(db.Time, nullable=False)
     visit_type = db.Column(db.String(20), default='first')  # first, follow_up, emergency
     symptoms = db.Column(db.Text, nullable=True)
+    reason = db.Column(db.Text, nullable=True)
     notes = db.Column(db.Text, nullable=True)
 
     # معلومات الدفع
@@ -61,6 +64,7 @@ class OnlineBooking(TenantMixin, db.Model):
     confirmation_code = db.Column(db.String(10), nullable=True)
 
     # معلومات إضافية
+    is_registered = db.Column(db.Boolean, default=False, index=True)
     is_new_patient = db.Column(db.Boolean, default=True)
     insurance_company = db.Column(db.String(100), nullable=True)
     insurance_number = db.Column(db.String(50), nullable=True)
@@ -76,6 +80,10 @@ class OnlineBooking(TenantMixin, db.Model):
     department = db.relationship('Department', back_populates='online_bookings')
     doctor = db.relationship('User')
     payment_transactions = db.relationship('PaymentTransaction', back_populates='booking')
+
+    @property
+    def is_guest(self) -> bool:
+        return not (self.is_registered or self.patient_id)
 
     def __repr__(self):
         return f'<OnlineBooking {self.booking_reference}>'

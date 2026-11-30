@@ -1095,6 +1095,24 @@ def create_app(config_name: str | None = None) -> Flask:  # noqa: RET503
             from flask import abort, g, jsonify, request
             from werkzeug.exceptions import HTTPException
 
+            # The patient booking entry point is shared by every package.
+            # Only clinical conversion/recurring workflows stay bound to the
+            # appointments module; public intake must always be reachable.
+            if request.endpoint in {
+                'booking.index',
+                'booking.clinic_directory',
+                'booking.create_booking',
+                'booking.confirmation',
+                'booking.payment',
+                'booking.register',
+                'booking.dashboard_portal',
+                'booking.cancel_booking',
+                'booking.api_available_doctors',
+                'booking.api_available_times',
+                'booking.api_smart_slots',
+            }:
+                return None
+
             def _deny(description):
                 is_api = request.path.startswith('/api/') or request.is_json
                 if is_api:

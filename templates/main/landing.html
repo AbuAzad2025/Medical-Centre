@@ -11,6 +11,7 @@
         <div class="nav-links">
             <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=ar" aria-label="العربية">🇸🇦 العربية</a>
             <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=en" aria-label="English">🇬🇧 EN</a>
+            <a href="{{ url_for('booking.clinic_directory') }}">{{ _(_('حجز موعد')) }}</a>
             <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
             <a href="{{ url_for('main.technical_support') }}">{{ _(_('الدعم الفني')) }}</a>
             <a href="{{ url_for('auth.login', mode='owner') }}"><i class="fas fa-crown"></i> {{ _(_('لوحة المالك')) }}</a>
@@ -31,7 +32,8 @@
             <span><i class="fas fa-file-medical"></i> {{ _('سجل موثوق') }}</span>
         </div>
         <div class="hero-actions">
-            <a href="{{ url_for('auth.login') }}" class="btn-primary"><i class="fas fa-sign-in-alt"></i> {{ _(_('تسجيل الدخول للعيادة/الصيدلية')) }}</a>
+            <a href="{{ url_for('booking.clinic_directory') }}" class="btn-primary"><i class="fas fa-calendar-check"></i> {{ _(_('حجز موعد')) }}</a>
+            <a href="{{ url_for('auth.login') }}" class="btn-secondary"><i class="fas fa-sign-in-alt"></i> {{ _(_('تسجيل الدخول للعيادة/الصيدلية')) }}</a>
             <a href="{{ url_for('auth.register', mode='saas') }}" class="btn-secondary"><i class="fas fa-user-plus"></i> {{ _(_('طلب اشتراك/حساب جديد')) }}</a>
             <a href="{{ url_for('auth.login', mode='owner') }}" class="btn-secondary"><i class="fas fa-crown"></i> {{ _(_('لوحة المالك/المشرف')) }}</a>
         </div>

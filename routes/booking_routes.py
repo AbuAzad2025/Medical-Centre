@@ -467,6 +467,23 @@ def create_booking():
             email = (
                 request.form.get('email') or request.form.get('patient_email') or ''
             ).strip() or None
+            national_id = (request.form.get('national_id') or '').strip() or None
+            whatsapp = (request.form.get('whatsapp') or '').strip() or None
+            reason = (request.form.get('reason') or '').strip() or None
+            notes = (request.form.get('notes') or '').strip() or None
+
+            if not national_id:
+                raise ValueError('رقم الهوية مطلوب')
+            if not whatsapp:
+                raise ValueError('رقم الواتساب مطلوب')
+            if not reason:
+                raise ValueError('سبب الحجز مطلوب')
+            if not notes:
+                raise ValueError('الملاحظات مطلوبة')
+            age_raw = (request.form.get('age') or '').strip()
+            if not age_raw.isdigit() or not 1 <= int(age_raw) <= 120:
+                raise ValueError('العمر مطلوب (من 1 إلى 120 سنة)')
+            age = int(age_raw)
 
             department_id = request.form.get('department_id')
             department_id = int(department_id) if department_id else None
@@ -501,13 +518,17 @@ def create_booking():
                 first_name=first_name,
                 last_name=last_name,
                 phone=phone,
+                whatsapp=whatsapp,
                 email=email,
+                national_id=national_id,
+                age=age,
                 department_id=department_id,
                 doctor_id=doctor_id,
                 appointment_date=appointment_date,
                 appointment_time=appointment_time,
                 visit_type=visit_type,
-                notes=request.form.get('notes'),
+                reason=reason,
+                notes=notes,
                 status='pending',
             )
 
@@ -523,6 +544,7 @@ def create_booking():
                     if link:
                         booking.patient_id = link.patient_id
                         booking.is_new_patient = False
+                        booking.is_registered = True
             except Exception as e:
                 logging.warning(f'Error in {__name__}: {e}')
             db.session.add(booking)
@@ -589,7 +611,13 @@ def create_booking():
             except Exception as e:
                 logging.warning(f'Error in {__name__}: {e}')
             flash('تم إنشاء الحجز بنجاح', 'success')
-            return redirect(url_for('booking.confirmation', booking_id=booking.id))
+            return redirect(
+                url_for(
+                    'booking.confirmation',
+                    booking_id=booking.id,
+                    code=booking.confirmation_code,
+                )
+            )
 
         except Exception:
             safe_rollback(db.session, error_message='database rollback')
@@ -641,14 +669,35 @@ def create_booking():
 
 
 @booking_bp.route('/confirmation/<int:booking_id>')
-@login_required
 def confirmation(booking_id):
-    """تأكيد الحجز"""
+    """Confirm a booking without forcing an account on the visitor.
+
+    Public bookings are anonymous. Access is granted either by the private
+    confirmation code carried in the redirect URL or by the owning patient
+    account, so the page is not an IDOR on the numeric booking id.
+    """
     try:
         try:
             booking = get_tenant_record(OnlineBooking, booking_id)
         except TenantContextError:
             abort(404)
+
+        supplied_code = (request.args.get('code') or '').strip()
+        allowed = bool(
+            supplied_code
+            and booking.confirmation_code
+            and secrets.compare_digest(supplied_code, booking.confirmation_code)
+        )
+        if not allowed and current_user.is_authenticated and current_user.role == 'patient':
+            link = (
+                db.session.execute(select(PatientAccount).filter_by(user_id=current_user.id))
+                .scalars()
+                .first()
+            )
+            allowed = bool(link and booking.patient_id == link.patient_id)
+        if not allowed:
+            abort(403)
+
         meeting_link = _extract_meeting_link(booking.notes or '')
         return render_template(
             'booking/confirmation.html', booking=booking, meeting_link=meeting_link
