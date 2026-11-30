@@ -321,6 +321,8 @@ AR_TO_EN: dict[str, str] = {
     'الذهاب للوحة التحكم': 'Go to dashboard',
     'اللغة': 'Language',
     'روابط الصفحات العامة': 'Public pages',
+    'جارٍ البحث...': 'Searching...',
+    'تعذّر البحث، حاول مرة أخرى': 'Search failed, please try again',
 }
 
 

@@ -142,65 +142,79 @@
         let searchTimeout = null;
         const DEBOUNCE_MS = 300;
         
-        async function searchTenants(query) {
-            if (!query || query.length < 2) return;
-            
-            try {
-                const response = await fetch(`{{ url_for('main.api_search_tenants') }}?q=${encodeURIComponent(query)}`);
-                if (!response.ok) throw new Error('Search failed');
-                const data = await response.json();
-                displayResults(data.tenants || []);
-            } catch (e) {
-                console.error('Tenant search error:', e);
-            }
-        }
-        
+        let lastQuery = '';
+
         function tenantUrl(t) {
             return '/t/' + encodeURIComponent(t.slug) + '/auth/login';
         }
 
+        function resultsBox() {
+            return document.getElementById('tenantResults');
+        }
+
+        function setMessage(text) {
+            const box = resultsBox();
+            if (box) box.textContent = text;
+        }
+
         function displayResults(tenants) {
-            const box = document.getElementById('tenantResults');
+            const box = resultsBox();
             if (!box) return;
             box.innerHTML = '';
             if (!tenants.length) {
-                box.textContent = '{{ _('لا توجد عيادة بهذا الاسم') }}';
+                setMessage('{{ _('لا توجد عيادة بهذا الاسم') }}');
                 return;
             }
             tenants.forEach(t => {
                 const a = document.createElement('a');
                 a.href = tenantUrl(t);
                 a.className = 'tenant-result';
-                a.textContent = t.name_ar || t.name;
+                a.textContent = t.name || t.name_ar;
                 box.appendChild(a);
             });
         }
-        
+
+        async function searchTenants(query, navigateIfSingle) {
+            query = (query || '').trim();
+            lastQuery = query;
+            if (query.length < 2) {
+                setMessage('');
+                return;
+            }
+            setMessage('{{ _('جارٍ البحث...') }}');
+            try {
+                const response = await fetch(`{{ url_for('main.api_search_tenants') }}?q=${encodeURIComponent(query)}`);
+                if (!response.ok) throw new Error('Search failed');
+                const data = await response.json();
+                if (query !== lastQuery) return; // a newer search superseded this one
+                const list = data.tenants || [];
+                displayResults(list);
+                if (navigateIfSingle && list.length === 1) {
+                    window.location.href = tenantUrl(list[0]);
+                }
+            } catch (e) {
+                console.error('Tenant search error:', e);
+                if (query === lastQuery) {
+                    setMessage('{{ _('تعذّر البحث، حاول مرة أخرى') }}');
+                }
+            }
+        }
+
         searchInput.addEventListener('input', function() {
             clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => searchTenants(this.value.trim()), DEBOUNCE_MS);
+            searchTimeout = setTimeout(() => searchTenants(this.value.trim(), false), DEBOUNCE_MS);
         });
 
         searchBtn.addEventListener('click', function() {
-            searchTenants(searchInput.value.trim());
+            clearTimeout(searchTimeout);
+            searchTenants(searchInput.value.trim(), false);
         });
-        
+
         searchInput.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 clearTimeout(searchTimeout);
-                const query = this.value.trim();
-                if (query.length < 2) return;
-                // Enter resolves a single match directly; otherwise show all
-                // matches so the visitor can choose instead of hitting a 404.
-                fetch(`{{ url_for('main.api_search_tenants') }}?q=${encodeURIComponent(query)}`)
-                    .then(r => r.ok ? r.json() : Promise.reject())
-                    .then(data => {
-                        const list = data.tenants || [];
-                        displayResults(list);
-                        if (list.length === 1) window.location.href = tenantUrl(list[0]);
-                    })
-                    .catch(() => displayResults([]));
+                searchTenants(this.value.trim(), true);
             }
         });
     })();
