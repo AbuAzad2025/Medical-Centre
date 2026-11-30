@@ -408,7 +408,10 @@ def clinic_directory():
     tenants = (
         db.session.execute(
             select(Tenant)
-            .filter(Tenant.status.in_([TenantStatus.ACTIVE, TenantStatus.TRIAL]))
+            .filter(
+                Tenant.status.in_([TenantStatus.ACTIVE, TenantStatus.TRIAL]),
+                Tenant.slug != 'platform',
+            )
             .order_by(Tenant.name_ar.asc(), Tenant.name.asc())
         )
         .scalars()
@@ -421,17 +424,16 @@ def clinic_directory():
 def index():
     """صفحة الحجز الرئيسية"""
     try:
-        # جلب الأقسام المتاحة للحجز
-        departments = (
-            db.session.execute(select(Department).filter_by(is_active=True)).scalars().all()
-        )
-
-        # جلب الأطباء المتاحين
-        doctors = (
-            db.session.execute(select(User).filter_by(role='doctor', is_active=True))
-            .scalars()
-            .all()
-        )
+        # Scope the public booking page to the selected clinic. Without this,
+        # a visitor who picked one clinic could see every tenant's departments.
+        tenant_id = getattr(g, 'tenant_id', None)
+        dept_q = select(Department).filter_by(is_active=True)
+        doc_q = select(User).filter_by(role='doctor', is_active=True)
+        if tenant_id:
+            dept_q = dept_q.filter(Department.tenant_id == tenant_id)
+            doc_q = doc_q.filter(User.tenant_id == tenant_id)
+        departments = db.session.execute(dept_q).scalars().all()
+        doctors = db.session.execute(doc_q).scalars().all()
 
         return render_template('booking/index.html', departments=departments, doctors=doctors)
     except Exception:
