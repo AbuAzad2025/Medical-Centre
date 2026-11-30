@@ -23,7 +23,7 @@ def login(pg):
     for _ in range(6):
         pg.goto(f'{BASE}/auth/login', wait_until='domcontentloaded')
         pg.fill('#username', 'admin')
-        pg.fill('#password', 'REDACTED_CLINIC_PASSWORD')
+        pg.fill('#password', os.environ.get('CLINIC_PASSWORD', ''))
         pg.select_option('#tenant_slug', TENANT)
         pg.click('button[type=submit]')
         pg.wait_for_timeout(1100)

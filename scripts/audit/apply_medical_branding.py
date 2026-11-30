@@ -9,9 +9,7 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-PASSWORD = os.environ.get(
-    'PLATFORM_ADMIN_PASSWORD', f'Azad@1983@{__import__("datetime").datetime.now():%Y@%m@%d}'
-)
+PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', os.environ.get('PLATFORM_ADMIN_PASSWORD', ''))
 COLORS = {
     'primary_color': '#0e7490',
     'secondary_color': '#059669',
@@ -24,7 +22,7 @@ def login(pg):
     for _ in range(5):
         pg.goto(f'{BASE}/auth/login', wait_until='domcontentloaded')
         pg.fill('#username', 'fulladmin')
-        pg.fill('#password', 'REDACTED_AUDIT_PASSWORD')
+        pg.fill('#password', os.environ.get('AUDIT_PASSWORD', ''))
         pg.select_option('#tenant_slug', 'full-demo-center')
         pg.click('button[type=submit]')
         pg.wait_for_timeout(1200)

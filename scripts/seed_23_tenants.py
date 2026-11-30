@@ -47,7 +47,7 @@ DB_CONFIG = {
     'host': os.environ.get('SEED_DB_HOST', '127.0.0.1'),
     'port': int(os.environ.get('SEED_DB_PORT', '5433')),
     'user': os.environ.get('SEED_DB_USER', 'postgres'),
-    'password': os.environ.get('SEED_DB_PASSWORD', 'REDACTED_DB_PASSWORD'),
+    'password': os.environ.get('SEED_DB_PASSWORD', 'CHANGEME'),
     'dbname': os.environ.get('SEED_DB_NAME', 'Medical2026'),
 }
 

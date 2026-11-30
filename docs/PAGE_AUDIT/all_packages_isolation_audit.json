@@ -2448,7 +2448,7 @@
     "notes": "Blueprint-local guard_module in services/feature_gate_service.py:198-217 bypasses tenant admin for billing/reporting/appointments/inventory, but the central guard in app_factory.py:1115-1137 re-checks the same module and denies tenant admins; both run for all eight locally-guarded blueprints."
   },
   "test_summary": {
-    "command_prefix": "TEST_DATABASE_URL=postgresql://postgres:REDACTED_DB_PASSWORD@127.0.0.1:5433/medical2026_route_test .venv/Scripts/python.exe -m pytest -q --tb=short",
+    "command_prefix": "TEST_DATABASE_URL=postgresql://postgres:${CI_DB_PASSWORD}@127.0.0.1:5433/medical2026_route_test .venv/Scripts/python.exe -m pytest -q --tb=short",
     "groups": [
       {
         "subset": "RLS / cross-tenant isolation core",

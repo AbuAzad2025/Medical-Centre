@@ -70,7 +70,7 @@ def _dsn() -> dict:
         'host': os.environ.get('RLS_TEST_DB_HOST', '127.0.0.1'),
         'port': int(os.environ.get('RLS_TEST_DB_PORT', '5433')),
         'user': os.environ.get('RLS_TEST_DB_USER', 'postgres'),
-        'password': os.environ.get('RLS_TEST_DB_PASSWORD', 'REDACTED_DB_PASSWORD'),
+        'password': os.environ.get('RLS_TEST_DB_PASSWORD', 'CHANGEME'),
         'dbname': os.environ.get('RLS_TEST_DB_NAME', 'Medical2026'),
         'connect_timeout': 5,
     }

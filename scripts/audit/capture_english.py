@@ -9,7 +9,7 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 OUT = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'visual_recheck', 'english_dashboard.png')
 
 with sync_playwright() as pw:

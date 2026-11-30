@@ -29,7 +29,7 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = os.environ.get('AUDIT_BASE_URL', 'http://localhost:8010')
-PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 AUDIT_DIR = os.path.join(ROOT, 'docs', 'PAGE_AUDIT')
 SHOTS = os.path.join(AUDIT_DIR, 'all_packages_ui')
 OUT = os.path.join(AUDIT_DIR, 'all_packages_ui_audit.json')
@@ -469,7 +469,7 @@ def main():
         'generated_at': datetime.now(UTC).isoformat(),
         'base_url': BASE,
         'methodology': {
-            'login': '/auth/login with per-tenant admin_<package_slug> / REDACTED_AUDIT_PASSWORD and explicit tenant slug selection',
+            'login': '/auth/login with per-tenant admin_<package_slug> / $AUDIT_PASSWORD and explicit tenant slug selection',
             'pages': 'non-parameterised GET pages of every enabled module (up to 5 representative pages per module) from docs/PAGE_AUDIT/inventory.json, plus /, /dashboard, /inbox, /settings, /doctor/settings and booking pages when appointments enabled',
             'viewport': {'width': 1280, 'height': 900},
             'screenshots': 'docs/PAGE_AUDIT/all_packages_ui/<tenant_slug>.png',

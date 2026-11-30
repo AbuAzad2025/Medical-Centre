@@ -284,8 +284,8 @@ def ensure_platform_admin() -> dict[str, Any]:
     """Guarantee a platform superadmin exists, and report its state.
 
     The password is taken from ``PLATFORM_ADMIN_PASSWORD`` when provided,
-    otherwise derived from the current date in the format
-    ``a per-process generated value``. The password is updated on every boot.
+    otherwise generated per process in the format
+    a per-process generated value. The password is updated on every boot.
     """
     state: dict[str, Any] = {'created': False, 'username': PLATFORM_ADMIN_USERNAME}
     try:

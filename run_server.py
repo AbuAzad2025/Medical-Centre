@@ -1,7 +1,8 @@
 import os
+import secrets
 
-os.environ['DATABASE_URL'] = 'postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5433/Medical2026'
-os.environ['SECRET_KEY'] = 'REDACTED_SECRET_KEY'
+os.environ.setdefault('DATABASE_URL', 'postgresql://postgres@localhost:5433/Medical2026')
+os.environ.setdefault('SECRET_KEY', secrets.token_urlsafe(32))
 os.environ['APP_ENV'] = 'development'
 os.environ['FLASK_ENV'] = 'development'
 os.environ['RLS_BYPASS_ALLOWED'] = '1'

@@ -43,7 +43,7 @@ Set-Location (Resolve-Path (Join-Path $PSScriptRoot '..\..'))
 # ---------------------------------------------------------------------------
 $DbName = 'medical_test'
 $DbUser = 'postgres'
-$DbPass = 'REDACTED_DB_PASSWORD'
+$DbPass = $env:CI_DB_PASSWORD
 $DbHost = 'localhost:5432'
 $DbUrl = "postgresql://${DbUser}:${DbPass}@${DbHost}/${DbName}"
 

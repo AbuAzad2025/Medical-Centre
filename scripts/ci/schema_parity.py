@@ -24,7 +24,7 @@ Run from CI (with ``MIGRATE_ADMIN_URL`` pointing at the ``postgres`` database)::
 
 Locally::
 
-    DATABASE_URL=postgresql://postgres:REDACTED_DB_PASSWORD@127.0.0.1:5433/postgres \
+    DATABASE_URL=postgresql://postgres:CHANGEME@127.0.0.1:5433/postgres \
         python scripts/ci/schema_parity.py
 """
 
@@ -45,7 +45,7 @@ MIGRATIONS_DIR = PROJECT_ROOT / 'migrations'
 ADMIN_URL = (
     os.environ.get('MIGRATE_ADMIN_URL')
     or os.environ.get('DATABASE_URL')
-    or 'postgresql://postgres:REDACTED_DB_PASSWORD@127.0.0.1:5433/postgres'
+    or 'postgresql://postgres:CHANGEME@127.0.0.1:5433/postgres'
 )
 DB_ALEMBIC = os.environ.get('SCHEMA_PARITY_ALEMBIC_DB', 'schema_parity_alembic')
 DB_METADATA = os.environ.get('SCHEMA_PARITY_METADATA_DB', 'schema_parity_metadata')

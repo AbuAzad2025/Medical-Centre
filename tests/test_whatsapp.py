@@ -1,5 +1,6 @@
 """Tests for app.integrations.whatsapp modules.
 
+import os
 Covers WhatsAppNotificationService and WhatsAppClient.
 """
 

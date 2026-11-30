@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000'
 TENANT = 'pkg-private-doctor-clinic'
-ADMIN = ('admin_private_doctor_clinic', 'REDACTED_AUDIT_PASSWORD')
+ADMIN = ('admin_private_doctor_clinic', os.environ.get('AUDIT_PASSWORD', ''))
 SHOTS = 'docs/PAGE_AUDIT/package1_seed'
 os.makedirs(SHOTS, exist_ok=True)
 

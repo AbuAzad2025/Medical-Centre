@@ -1,9 +1,9 @@
-from datetime import datetime
+import os
 
 from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000'
-PASSWORD = f'Azad@1983@{datetime.now():%Y@%m@%d}'
+PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)
@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     pg.select_option('select[name="product_profile_code"]', 'private_doctor_clinic')
     pg.select_option('select[name="package_version_id"]', '1')
     pg.fill('input[name="admin_username"]', 'admin_private_doctor_clinic')
-    pg.fill('input[name="admin_password"]', 'REDACTED_AUDIT_PASSWORD')
+    pg.fill('input[name="admin_password"]', os.environ.get('AUDIT_PASSWORD', ''))
     pg.fill('input[name="admin_full_name"]', 'Admin private_doctor_clinic')
     form = pg.locator('form').filter(has=pg.locator('input[name="admin_username"]')).first
     print('form action', form.get_attribute('action'))

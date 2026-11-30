@@ -3,8 +3,8 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 
-os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5433/Medical2026')
-os.environ.setdefault('SECRET_KEY', 'REDACTED_SECRET_KEY')
+os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:CHANGEME@localhost:5433/Medical2026')
+os.environ.setdefault('SECRET_KEY', os.environ.get('SECRET_KEY', ''))
 os.environ.setdefault('APP_ENV', 'development')
 os.environ.setdefault('RLS_BYPASS_ALLOWED', '1')
 os.environ.setdefault('ENABLE_SAAS_MODE', 'true')

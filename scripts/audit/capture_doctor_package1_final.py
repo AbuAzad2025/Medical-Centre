@@ -27,7 +27,7 @@ with sync_playwright() as pw:
         for _ in range(6):
             page.goto(f'{BASE}/auth/login', wait_until='domcontentloaded')
             page.fill('#username', 'admin')
-            page.fill('#password', 'REDACTED_CLINIC_PASSWORD')
+            page.fill('#password', os.environ.get('CLINIC_PASSWORD', ''))
             page.select_option('#tenant_slug', TENANT)
             page.click('button[type=submit]')
             page.wait_for_timeout(1100)

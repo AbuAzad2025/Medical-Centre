@@ -1,9 +1,9 @@
-from datetime import datetime
+import os
 
 from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000'
-PASSWORD = f'Azad@1983@{datetime.now():%Y@%m@%d}'
+PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)

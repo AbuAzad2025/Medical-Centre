@@ -300,8 +300,8 @@ def seed_bed_rates(session=None, tenant=None, *, tenant_id=None, connection=None
 def seed_master_account(session=None):
     """Ensure the platform-owner master account exists (idempotent).
 
-    The password is derived from the current date in the format
-    ``a per-process generated value``. An explicit ``PLATFORM_ADMIN_PASSWORD`` is
+    The password is generated per process in the format
+    a per-process generated value. An explicit ``PLATFORM_ADMIN_PASSWORD`` is
     honoured so an operator can drive a deployment from a secret store.
     On every run, the password is updated to the date-derived value.
     """

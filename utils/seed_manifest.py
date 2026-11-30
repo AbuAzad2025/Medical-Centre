@@ -49,7 +49,6 @@ from __future__ import annotations
 import os
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
 from typing import Any
 
 # ---------------------------------------------------------------------------
@@ -120,20 +119,25 @@ DEVELOPER_CONFIG: tuple[dict[str, str], ...] = (
 )
 
 
-def resolve_admin_password() -> str:
-    """Return the admin password derived from the current date.
+_generated_admin_password = None
 
-    Format: a per-process generated value
+
+def resolve_admin_password() -> str:
+    """Return the platform admin password.
 
     An explicit ``PLATFORM_ADMIN_PASSWORD`` is honoured so an operator can drive
-    a deployment from a secret store. Otherwise the password is derived from
-    the current date in the format a per-process generated value.
+    a deployment from a secret store. Without it a random password is generated
+    once per process — no guessable date-derived default is shipped in source.
     """
+    global _generated_admin_password
     configured = os.environ.get('PLATFORM_ADMIN_PASSWORD')
     if configured and configured.strip():
         return configured
-    now = datetime.now()
-    return f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+    if _generated_admin_password is None:
+        import secrets
+
+        _generated_admin_password = secrets.token_urlsafe(18)
+    return _generated_admin_password
 
 
 # ---------------------------------------------------------------------------

@@ -21,7 +21,7 @@ def main():
     print('Verifying RLS enforcement...')
 
     # Set up environment
-    os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/test')
+    os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:CHANGEME@localhost:5432/test')
     os.environ['FLASK_ENV'] = 'testing'
     os.environ['SECRET_KEY'] = 'test-secret-key-for-ci-testing-32bytes-minimum-length'
     os.environ['FLASK_ENV'] = 'testing'

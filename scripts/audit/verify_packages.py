@@ -6,7 +6,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
 
-os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:REDACTED_DB_PASSWORD@127.0.0.1:5433/Medical2026')
+os.environ.setdefault('DATABASE_URL', 'postgresql://postgres:CHANGEME@127.0.0.1:5433/Medical2026')
 os.environ.setdefault('SECRET_KEY', 'ci-test-secret-key-for-jwt-hs256-min32')
 os.environ.setdefault('SKIP_PLATFORM_BOOTSTRAP', '1')
 os.environ.setdefault('RLS_BYPASS_ALLOWED', '1')

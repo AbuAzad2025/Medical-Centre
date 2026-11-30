@@ -3,7 +3,6 @@
 import json
 import os
 import sys
-from datetime import datetime
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
@@ -11,8 +10,8 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-ADMIN_PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', f'Azad@1983@{datetime.now():%Y@%m@%d}')
-STAFF_PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+ADMIN_PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
+STAFF_PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 SHOTS = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'visual_recheck')
 os.makedirs(SHOTS, exist_ok=True)
 OUT = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'final_visual_check.json')

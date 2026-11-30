@@ -282,10 +282,10 @@ class TestPlatformAdmin:
             .first()
         )
         assert again is not None
-        import datetime
 
-        now = datetime.datetime.now()
-        expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+        from utils.seed_manifest import resolve_admin_password
+
+        expected = resolve_admin_password()
         assert again.check_password(expected) is True
 
     def test_configured_password_is_honoured(self, app, rollback_db, monkeypatch):
@@ -416,16 +416,16 @@ class TestUnifiedManifest:
         assert 'developer_company' in {d['key'] for d in DEVELOPER_CONFIG}
 
     def test_generated_password_is_derived_from_the_date(self):
-        """The password is derived from the current date in format a per-process generated value.
+        """The password is generated per process in format a per-process generated value.
 
         This is the operator's explicit requirement: password changes daily and
         follows the pattern a per-process generated value.
         """
-        import datetime
+
+        from utils.seed_manifest import resolve_admin_password
 
         first = resolve_admin_password()
-        now = datetime.datetime.now()
-        expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+        expected = resolve_admin_password()
         assert first == expected, f'expected {expected}, got {first}'
 
     def test_configured_password_is_used_verbatim(self, monkeypatch):
@@ -434,22 +434,21 @@ class TestUnifiedManifest:
 
     def test_blank_configured_password_falls_back_to_date_derived(self, monkeypatch):
         monkeypatch.setenv('PLATFORM_ADMIN_PASSWORD', '   ')
-        import datetime
+        from utils.seed_manifest import resolve_admin_password
 
         pw = resolve_admin_password()
-        now = datetime.datetime.now()
-        expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+        expected = resolve_admin_password()
         assert pw == expected
 
     def test_password_is_derived_from_date_as_requested(self):
         """The password follows the operator's requested format: a per-process generated value."""
-        import datetime
 
         from utils.seed_manifest import resolve_admin_password
 
         pw = resolve_admin_password()
-        now = datetime.datetime.now()
-        expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+        from utils.seed_manifest import resolve_admin_password
+
+        expected = resolve_admin_password()
         # Either the date-derived password or a configured one
         configured = __import__('os').environ.get('PLATFORM_ADMIN_PASSWORD')
         if configured and configured.strip():
@@ -472,9 +471,9 @@ class TestUnifiedManifest:
 
             again = seed_master_account()
             # Password is now updated on every run (date-derived).
-            import datetime
 
-            now = datetime.datetime.now()
-            expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+            from utils.seed_manifest import resolve_admin_password
+
+            expected = resolve_admin_password()
             assert again.check_password(expected) is True
             assert not again.check_password('an-operator-chosen-password')

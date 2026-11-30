@@ -4,7 +4,7 @@
   "methodology": {
     "route_source": "route_inventory.json (970 routes, all GET/HEAD routes in scope)",
     "scope": "GET routes whose module is enabled for the tenant plus cross-cutting uncategorized:* routes (auth/main/inbox/api/search/health/compliance/etc.); owner/super-admin platform routes excluded; /auth/logout and /test/* skipped",
-    "login": "/auth/login with per-tenant admin_<package_slug> / REDACTED_AUDIT_PASSWORD and explicit tenant_slug",
+    "login": "/auth/login with per-tenant admin_<package_slug> / $AUDIT_PASSWORD and explicit tenant_slug",
     "ids": "real tenant-scoped row IDs from PostgreSQL for every <int:id> path parameter",
     "no_mutations": "only GET requests after login; POST used exclusively for login; no destructive actions submitted",
     "interactive_scan": "server-rendered HTML parsed for a[href]/button/input/select/form, href placeholders, undefined onclick functions (vs static/js declarations), POST CSRF, orphan submit buttons, duplicate IDs, icon-only buttons without accessible names",

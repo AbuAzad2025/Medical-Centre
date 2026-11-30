@@ -20,7 +20,7 @@
   },
   "live_verification": {
     "base_url": "http://localhost:8010",
-    "login": "superadmin / REDACTED_ADMIN_PASSWORD (server boot date is 2026-11-26, so the 2026-11-27 password is rejected) / tenant_slug=platform / mode=owner",
+    "login": "superadmin / $PLATFORM_ADMIN_PASSWORD (server boot date is 2026-11-26, so the 2026-11-27 password is rejected) / tenant_slug=platform / mode=owner",
     "pages_fetched": [
       "/owner/dashboard", "/owner/subscriptions", "/owner/provision", "/owner/packages",
       "/owner/reports", "/owner/system-stats", "/owner/tenants/1", "/owner/users",

@@ -1,6 +1,6 @@
 @echo off
 set DATABASE_URL=postgresql://postgres:postgres@localhost:5432/medical_local
-set SECRET_KEY=REDACTED_SECRET_KEY
+set SECRET_KEY=$SECRET_KEY
 set APP_ENV=development
 set FLASK_ENV=development
 set RLS_BYPASS_ALLOWED=1

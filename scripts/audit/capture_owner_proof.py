@@ -1,5 +1,4 @@
 import os
-from datetime import datetime
 
 from playwright.sync_api import sync_playwright
 
@@ -7,7 +6,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'owner_proof')
 os.makedirs(OUT, exist_ok=True)
 BASE = 'http://localhost:8000'
-PASSWORD = f'Azad@1983@{datetime.now():%Y@%m@%d}'
+PASSWORD = os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)

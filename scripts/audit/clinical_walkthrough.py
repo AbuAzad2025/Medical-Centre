@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 TENANT = 'full-demo-center'
 SHOTS = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'workflow_shots')
 os.makedirs(SHOTS, exist_ok=True)
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
 
     # Read the visit created above from the application DB (read-only).
     os.environ.setdefault(
-        'DATABASE_URL', 'postgresql://postgres:REDACTED_DB_PASSWORD@127.0.0.1:5433/Medical2026'
+        'DATABASE_URL', 'postgresql://postgres:CHANGEME@127.0.0.1:5433/Medical2026'
     )
     os.environ.setdefault('SKIP_PLATFORM_BOOTSTRAP', '1')
     os.environ.setdefault('RLS_BYPASS_ALLOWED', '1')

@@ -151,7 +151,7 @@ jobs:
     services:
       postgres:
         image: postgres:16
-        env: {POSTGRES_PASSWORD: REDACTED_DB_PASSWORD}
+        env: {POSTGRES_PASSWORD: ${CI_DB_PASSWORD}}
         ports: ['5432:5432']
     steps:
       - uses: actions/checkout@v4
@@ -160,7 +160,7 @@ jobs:
       - run: pip install -r requirements_no_psycopg2.txt
       - name: Run restore drill
         env:
-          DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_system
+          DATABASE_URL: postgresql://postgres:${CI_DB_PASSWORD}@localhost:5432/medical_system
           SECRET_KEY: ci-only-key
           APP_ENV: testing
         run: python scripts/test_pitr_restore.py

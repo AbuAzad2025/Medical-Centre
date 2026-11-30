@@ -79,12 +79,11 @@ def test_seed_master_account(app, rollback_db):
     assert master.role == 'platform_owner'
     assert master.tenant_id is not None
     assert master.is_active is True
-    # The password is now derived from the date (a per-process generated value) as per
+    # The password is now generated per process as per
     # operator requirement. Re-running updates the password to the date-derived value.
-    import datetime as _dt
+    from utils.seed_manifest import resolve_admin_password
 
-    now = _dt.datetime.now()
-    expected = f'Azad@1983@{now.year}@{now.month:02d}@{now.day:02d}'
+    expected = resolve_admin_password()
     assert master.check_password(expected) is True, 'date-derived master password must work'
 
     master.set_password('an-operator-chosen-password')

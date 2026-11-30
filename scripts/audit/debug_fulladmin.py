@@ -1,9 +1,11 @@
+import os
+
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)
     pg = b.new_page()
-    for pwd in ('REDACTED_AUDIT_PASSWORD', 'Audit@2026'):
+    for pwd in (os.environ.get('AUDIT_PASSWORD', ''), 'Audit@2026'):
         pg.goto('http://localhost:8000/auth/login')
         pg.fill('#username', 'fulladmin')
         pg.fill('#password', pwd)

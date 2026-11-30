@@ -1,8 +1,10 @@
+import os
+
 from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000'
 TENANT = 'dr-ahmed-clinic'
-PASSWORD = 'REDACTED_CLINIC_PASSWORD'
+PASSWORD = os.environ.get('CLINIC_PASSWORD', '')
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)

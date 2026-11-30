@@ -339,7 +339,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: postgres
         options: >-
           --health-cmd pg_isready
@@ -356,9 +356,9 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      MIGRATE_ADMIN_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/postgres
-      MIGRATE_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_migrate_ci
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_migrate_ci
+      MIGRATE_ADMIN_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/postgres
+      MIGRATE_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_migrate_ci
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_migrate_ci
 
     steps:
       - uses: actions/checkout@v5
@@ -396,7 +396,7 @@ jobs:
       - name: Audit orphaned tenant_id=0 rows
         run: python scripts/ops/audit_orphaned_tenant_rows.py
         env:
-          DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_migrate_ci
+          DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_migrate_ci
           RLS_BYPASS_ALLOWED: "1"
 
   # End-to-end database isolation gate. Fresh Postgres -> migrate -> seed the
@@ -411,7 +411,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: postgres
         options: >-
           --health-cmd pg_isready
@@ -427,16 +427,16 @@ jobs:
       FLASK_ENV: testing
       RLS_BYPASS_ALLOWED: "1"
       SUPPRESS_LOGGING: "1"
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_rls_ci
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_rls_ci
       SEED_DB_HOST: 127.0.0.1
       SEED_DB_PORT: "5432"
       SEED_DB_USER: postgres
-      SEED_DB_PASSWORD: REDACTED_DB_PASSWORD
+      SEED_DB_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
       SEED_DB_NAME: medical_rls_ci
       RLS_TEST_DB_HOST: 127.0.0.1
       RLS_TEST_DB_PORT: "5432"
       RLS_TEST_DB_USER: postgres
-      RLS_TEST_DB_PASSWORD: REDACTED_DB_PASSWORD
+      RLS_TEST_DB_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
       RLS_TEST_DB_NAME: medical_rls_ci
 
     steps:
@@ -483,7 +483,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_audit
         options: >-
           --health-cmd pg_isready
@@ -500,7 +500,7 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_audit
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_audit
       RLS_BYPASS_ALLOWED: "1"
 
     steps:
@@ -518,7 +518,7 @@ jobs:
       - name: Run database migrations
         run: python -m flask db upgrade heads
         env:
-          DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_audit
+          DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_audit
           RLS_BYPASS_ALLOWED: "1"
           FLASK_APP: wsgi:app
           FLASK_ENV: testing
@@ -648,7 +648,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_boot
         options: >-
           --health-cmd pg_isready
@@ -664,7 +664,7 @@ jobs:
       FLASK_ENV: testing
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_boot
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_boot
       RLS_BYPASS_ALLOWED: "1"
 
     steps:
@@ -711,7 +711,7 @@ jobs:
         image: postgres:${{ matrix.pg }}-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         options: >-
           --health-cmd pg_isready
@@ -738,8 +738,8 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       RLS_TEST_DATABASE_URL: postgresql://med_app_runtime:rlstest@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/0
@@ -779,7 +779,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         options: >-
           --health-cmd pg_isready
@@ -806,8 +806,8 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       RLS_TEST_DATABASE_URL: postgresql://med_app_runtime:rlstest@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/0
@@ -852,7 +852,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         options: >-
           --health-cmd pg_isready
@@ -879,8 +879,8 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       RLS_TEST_DATABASE_URL: postgresql://med_app_runtime:rlstest@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/0
@@ -924,7 +924,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         options: >-
           --health-cmd pg_isready
@@ -951,8 +951,8 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       RLS_TEST_DATABASE_URL: postgresql://med_app_runtime:rlstest@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/0
@@ -1000,7 +1000,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         options: >-
           --health-cmd pg_isready
@@ -1027,8 +1027,8 @@ jobs:
       FLASK_APP: wsgi:app
       SUPPRESS_BACKGROUND_WORKER: "1"
       SUPPRESS_LOGGING: "1"
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       RLS_TEST_DATABASE_URL: postgresql://med_app_runtime:rlstest@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       CELERY_BROKER_URL: redis://localhost:6379/0

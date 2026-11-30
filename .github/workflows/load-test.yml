@@ -26,7 +26,7 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: REDACTED_DB_PASSWORD
+          POSTGRES_PASSWORD: ${{ vars.CI_DB_PASSWORD }}
           POSTGRES_DB: medical_test
         ports: ['5432:5432']
         options: >-
@@ -44,8 +44,8 @@ jobs:
       # SESSION_COOKIE_SECURE=true which breaks cookies over http://127.0.0.1.
       APP_ENV: local
       FLASK_APP: wsgi:app
-      DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
-      TEST_DATABASE_URL: postgresql://postgres:REDACTED_DB_PASSWORD@localhost:5432/medical_test
+      DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
+      TEST_DATABASE_URL: postgresql://postgres:${{ vars.CI_DB_PASSWORD }}@localhost:5432/medical_test
       REDIS_URL: redis://localhost:6379/0
       ENABLE_SAAS_MODE: 'false'
       RLS_BYPASS_ALLOWED: '1'

@@ -2,7 +2,6 @@
 
 import os
 import sys
-from datetime import datetime
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, ROOT)
@@ -10,8 +9,8 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-ADMIN = os.environ.get('PLATFORM_ADMIN_PASSWORD', f'Azad@1983@{datetime.now():%Y@%m@%d}')
-STAFF = 'REDACTED_AUDIT_PASSWORD'
+ADMIN = os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
+STAFF = os.environ.get('AUDIT_PASSWORD', '')
 
 CASES = [
     ('superadmin', ADMIN, 'platform', '/owner/dashboard'),

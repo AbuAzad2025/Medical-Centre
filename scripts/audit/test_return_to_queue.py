@@ -9,7 +9,7 @@ sys.path.insert(0, ROOT)
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
-PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 
 with sync_playwright() as pw:
     b = pw.chromium.launch(headless=True)

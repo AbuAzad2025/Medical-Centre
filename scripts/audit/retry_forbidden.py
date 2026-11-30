@@ -16,9 +16,9 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 BASE = 'http://localhost:8000'
 ADMIN_PASSWORD = os.environ.get(
-    'PLATFORM_ADMIN_PASSWORD', f'Azad@1983@{__import__("datetime").datetime.now():%Y@%m@%d}'
+    'PLATFORM_ADMIN_PASSWORD', os.environ.get('PLATFORM_ADMIN_PASSWORD', '')
 )
-STAFF_PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+STAFF_PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 ALT_ROLES = [
     ('admin', 'fulladmin', STAFF_PASSWORD, 'full-demo-center'),
     ('manager', 'audit_manager', STAFF_PASSWORD, 'full-demo-center'),

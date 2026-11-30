@@ -1,5 +1,6 @@
 """Coverage tests for services.pos_terminal_service.py.
 
+import os
 The POS terminal service is deliberately dependency-free: it reads its
 configuration from the environment and talks to the terminal over plain
 ``urllib``. That makes it fully testable without a database, a Flask app or a

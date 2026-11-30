@@ -1,7 +1,9 @@
+import os
+
 from playwright.sync_api import sync_playwright
 
 BASE = 'http://localhost:8000'
-PASSWORD = 'REDACTED_AUDIT_PASSWORD'
+PASSWORD = os.environ.get('AUDIT_PASSWORD', '')
 TENANT = 'full-demo-center'
 
 
