@@ -522,11 +522,26 @@ body:has(.owner-shell) textarea::placeholder {
 
 .breadcrumb-item,
 .breadcrumb-item a {
-  color: var(--color-text-muted) !important;
+  color: var(--color-text) !important;
+  opacity: 0.85;
 }
 
 .breadcrumb-item.active {
   color: var(--color-text) !important;
+}
+
+/* Module resource links: compact wrap row instead of a tall stacked list. */
+
+.module-resources .list-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.module-resources .list-group-item {
+  width: auto;
+  border-radius: var(--radius-sm, 4px) !important;
 }
 
 /* Keep the skip link readable: body.clinical-theme a overrides .skip-link. */

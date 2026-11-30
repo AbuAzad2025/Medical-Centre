@@ -10,13 +10,7 @@
 <a href="{{ url_for('reception.add_patient_to_queue') }}" class="list-group-item list-group-item-action">{{ _('إضافة مريض إلى الطابور') }}</a>
 {% endif %}
 {% if module_active('reception') %}
-<a href="{{ url_for('reception.appointment_reminders') }}" class="list-group-item list-group-item-action">{{ _('تذكيرات المواعيد') }}</a>
-{% endif %}
-{% if module_active('reception') %}
 <a href="{{ url_for('reception.export_visits') }}" class="list-group-item list-group-item-action">{{ _('تصدير الزيارات') }}</a>
-{% endif %}
-{% if module_active('reception') %}
-<a href="{{ url_for('reception.no_show_list') }}" class="list-group-item list-group-item-action">{{ _('قائمة الغياب') }}</a>
 {% endif %}
 {% if module_active('reception') %}
 <a href="{{ url_for('reception.reception_staff_absence') }}" class="list-group-item list-group-item-action">{{ _('غياب موظفي الاستقبال') }}</a>
@@ -36,12 +30,6 @@
 {% endset %}
 {% elif surface == 'booking' %}
 {% set resources.links %}
-{% if module_active('appointments') %}
-<a href="{{ url_for('booking.booking_appointment_reminders') }}" class="list-group-item list-group-item-action">{{ _('تذكيرات الحجوزات') }}</a>
-{% endif %}
-{% if module_active('appointments') %}
-<a href="{{ url_for('booking.booking_no_show_list') }}" class="list-group-item list-group-item-action">{{ _('قائمة الحجوزات الملغاة') }}</a>
-{% endif %}
 {% if module_active('appointments') %}
 <a href="{{ url_for('booking.booking_recurring_appointments') }}" class="list-group-item list-group-item-action">{{ _('الحجوزات المتكررة') }}</a>
 {% endif %}

@@ -52,7 +52,7 @@
                         <td><span class="badge bg-secondary">{{ item.type }}</span></td>
                         <td>
                             {{ item.title }}
-                            {% if item.vsm_state %}<span class="badge bg-info text-dark ms-1">VSM: {{ item.vsm_state }}</span>{% endif %}
+                            {% if item.vsm_state %}<span class="badge bg-info text-dark ms-1">{{ item.vsm_state | enum_label('VisitState') }}</span>{% endif %}
                         </td>
                         <td class="text-muted small">{{ item.time }}</td>
                         <td><span class="badge bg-light text-dark border">{{ item.status | enum_label }}</span></td>
