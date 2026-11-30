@@ -357,6 +357,7 @@ html, body {
 
 /* Native select arrow is the most reliable across RTL/LTR and zoom levels;
    the previous inline SVG chevron rendered as a striped band when zoomed. */
+
 .login-form select {
   padding-inline-end: 2.2rem;
   appearance: auto;
