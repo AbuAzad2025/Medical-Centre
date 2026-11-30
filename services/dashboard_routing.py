@@ -91,9 +91,19 @@ def resolve_dashboard_for_user(user, tenant_id: int | None = None) -> str:
     if user_role in ('super_admin', 'owner', 'platform_owner'):
         return 'owner.owner_dashboard'
 
-    # Patient always goes to portal
+    # Patients use the portal when their package includes it. Solo clinics
+    # without a portal module still have the appointment dashboard, so send
+    # them there instead of dropping them on an entitled 403 page.
     if user_role == 'patient':
-        return 'portal.dashboard'
+        tid = tenant_id or getattr(g, 'tenant_id', None)
+        try:
+            from services.feature_gate_service import FeatureGateService
+
+            if tid and FeatureGateService.module_enabled(int(tid), 'portal'):
+                return 'portal.dashboard'
+        except Exception:
+            pass
+        return 'booking.dashboard_portal'
 
     # Tenant admin / manager: route to bundle's primary dashboard (strict bundle isolation)
     if user_role in ('admin', 'manager', 'tenant_admin'):
