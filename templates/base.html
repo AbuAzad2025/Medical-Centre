@@ -56,7 +56,9 @@
 
     {% if request.blueprint == 'main' %}
     <style>
-        .public-back-bar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0; }
+        /* The sticky navbar's container overflows a few pixels past its own
+           height and would otherwise swallow clicks on this bar. */
+        .public-back-bar { position: relative; z-index: 1051; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0.55rem 0; }
         .public-back-link { color: #0c4a6e; font-weight: 700; text-decoration: none; }
         .public-back-link i { margin-inline-end: 0.35rem; }
         html[dir="ltr"] .public-back-link i { transform: scaleX(-1); }
