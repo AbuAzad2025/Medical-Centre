@@ -46,7 +46,9 @@ def index():
                 Tenant.status.in_([TenantStatus.ACTIVE, TenantStatus.TRIAL]),
                 Tenant.slug != 'platform',
             )
-        ).scalars().all()
+        )
+        .scalars()
+        .all()
     )
     # Group bundles by category for display
     cats = {
