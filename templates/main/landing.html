@@ -10,6 +10,8 @@
             </div>
         </a>
         <div class="nav-links">
+            <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=ar" aria-label="العربية">🇸🇦 العربية</a>
+            <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=en" aria-label="English">🇬🇧 EN</a>
             <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
             <a href="{{ url_for('main.technical_support') }}">{{ _(_('الدعم الفني')) }}</a>
             <a href="{{ url_for('auth.login', mode='owner') }}"><i class="fas fa-crown"></i> {{ _(_('لوحة المالك')) }}</a>
@@ -19,7 +21,7 @@
 
     <section class="lp-hero">
         <div class="hero-badge"><i class="fas fa-shield-alt"></i> {{ _(_('منصة سحابية متعددة المستأجرين')) }}</div>
-        <h1>{{ _(_('منصة')) }} <span>{{ _(_('أزاد')) }}</span> {{ _(_('الطبية')) }}</h1>
+        <h1>{{ _('منصة أزاد الطبية') }}</h1>
         <p>{{ _(_('نظام متكامل لإدارة المرافق الصحية — حلول ذكية وآمنة للعيادات والمستشفيات والمختبرات ومراكز الأشعة والصيدليات ومراكز الطوارئ.')) }}</p>
         <div class="hero-actions">
             <a href="{{ url_for('auth.login') }}" class="btn-primary"><i class="fas fa-sign-in-alt"></i> {{ _(_('تسجيل الدخول للعيادة/الصيدلية')) }}</a>
@@ -29,9 +31,10 @@
 
         <div class="lp-search-tenant">
             <div class="search-box">
-                <input type="text" id="tenantSearchInput" placeholder="ابحث عن عيادتك/صيدليتك بالاسم أو الرمز..." autocomplete="off" aria-label="Search your clinic">
+                <input type="text" id="tenantSearchInput" placeholder="{{ _('ابحث عن عيادتك/صيدليتك بالاسم أو الرمز...') }}" autocomplete="off" aria-label="{{ _('ابحث عن عيادتك') }}">
                 <button type="button" id="tenantSearchBtn"><i class="fas fa-search"></i> {{ _(_('ابحث عن عيادتك')) }}</button>
             </div>
+            <div id="tenantResults" class="tenant-results" aria-live="polite"></div>
             <p class="text-center mt-2 text-white-50 small">{{ _(_('أدخل اسم العيادة أو الرمز المختصر للانتقال إلى بوابة الدخول الخاصة بها')) }}</p>
         </div>
 
@@ -146,12 +149,29 @@
         }
         
         function displayResults(tenants) {
-            // Implementation for displaying search results
+            const box = document.getElementById('tenantResults');
+            if (!box) return;
+            box.innerHTML = '';
+            if (!tenants.length) {
+                box.textContent = '{{ _('لا توجد عيادة بهذا الاسم') }}';
+                return;
+            }
+            tenants.forEach(t => {
+                const a = document.createElement('a');
+                a.href = '/t/' + encodeURIComponent(t.slug) + '/auth/login';
+                a.className = 'tenant-result';
+                a.textContent = t.name_ar || t.name;
+                box.appendChild(a);
+            });
         }
         
         searchInput.addEventListener('input', function() {
             clearTimeout(searchTimeout);
             searchTimeout = setTimeout(() => searchTenants(this.value.trim()), DEBOUNCE_MS);
+        });
+
+        searchBtn.addEventListener('click', function() {
+            searchTenants(searchInput.value.trim());
         });
         
         searchInput.addEventListener('keydown', function(e) {

@@ -411,6 +411,7 @@ def set_tenant_context():
         '/owner/',
         '/super-admin/',
         '/api/saas/',
+        '/api/tenants/',
         '/saas/',
         '/api/billing/stripe/',
         '/__health',

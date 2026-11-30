@@ -310,6 +310,9 @@ AR_TO_EN: dict[str, str] = {
     'سياسة الاسترجاع:': 'Refund policy:',
     'سوبر أدمن:': 'Super admin:',
     'أدمن': 'Admin',
+    'منصة أزاد الطبية': 'Azad Medical Platform',
+    'لا توجد عيادة بهذا الاسم': 'No clinic found with this name',
+    'ابحث عن عيادتك/صيدليتك بالاسم أو الرمز...': 'Search your clinic/pharmacy by name or code...',
 }
 
 

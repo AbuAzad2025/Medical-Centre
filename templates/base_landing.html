@@ -87,6 +87,30 @@
             transition: color 0.2s;
         }
         .lp-header .nav-links a:hover { color: var(--lp-navy); }
+        .lp-header .nav-links .lang-toggle {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--lp-border);
+            border-radius: 6px;
+            font-size: 0.78rem;
+        }
+        .tenant-results {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.75rem;
+        }
+        .tenant-result {
+            background: rgb(255 255 255 / 0.14);
+            border: 1px solid rgb(255 255 255 / 0.35);
+            border-radius: 8px;
+            padding: 0.4rem 0.8rem;
+            color: #fff !important;
+            text-decoration: none;
+            font-size: 0.85rem;
+        }
+        .tenant-result:hover { background: rgb(255 255 255 / 0.28); }
+        .lp-hero .text-white-50 { color: rgb(255 255 255 / 0.88) !important; }
         .lp-header .nav-links .btn-login {
             background: var(--lp-navy);
             color: #fff;
@@ -260,7 +284,7 @@
         }
         .lp-section-subtitle {
             text-align: center;
-            color: var(--lp-text-muted);
+            color: var(--lp-text-sec);
             font-size: 0.95rem;
             margin-bottom: 2.5rem;
             max-width: 600px;

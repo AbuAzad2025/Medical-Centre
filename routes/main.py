@@ -28,11 +28,26 @@ main_bp = Blueprint('main', __name__)
 @main_bp.get('/')
 def index():
     """الصفحة الرئيسية — عرض المنصة والحزم"""
+    # Public language switcher on the landing page; no tenant context needed.
+    lang = request.args.get('lang')
+    if lang in ('ar', 'en'):
+        session['lang'] = lang
     if current_user.is_authenticated:
         return redirect(url_for(resolve_dashboard_for_user(current_user)))
-    from app.core.tenant.models import ProductBundle
+    from app.core.tenant.models import ProductBundle, Tenant
+    from app.shared.enums import TenantStatus
 
     bundles = db.session.execute(select(ProductBundle).order_by(ProductBundle.id)).scalars().all()
+    # Show only packages that are actually live on a tenant — the landing page
+    # must not advertise twenty bundles while the platform runs one clinic.
+    active_profiles = set(
+        db.session.execute(
+            select(Tenant.product_profile_code).filter(
+                Tenant.status.in_([TenantStatus.ACTIVE, TenantStatus.TRIAL]),
+                Tenant.slug != 'platform',
+            )
+        ).scalars().all()
+    )
     # Group bundles by category for display
     cats = {
         'عيادات': [
@@ -59,7 +74,7 @@ def index():
     by_code = {b.profile_code: b for b in bundles}
     grouped = []
     for cat_name, codes in cats.items():
-        items = [by_code[c] for c in codes if c in by_code]
+        items = [by_code[c] for c in codes if c in by_code and c in active_profiles]
         if items:
             grouped.append({'cat': cat_name, 'list': items})
     return render_template('main/landing.html', grouped=grouped)
@@ -247,6 +262,7 @@ def api_search_tenants():
                     Tenant.name_ar.ilike(f'%{query}%'),
                     Tenant.slug.ilike(f'%{query}%'),
                 ),
+                Tenant.slug != 'platform',
             )
             .limit(10)
         )
