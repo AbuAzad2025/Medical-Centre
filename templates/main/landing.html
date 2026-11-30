@@ -3,9 +3,8 @@
 {% block content %}
     <header class="lp-header">
         <a href="/" class="brand">
-            <div class="logo-mark">A</div>
+            <img src="{{ url_for('static', filename='img/medical_logo.png') }}" alt="AZAD Medical" class="brand-logo">
             <div class="brand-name">
-                AZAD Medical
                 <small>{{ _(_('شركة أزاد للأنظمة الذكية')) }}</small>
             </div>
         </a>
@@ -23,6 +22,14 @@
         <div class="hero-badge"><i class="fas fa-shield-alt"></i> {{ _(_('منصة سحابية متعددة المستأجرين')) }}</div>
         <h1>{{ _('منصة أزاد الطبية') }}</h1>
         <p>{{ _(_('نظام متكامل لإدارة المرافق الصحية — حلول ذكية وآمنة للعيادات والمستشفيات والمختبرات ومراكز الأشعة والصيدليات ومراكز الطوارئ.')) }}</p>
+        <svg class="hero-ecg" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 22 H110 L124 22 L136 6 L150 38 L164 22 H270 L284 22 L296 9 L310 35 L324 22 H440 L454 22 L466 5 L480 39 L494 22 H600" />
+        </svg>
+        <div class="hero-vitals" aria-hidden="true">
+            <span><i class="fas fa-heartbeat"></i> {{ _('رعاية حيوية') }}</span>
+            <span><i class="fas fa-stethoscope"></i> {{ _('كشف دقيق') }}</span>
+            <span><i class="fas fa-file-medical"></i> {{ _('سجل موثوق') }}</span>
+        </div>
         <div class="hero-actions">
             <a href="{{ url_for('auth.login') }}" class="btn-primary"><i class="fas fa-sign-in-alt"></i> {{ _(_('تسجيل الدخول للعيادة/الصيدلية')) }}</a>
             <a href="{{ url_for('auth.register', mode='saas') }}" class="btn-secondary"><i class="fas fa-user-plus"></i> {{ _(_('طلب اشتراك/حساب جديد')) }}</a>
