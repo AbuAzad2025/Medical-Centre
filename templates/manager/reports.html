@@ -88,6 +88,16 @@
         </a>
     </div>
     {% endif %}
+    {% if module_active('reporting') %}
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('pop_health.quality_measures') }}" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2"><i class="fas fa-heartbeat fa-2x text-danger me-3"></i><h5 class="mb-0">{{ _('مؤشرات جودة الصحة') }}</h5></div>
+                <p class="text-muted small mb-0">{{ _('مؤشرات الجودة ضمن الصحة العامة.') }}</p>
+            </div>
+        </a>
+    </div>
+    {% endif %}
     {% if module_active('quality') %}
     <div class="col-md-4 mb-3">
         <a href="{{ url_for('quality.dashboard') }}" class="card text-decoration-none h-100">

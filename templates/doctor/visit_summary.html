@@ -7,6 +7,7 @@
 <div class="container-fluid">
     {{ page_header(_('ملخص الزيارة'), subtitle=(visit.patient.full_name ~ _(' - رقم الزيارة: ') ~ (visit.visit_id_number or visit.id)), icon='fas fa-file-medical', actions=[
         {'label': _('العودة للطابور'), 'icon': 'fas fa-arrow-right', 'url': url_for('doctor.patient_queue'), 'style': 'secondary'},
+        {'label': _('تقرير طبي'), 'icon': 'fas fa-file-medical', 'url': url_for('doctor.print_medical_report', visit_id=visit.id), 'style': 'outline-primary'},
         {'type': 'button', 'label': _('طباعة'), 'icon': 'fas fa-print', 'data_action': 'print', 'style': 'primary'}
     ]) }}
 
