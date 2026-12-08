@@ -287,7 +287,9 @@ def worklist_request(request_id):
                 # Dual verification: a critical result must be approved by
                 # someone other than the person who entered it.
                 self_entered_critical = [
-                    res for res in results if res.is_critical and res.performed_by == current_user.id
+                    res
+                    for res in results
+                    if res.is_critical and res.performed_by == current_user.id
                 ]
                 if self_entered_critical:
                     flash(
