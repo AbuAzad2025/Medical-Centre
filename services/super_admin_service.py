@@ -136,18 +136,20 @@ class SuperAdminService:
         from models.system_config import SystemConfig
 
         configs = db.session.execute(select(SystemConfig)).scalars().all()
-        return {c.key: c.value for c in configs}
+        return {c.config_key: c.config_value for c in configs}
 
     @staticmethod
     def update_system_config(key: str, value: str) -> bool:
         from models.system_config import SystemConfig
 
         try:
-            config = db.session.execute(select(SystemConfig).filter_by(key=key)).scalars().first()
+            config = (
+                db.session.execute(select(SystemConfig).filter_by(config_key=key)).scalars().first()
+            )
             if config:
-                config.value = value
+                config.config_value = value
             else:
-                config = SystemConfig(key=key, value=value)
+                config = SystemConfig(config_key=key, config_value=value, config_type='string')
                 db.session.add(config)
             return safe_commit(db.session, error_message='Failed to update config')
         except Exception:
