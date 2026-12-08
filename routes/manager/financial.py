@@ -7,7 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal
 # Imports
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from sqlalchemy import func, select
+from sqlalchemy import extract, func, select
 from sqlalchemy.orm import joinedload
 
 from app.extensions import db
@@ -424,48 +424,95 @@ def budget_dashboard():
 def monthly_comparison():
     """مقارنة شهرية - MoM / YoY"""
     today = date.today()
-    months = []
+    month_starts = []
     for i in range(5, -1, -1):
         m = today.month - i
         y = today.year
         while m <= 0:
             m += 12
             y -= 1
-        start = date(y, m, 1)
-        end = date(y + 1, 1, 1) if m == 12 else date(y, m + 1, 1)
+        month_starts.append(date(y, m, 1))
+    window_start = month_starts[0]
+    if today.month == 12:
+        window_end = date(today.year + 1, 1, 1)
+    else:
+        window_end = date(today.year, today.month + 1, 1)
 
-        rev = (
-            db.session.execute(
-                select(func.sum(Payment.amount)).filter(
-                    Payment.tenant_id == current_user.tenant_id,
-                    Payment.payment_date >= start,
-                    Payment.payment_date < end,
-                    Payment.status.in_([PaymentStatus.CONFIRMED, PaymentStatus.PAID]),
-                )
-            ).scalar()
-            or 0
-        )
-        vis = db.session.execute(
-            select(func.count())
+    tenant_id = current_user.tenant_id
+
+    # One grouped query per metric for the whole six-month window instead of
+    # three queries per month (18 round trips) inside the loop.
+    revenue_by_month = {
+        (int(year), int(month)): total or 0
+        for year, month, total in db.session.execute(
+            select(
+                extract('year', Payment.payment_date),
+                extract('month', Payment.payment_date),
+                func.sum(Payment.amount),
+            )
+            .filter(
+                Payment.tenant_id == tenant_id,
+                Payment.payment_date >= window_start,
+                Payment.payment_date < window_end,
+                Payment.status.in_([PaymentStatus.CONFIRMED, PaymentStatus.PAID]),
+            )
+            .group_by(
+                extract('year', Payment.payment_date),
+                extract('month', Payment.payment_date),
+            )
+        ).all()
+    }
+    visits_by_month = {
+        (int(year), int(month)): count
+        for year, month, count in db.session.execute(
+            select(
+                extract('year', Visit.visit_date),
+                extract('month', Visit.visit_date),
+                func.count(),
+            )
             .select_from(Visit)
             .filter(
-                Visit.tenant_id == current_user.tenant_id,
-                Visit.visit_date >= start,
-                Visit.visit_date < end,
+                Visit.tenant_id == tenant_id,
+                Visit.visit_date >= window_start,
+                Visit.visit_date < window_end,
             )
-        ).scalar()
-        newp = db.session.execute(
-            select(func.count())
+            .group_by(
+                extract('year', Visit.visit_date),
+                extract('month', Visit.visit_date),
+            )
+        ).all()
+    }
+    new_patients_by_month = {
+        (int(year), int(month)): count
+        for year, month, count in db.session.execute(
+            select(
+                extract('year', Patient.created_at),
+                extract('month', Patient.created_at),
+                func.count(),
+            )
             .select_from(Patient)
             .filter(
-                Patient.tenant_id == current_user.tenant_id,
-                Patient.created_at >= start,
-                Patient.created_at < end,
+                Patient.tenant_id == tenant_id,
+                Patient.created_at >= window_start,
+                Patient.created_at < window_end,
             )
-        ).scalar()
+            .group_by(
+                extract('year', Patient.created_at),
+                extract('month', Patient.created_at),
+            )
+        ).all()
+    }
 
+    months = []
+    for start in month_starts:
+        key = (start.year, start.month)
         months.append(
-            {'label': f'{y}-{m:02d}', 'revenue': float(rev), 'visits': vis, 'new_patients': newp}
+            {
+                'label': f'{start.year}-{start.month:02d}',
+                'revenue': float(revenue_by_month.get(key, 0)),
+                'visits': visits_by_month.get(key, 0),
+                'new_patients': new_patients_by_month.get(key, 0),
+            }
         )
 
     for i in range(1, len(months)):
