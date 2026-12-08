@@ -1,5 +1,5 @@
 {
-  "total_routes": 973,
+  "total_routes": 974,
   "routes": [
     {
       "endpoint": "main.index",
@@ -9329,6 +9329,16 @@
       "methods": [
         "OPTIONS",
         "POST"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "main.platform_support",
+      "path": "/support-platform",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
       ],
       "classification": "authenticated"
     },

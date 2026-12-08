@@ -242,7 +242,7 @@ class CurrencyConverter:
         missing = []
         for code in codes:
             pair = (base_currency, code)
-            if pair in manual or pair in api or (code, base_currency) in inverse:
+            if pair in manual or pair in api or pair in inverse:
                 continue
             missing.append(pair)
         return missing
