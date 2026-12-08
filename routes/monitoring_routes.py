@@ -13,8 +13,9 @@ Add this blueprint to the app in app_factory.py via:
 """
 
 from datetime import UTC
+from ipaddress import ip_address
 
-from flask import Blueprint, Response, current_app
+from flask import Blueprint, Response, abort, current_app, request
 from sqlalchemy import text as sa_text
 
 from app.extensions import db
@@ -124,6 +125,24 @@ def _collect_metrics() -> str:
 
 @monitoring_bp.route('/metrics')
 def metrics():
-    """Prometheus metrics endpoint — unauthenticated, read-only."""
+    """Prometheus metrics endpoint.
+
+    Scraped by Prometheus running beside the app, so local/private addresses are
+    served without credentials. Any other caller must present METRICS_TOKEN in
+    the X-Metrics-Token header; without it the endpoint is not exposed.
+    """
+    import os
+
+    token = os.environ.get('METRICS_TOKEN', '')
+    allowed = False
+    try:
+        addr = ip_address(request.remote_addr or '')
+        allowed = addr.is_loopback or addr.is_private
+    except ValueError:
+        allowed = False
+    if not allowed and token and request.headers.get('X-Metrics-Token') == token:
+        allowed = True
+    if not allowed:
+        abort(403)
     current_app.logger.debug('Prometheus /metrics scrape')
     return Response(_collect_metrics(), mimetype='text/plain; version=0.0.4')

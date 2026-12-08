@@ -81,7 +81,7 @@ PLATFORM_TEMPLATES: tuple[Template, ...] = (
         key='PLATFORM_BUNDLE_AND_ENTITLEMENT',
         family='platform',
         axes=('bundle_kind',),
-        observed={'bundle_kind': ('custom', 'polyclinic', 'hospital', 'urgent_care')},
+        observed={'bundle_kind': ('custom', 'polyclinic', 'hospital', 'standalone_pharmacy')},
         rule=(
             'A ProductBundle is a JSON array of module names with a monthly and '
             'yearly price, and it enforces two ceilings at ORM flush: max_users '

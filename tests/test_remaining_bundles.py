@@ -1,4 +1,4 @@
-"""Bundle audit: remaining 13 bundles content + activation + coexistence."""
+"""Bundle audit: the surviving large/owner bundles content + activation."""
 
 from datetime import UTC, datetime
 
@@ -12,45 +12,6 @@ from app.shared.enums import TenantStatus
 from tests.tenant_context import activate_tenant_modules
 
 EXPECTED = {
-    'small_clinic': ['reception', 'doctor', 'billing', 'appointments'],
-    'clinic_with_lab': ['reception', 'doctor', 'lab', 'billing', 'appointments'],
-    'clinic_with_radiology': ['reception', 'doctor', 'radiology', 'billing', 'appointments'],
-    'standalone_emergency': ['reception', 'emergency', 'doctor', 'nursing', 'billing'],
-    'urgent_care': [
-        'reception',
-        'doctor',
-        'emergency',
-        'nursing',
-        'billing',
-        'lab',
-        'radiology',
-        'pharmacy',
-    ],
-    'diagnostic_center': ['reception', 'lab', 'radiology', 'billing', 'reporting'],
-    'community_clinic': [
-        'reception',
-        'doctor',
-        'nursing',
-        'billing',
-        'appointments',
-        'lab',
-        'pharmacy',
-        'reporting',
-    ],
-    'nursing_home': ['reception', 'nursing', 'doctor', 'appointments', 'pharmacy', 'inventory'],
-    'multi_department_center': [
-        'reception',
-        'doctor',
-        'nursing',
-        'billing',
-        'appointments',
-        'lab',
-        'radiology',
-        'pharmacy',
-        'emergency',
-        'reporting',
-        'inventory',
-    ],
     'polyclinic': [
         'reception',
         'doctor',
@@ -81,8 +42,7 @@ EXPECTED = {
         'ai_imaging',
         'integration',
     ],
-    'billing_only': ['billing', 'appointments'],
-    # Embedded Core Layer auto-provisioned (see _PRODUCT_PROFILE_SEED).
+    # Embedded Core Layer auto-provisioned (see the bundle catalog).
     'custom': ['billing', 'reporting'],
 }
 
@@ -109,7 +69,17 @@ def test_all_remaining_coexist(app):
             assert slug in slugs, f'{slug} not seeded'
 
 
-@pytest.mark.parametrize('slug', ['small_clinic', 'urgent_care', 'hospital', 'billing_only'])
+def test_custom_is_owner_only(app):
+    _seed()
+    with app.app_context():
+        b = db.session.execute(select(ProductBundle).filter_by(slug='custom')).scalars().first()
+        assert b.is_public is False
+        assert b.is_active is True
+        assert b.max_users is None
+        assert b.max_patients is None
+
+
+@pytest.mark.parametrize('slug', ['polyclinic', 'hospital'])
 def test_bundle_activation_sample(app, slug):
     _seed()
     with app.app_context():

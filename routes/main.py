@@ -4,6 +4,7 @@ Medical System Main Routes
 """
 
 from datetime import UTC
+from urllib.parse import urlsplit
 
 from flask import (
     Blueprint,
@@ -55,23 +56,12 @@ def index():
         'عيادات': [
             'private_doctor_clinic',
             'doctor_clinic_reception',
-            'doctor_clinic_full',
-            'small_clinic',
-            'clinic_with_lab',
-            'clinic_with_radiology',
             'clinic_with_lab_radiology',
-            'walkin_clinic',
+            'doctor_clinic_full',
         ],
-        'مختبرات وأشعة': [
-            'standalone_lab',
-            'lab_with_reception',
-            'standalone_radiology',
-            'radiology_with_reception',
-        ],
-        'صيدليات وطوارئ': ['standalone_pharmacy', 'standalone_emergency'],
-        'مراكز متخصصة': ['urgent_care', 'diagnostic_center', 'community_clinic', 'nursing_home'],
-        'مؤسسات كبرى': ['multi_department_center', 'polyclinic', 'hospital'],
-        'حزم أخرى': ['billing_only', 'custom'],
+        'مختبرات وأشعة': ['standalone_lab', 'standalone_radiology'],
+        'صيدليات': ['standalone_pharmacy'],
+        'مؤسسات كبرى': ['polyclinic', 'hospital'],
     }
     by_code = {b.profile_code: b for b in bundles}
     grouped = []
@@ -305,6 +295,27 @@ def terms_of_use():
 def technical_support():
     """الدعم الفني"""
     return render_template('main/support.html')
+
+
+@main_bp.get('/support-platform')
+def platform_support():
+    """Public donation page for the platform as a whole."""
+    checkout_url = (current_app.config.get('PLATFORM_DONATION_CHECKOUT_URL') or '').strip()
+    try:
+        checkout = urlsplit(checkout_url)
+        is_checkout_link = (
+            checkout.scheme == 'https'
+            and checkout.hostname
+            and checkout.username is None
+            and checkout.password is None
+            and not any(character.isspace() for character in checkout_url)
+        )
+    except ValueError:
+        is_checkout_link = False
+    return render_template(
+        'main/platform_support.html',
+        checkout_url=checkout_url if is_checkout_link else '',
+    )
 
 
 @main_bp.route('/about-system')

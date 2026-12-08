@@ -25,11 +25,11 @@
       <input class="form-control" type="date" name="start_date" value="{{ start_date.strftime('%Y-%m-%d') if start_date else '' }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">{{ _(_('إلى')) }}</label>
+      <label class="form-label">{{ _('إلى') }}</label>
       <input class="form-control" type="date" name="end_date" value="{{ end_date.strftime('%Y-%m-%d') if end_date else '' }}">
     </div>
     <div class="col-md-2 d-flex align-items-end">
-      <button class="btn btn-primary w-100" type="submit"><i class="fas fa-filter me-1"></i>{{ _(_('عرض')) }}</button>
+      <button class="btn btn-primary w-100" type="submit"><i class="fas fa-filter me-1"></i>{{ _('عرض') }}</button>
     </div>
   </form>
 
@@ -37,7 +37,7 @@
     <div class="col-md-3 mb-3">
       <div class="card shadow-sm h-100">
         <div class="card-body">
-          <div class="text-muted">{{ _(_('إجمالي المهام')) }}</div>
+          <div class="text-muted">{{ _('إجمالي المهام') }}</div>
           <div class="h3 mb-0">{{ total_tasks }}</div>
         </div>
       </div>
@@ -45,7 +45,7 @@
     <div class="col-md-3 mb-3">
       <div class="card shadow-sm h-100">
         <div class="card-body">
-          <div class="text-muted">{{ _(_('مهام مكتملة')) }}</div>
+          <div class="text-muted">{{ _('مهام مكتملة') }}</div>
           <div class="h3 mb-0">{{ completed_tasks }}</div>
         </div>
       </div>
@@ -53,7 +53,7 @@
     <div class="col-md-3 mb-3">
       <div class="card shadow-sm h-100">
         <div class="card-body">
-          <div class="text-muted">{{ _(_('مهام متأخرة')) }}</div>
+          <div class="text-muted">{{ _('مهام متأخرة') }}</div>
           <div class="h3 mb-0">{{ overdue_tasks }}</div>
         </div>
       </div>
@@ -61,7 +61,7 @@
     <div class="col-md-3 mb-3">
       <div class="card shadow-sm h-100">
         <div class="card-body">
-          <div class="text-muted">{{ _(_('مهام عاجلة')) }}</div>
+          <div class="text-muted">{{ _('مهام عاجلة') }}</div>
           <div class="h3 mb-0">{{ urgent_tasks }}</div>
         </div>
       </div>
@@ -71,18 +71,18 @@
   <div class="row mb-4">
     <div class="col-md-6 mb-3">
       <div class="card shadow">
-        <div class="card-header">{{ _(_('توزيع حسب الحالة')) }}</div>
+        <div class="card-header">{{ _('توزيع حسب الحالة') }}</div>
         <div class="card-body">
           <div class="table-responsive">
             <table class="table table-sm table-striped align-middle mb-0">
               <thead>
-                <tr><th>{{ _(_('الحالة')) }}</th><th class="w-140">{{ _(_('عدد')) }}</th></tr>
+                <tr><th>{{ _('الحالة') }}</th><th class="w-140">{{ _('عدد') }}</th></tr>
               </thead>
               <tbody>
                 {% for st, cnt in (by_status or []) %}
                   <tr><td>{{ status_labels.get(st, st) }}</td><td>{{ cnt }}</td></tr>
                 {% else %}
-                  <tr><td colspan="2" class="text-center text-muted">{{ _(_('لا بيانات')) }}</td></tr>
+                  <tr><td colspan="2" class="text-center text-muted">{{ _('لا بيانات') }}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -92,18 +92,18 @@
     </div>
     <div class="col-md-6 mb-3">
       <div class="card shadow">
-        <div class="card-header">{{ _(_('توزيع حسب الأولوية')) }}</div>
+        <div class="card-header">{{ _('توزيع حسب الأولوية') }}</div>
         <div class="card-body">
           <div class="table-responsive">
             <table class="table table-sm table-striped align-middle mb-0">
               <thead>
-                <tr><th>{{ _(_('الأولوية')) }}</th><th class="w-140">{{ _(_('عدد')) }}</th></tr>
+                <tr><th>{{ _('الأولوية') }}</th><th class="w-140">{{ _('عدد') }}</th></tr>
               </thead>
               <tbody>
                 {% for pr, cnt in (by_priority or []) %}
                   <tr><td>{{ priority_labels.get(pr, pr) }}</td><td>{{ cnt }}</td></tr>
                 {% else %}
-                  <tr><td colspan="2" class="text-center text-muted">{{ _(_('لا بيانات')) }}</td></tr>
+                  <tr><td colspan="2" class="text-center text-muted">{{ _('لا بيانات') }}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
@@ -114,18 +114,18 @@
   </div>
 
   <div class="card shadow mb-4">
-    <div class="card-header">{{ _(_('توزيع حسب القسم')) }}</div>
+    <div class="card-header">{{ _('توزيع حسب القسم') }}</div>
     <div class="card-body">
       <div class="table-responsive">
         <table class="table table-sm table-striped align-middle mb-0">
           <thead>
-            <tr><th>{{ _(_('القسم')) }}</th><th class="w-140">{{ _(_('عدد')) }}</th></tr>
+            <tr><th>{{ _('القسم') }}</th><th class="w-140">{{ _('عدد') }}</th></tr>
           </thead>
           <tbody>
             {% for dept, cnt in (by_department or []) %}
               <tr><td>{{ dept or _('غير محدد') }}</td><td>{{ cnt }}</td></tr>
             {% else %}
-              <tr><td colspan="2" class="text-center text-muted">{{ _(_('لا بيانات')) }}</td></tr>
+              <tr><td colspan="2" class="text-center text-muted">{{ _('لا بيانات') }}</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -140,11 +140,11 @@
         <table class="table table-striped align-middle">
           <thead>
             <tr>
-              <th>{{ _(_('العنوان')) }}</th>
-              <th class="w-200">{{ _(_('الممرضة')) }}</th>
-              <th class="w-120">{{ _(_('الأولوية')) }}</th>
-              <th class="w-140">{{ _(_('الحالة')) }}</th>
-              <th class="w-180">{{ _(_('الاستحقاق')) }}</th>
+              <th>{{ _('العنوان') }}</th>
+              <th class="w-200">{{ _('الممرضة') }}</th>
+              <th class="w-120">{{ _('الأولوية') }}</th>
+              <th class="w-140">{{ _('الحالة') }}</th>
+              <th class="w-180">{{ _('الاستحقاق') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -157,7 +157,7 @@
                 <td class="text-danger">{{ r.due_date|format_datetime }}</td>
               </tr>
             {% else %}
-              <tr><td colspan="5" class="text-center text-muted">{{ _(_('لا توجد مهام متأخرة ضمن الفترة')) }}</td></tr>
+              <tr><td colspan="5" class="text-center text-muted">{{ _('لا توجد مهام متأخرة ضمن الفترة') }}</td></tr>
             {% endfor %}
           </tbody>
         </table>

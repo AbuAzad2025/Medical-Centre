@@ -32,8 +32,12 @@ class Permission(TenantMixin, db.Model):
     )
 
     # العلاقات
-    role_permissions = db.relationship('RolePermission', cascade='all, delete-orphan')
-    user_permissions = db.relationship('UserPermission', cascade='all, delete-orphan')
+    role_permissions = db.relationship(
+        'RolePermission', back_populates='permission', cascade='all, delete-orphan'
+    )
+    user_permissions = db.relationship(
+        'UserPermission', back_populates='permission', cascade='all, delete-orphan'
+    )
 
 
 class Role(TenantMixin, db.Model):
@@ -59,7 +63,9 @@ class Role(TenantMixin, db.Model):
     )
 
     # العلاقات
-    role_permissions = db.relationship('RolePermission', cascade='all, delete-orphan')
+    role_permissions = db.relationship(
+        'RolePermission', back_populates='role', cascade='all, delete-orphan'
+    )
     module_permissions = db.relationship(
         'ModulePermission', back_populates='role', cascade='all, delete-orphan'
     )

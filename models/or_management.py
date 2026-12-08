@@ -88,8 +88,8 @@ class SurgerySchedule(TenantMixin, db.Model):
     )
 
     patient = db.relationship('Patient', back_populates='surgeries')
-    admission = db.relationship('Admission')
-    visit = db.relationship('Visit')
+    admission = db.relationship('Admission', back_populates='surgeries')
+    visit = db.relationship('Visit', back_populates='surgeries')
     surgeon = db.relationship('User', foreign_keys=[surgeon_id])
     cpt_code = db.relationship('CPTCode')
     checklist = db.relationship('SurgeryChecklist', back_populates='surgery')

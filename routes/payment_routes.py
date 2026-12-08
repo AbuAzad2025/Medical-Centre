@@ -102,7 +102,7 @@ def dashboard():
 
 @payment_bp.route('/process/<int:visit_id>', methods=['GET', 'POST'])
 @login_required
-@role_required('accountant')
+@role_required('accountant', 'reception')
 def process_payment(visit_id):
     """معالجة دفع"""
 

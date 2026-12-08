@@ -2,12 +2,12 @@
 {% block title %}سجل التطعيمات — <bdi>{{ patient.full_name }}</bdi>{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-4">{{ _(_('سجل التطعيمات —')) }} <bdi>{{ patient.full_name }}</bdi></h2>
+  <h2 class="mb-4">{{ _('سجل التطعيمات —') }} <bdi>{{ patient.full_name }}</bdi></h2>
   <div class="card">
-    <div class="card-header">{{ _(_('التطعيمات المُعطاة')) }}</div>
+    <div class="card-header">{{ _('التطعيمات المُعطاة') }}</div>
     <div class="card-body">
       <table class="table table-hover">
-        <thead><tr><th>{{ _(_('التاريخ')) }}</th><th>{{ _(_('اللقاح')) }}</th><th>{{ _(_('الجرعة')) }}</th><th>{{ _(_('الموقع')) }}</th><th>{{ _(_('الحالة')) }}</th></tr></thead>
+        <thead><tr><th>{{ _('التاريخ') }}</th><th>{{ _('اللقاح') }}</th><th>{{ _('الجرعة') }}</th><th>{{ _('الموقع') }}</th><th>{{ _('الحالة') }}</th></tr></thead>
         <tbody>
         {% for i in immunizations %}
           <tr>
@@ -18,7 +18,7 @@
             <td><span class="badge bg-success">{{ i.status | enum_label }}</span></td>
           </tr>
         {% else %}
-          <tr><td colspan="5" class="text-muted text-center">{{ _(_('لا يوجد تطعيمات')) }}</td></tr>
+          <tr><td colspan="5" class="text-muted text-center">{{ _('لا يوجد تطعيمات') }}</td></tr>
         {% endfor %}
         </tbody>
       </table>
@@ -26,10 +26,10 @@
   </div>
   {% if upcoming %}
   <div class="card mt-3">
-    <div class="card-header">{{ _(_('المواعيد القادمة')) }}</div>
+    <div class="card-header">{{ _('المواعيد القادمة') }}</div>
     <div class="card-body">
       <table class="table table-sm">
-        <thead><tr><th>{{ _(_('اللقاح')) }}</th><th>{{ _(_('الجرعة القادمة')) }}</th><th>{{ _(_('تاريخ الاستحقاق')) }}</th></tr></thead>
+        <thead><tr><th>{{ _('اللقاح') }}</th><th>{{ _('الجرعة القادمة') }}</th><th>{{ _('تاريخ الاستحقاق') }}</th></tr></thead>
         <tbody>
         {% for u in upcoming %}
           <tr>

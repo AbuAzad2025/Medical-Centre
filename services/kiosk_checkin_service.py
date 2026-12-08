@@ -9,6 +9,19 @@ from sqlalchemy import select
 from app.shared.enums import AppointmentState
 
 
+def _mask_name(full_name: str | None) -> str:
+    """First name plus a placeholder for the rest: enough for the person at the
+    kiosk to recognise themselves, useless for harvesting names by id."""
+    parts = [p for p in (full_name or '').split() if p]
+    if not parts:
+        return ''
+    first = parts[0]
+    visible = first[:2] if len(first) > 2 else first
+    return ' '.join(
+        [visible + '•' * max(1, len(first) - len(visible))] + ['•••'] * (len(parts) - 1)
+    )
+
+
 def perform_kiosk_checkin(national_id: str) -> dict:
     """Find patient + today's appointment, create visit, add to queue."""
     from app.extensions import db
@@ -20,12 +33,17 @@ def perform_kiosk_checkin(national_id: str) -> dict:
 
     nid = (national_id or '').strip()
     if len(nid) < 5:
-        return {'success': False, 'message': 'أدخل رقم هوية صالحاً'}
+        return {'success': False, 'code': 'invalid', 'message': 'أدخل رقم هوية صالحاً'}
+
+    # One message for "unknown id" and "no appointment today": a different
+    # answer for each turns the public kiosk into an existence oracle for
+    # national ids.
+    not_found_msg = 'لا يوجد موعد اليوم لهذا الرقم — راجع الاستقبال'
 
     # Blind index: comparing the encrypted column directly can never match.
     patient = Patient.find_by_national_id(nid)
     if not patient:
-        return {'success': False, 'message': 'لم يتم العثور على المريض'}
+        return {'success': False, 'code': 'not_found', 'message': not_found_msg}
 
     today = date.today()
     appointment = (
@@ -48,10 +66,14 @@ def perform_kiosk_checkin(national_id: str) -> dict:
     )
 
     if not appointment:
-        return {'success': False, 'message': 'لا يوجد موعد اليوم لهذا المريض'}
+        return {'success': False, 'code': 'not_found', 'message': not_found_msg}
 
     if not appointment.department_id:
-        return {'success': False, 'message': 'الموعد بدون قسم — راجع الاستقبال'}
+        return {
+            'success': False,
+            'code': 'reception_required',
+            'message': 'الموعد بدون قسم — راجع الاستقبال',
+        }
 
     marker = f'[APPOINTMENT:{appointment.id}]'
     existing = (
@@ -69,9 +91,8 @@ def perform_kiosk_checkin(national_id: str) -> dict:
         return {
             'success': True,
             'message': 'تم تسجيل الوصول مسبقاً',
-            'patient_name': patient.full_name,
+            'patient_name': _mask_name(patient.full_name),
             'queue_number': None,
-            'visit_id': existing.id,
         }
 
     visit = Visit(
@@ -109,7 +130,6 @@ def perform_kiosk_checkin(national_id: str) -> dict:
     return {
         'success': True,
         'message': q_msg if q_success else 'تم تسجيل الوصول — راجع الاستقبال للطابور',
-        'patient_name': patient.full_name,
+        'patient_name': _mask_name(patient.full_name),
         'queue_number': queue_number,
-        'visit_id': visit.id,
     }

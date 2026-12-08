@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user
 from sqlalchemy import select
+from werkzeug.exceptions import HTTPException
 
 from app.core.rate_limiter import rate_limit
 from app.core.tenant.models import Tenant
@@ -47,6 +48,23 @@ def _user_email_exists(email: str) -> bool:
 
 
 booking_bp = Blueprint('booking', __name__)
+
+# Roles allowed to open a telemedicine room for any booking of their tenant.
+# Patient accounts are handled separately (own booking only).
+STAFF_BOOKING_ROLES = frozenset(
+    {
+        'doctor',
+        'er_doctor',
+        'nurse',
+        'reception',
+        'receptionist',
+        'manager',
+        'admin',
+        'super_admin',
+        'owner',
+        'platform_owner',
+    }
+)
 
 
 def _extract_meeting_link(notes):
@@ -166,7 +184,10 @@ def register():
             )
             safe_commit(db.session, error_message='database commit failed', reraise=True)
 
-            login_user(user, remember=True)
+            # No forced remember-me: on a shared clinic or kiosk browser a
+            # 365-day persistent cookie keeps the patient account signed in
+            # after the browser closes. The user can opt in at the login form.
+            login_user(user)
             flash('تم إنشاء الحساب بنجاح', 'success')
             return redirect(url_for('booking.dashboard_portal'))
         except Exception:
@@ -445,7 +466,17 @@ def index():
 @booking_bp.route('/create', methods=['GET', 'POST'])
 @rate_limit(max_requests=10, window_seconds=3600, namespace='booking_public')
 def create_booking():
-    """إنشاء حجز جديد"""
+    """إنشاء حجز جديد - العام يكون مفعّلاً من قبل المالك للحزمة"""
+    # التحقق من تمكين الحجز العام للحزمة
+    tenant_id = getattr(g, 'tenant_id', None)
+    if tenant_id:
+        from app.core.tenant.models import Tenant
+
+        t = db.session.get(Tenant, int(tenant_id)) if str(tenant_id).isdigit() else None
+        if t and not t.general_booking_enabled:
+            flash('الحجز العام غير مفعل لهذه الحزمة', 'error')
+            return redirect(url_for('booking.clinic_directory'))
+
     if request.method == 'POST':
         try:
             first_name = (request.form.get('first_name') or '').strip()
@@ -685,25 +716,18 @@ def confirmation(booking_id):
             abort(404)
 
         supplied_code = (request.args.get('code') or '').strip()
-        allowed = bool(
-            supplied_code
-            and booking.confirmation_code
-            and secrets.compare_digest(supplied_code, booking.confirmation_code)
-        )
-        if not allowed and current_user.is_authenticated and current_user.role == 'patient':
-            link = (
-                db.session.execute(select(PatientAccount).filter_by(user_id=current_user.id))
-                .scalars()
-                .first()
-            )
-            allowed = bool(link and booking.patient_id == link.patient_id)
-        if not allowed:
+        if not _booking_access_allowed(booking, supplied_code):
             abort(403)
 
         meeting_link = _extract_meeting_link(booking.notes or '')
         return render_template(
-            'booking/confirmation.html', booking=booking, meeting_link=meeting_link
+            'booking/confirmation.html',
+            booking=booking,
+            meeting_link=meeting_link,
+            confirmation_code=supplied_code,
         )
+    except HTTPException:
+        raise
     except Exception:
         logging.exception('Error loading booking confirmation')
         flash('حدث خطأ في تحميل تأكيد الحجز', 'error')
@@ -718,14 +742,46 @@ def telemedicine_room(booking_id):
             booking = get_tenant_record(OnlineBooking, booking_id)
         except TenantContextError:
             abort(404)
+        # Staff may open the room for their tenant's bookings; a patient
+        # account only for its own booking. Without the ownership check any
+        # authenticated account (including a self-registered patient) could
+        # enumerate booking ids and join other patients' sessions.
+        role = getattr(current_user, 'role', None) or ''
+        if role == 'patient':
+            link = (
+                db.session.execute(select(PatientAccount).filter_by(user_id=current_user.id))
+                .scalars()
+                .first()
+            )
+            if not link or booking.patient_id != link.patient_id:
+                abort(403)
+        elif role not in STAFF_BOOKING_ROLES:
+            abort(403)
         meeting_link = _extract_meeting_link(booking.notes or '')
         return render_template(
             'booking/telemedicine_room.html', booking=booking, meeting_link=meeting_link
         )
+    except HTTPException:
+        raise
     except Exception:
         logging.exception('Error loading telemedicine room')
         flash('تعذر تحميل جلسة التطبيب عن بُعد', 'error')
         return redirect(url_for('booking.index'))
+
+
+def _booking_access_allowed(booking, supplied_code: str) -> bool:
+    """True when the caller proves knowledge of the booking code or owns it."""
+    if supplied_code and booking.confirmation_code:
+        if secrets.compare_digest(supplied_code, booking.confirmation_code):
+            return True
+    if current_user.is_authenticated and getattr(current_user, 'role', None) == 'patient':
+        link = (
+            db.session.execute(select(PatientAccount).filter_by(user_id=current_user.id))
+            .scalars()
+            .first()
+        )
+        return bool(link and booking.patient_id == link.patient_id)
+    return False
 
 
 @booking_bp.route('/payment/<int:booking_id>', methods=['GET', 'POST'])
@@ -736,6 +792,13 @@ def payment(booking_id):
         booking = get_tenant_record(OnlineBooking, booking_id)
     except TenantContextError:
         abort(404)
+
+    # Same authorization as the confirmation page: the private confirmation
+    # code or the owning patient account. The numeric id alone used to open
+    # (and create a payment for) anyone's booking.
+    supplied_code = (request.args.get('code') or request.form.get('code') or '').strip()
+    if not _booking_access_allowed(booking, supplied_code):
+        abort(403)
 
     if request.method == 'POST':
         try:
@@ -749,7 +812,13 @@ def payment(booking_id):
                 if request.accept_mimetypes.best == 'application/json':
                     return jsonify({'success': False, 'message': msg}), 400
                 flash(msg, 'error')
-                return redirect(url_for('booking.payment', booking_id=booking_id))
+                return redirect(
+                    url_for(
+                        'booking.payment',
+                        booking_id=booking_id,
+                        code=supplied_code or None,
+                    )
+                )
 
             payment_method = (request.form.get('payment_method') or 'CASH').strip().upper()
 
@@ -766,14 +835,25 @@ def payment(booking_id):
             safe_commit(db.session, error_message='database commit failed', reraise=True)
 
             flash('تم إنشاء معاملة الدفع بنجاح', 'success')
-            return redirect(url_for('booking.confirmation', booking_id=booking_id))
+            return redirect(
+                url_for(
+                    'booking.confirmation',
+                    booking_id=booking_id,
+                    code=supplied_code or None,
+                )
+            )
 
         except Exception:
             safe_rollback(db.session, error_message='database rollback')
             logging.exception('Error processing payment')
             flash('تعذر معالجة الدفع حالياً، يرجى المحاولة مرة أخرى', 'error')
 
-    return render_template('booking/payment.html', booking=booking)
+    return render_template(
+        'booking/payment.html',
+        booking=booking,
+        confirmation_code=supplied_code,
+        expected_amount=_resolve_booking_fee(booking),
+    )
 
 
 @booking_bp.route('/api/available-doctors')
@@ -973,8 +1053,6 @@ def api_smart_slots():
 
 # --- Scheduling enhancements (booking) ---
 
-from datetime import timedelta
-
 from flask_login import login_required
 
 from routes.booking_routes import booking_bp
@@ -986,67 +1064,8 @@ from utils.decorators import role_required
 @login_required
 @role_required('reception', 'admin', 'manager', 'doctor')
 def booking_recurring_appointments():
-    tenant_id = getattr(g, 'tenant_id', None)
-    if request.method == 'POST':
-        data = request.get_json(silent=True) or {}
-        try:
-            patient_id = int(data.get('patient_id'))
-        except (TypeError, ValueError):
-            return jsonify({'success': False, 'error': 'patient_id required'}), 400
-        patient = db.session.get(Patient, patient_id)
-        if patient is None or (
-            tenant_id is not None and getattr(patient, 'tenant_id', None) != tenant_id
-        ):
-            return jsonify({'success': False, 'error': 'Patient not found'}), 404
-        try:
-            starts_at = datetime.fromisoformat(str(data.get('starts_at')).replace('Z', '+00:00'))
-        except Exception:
-            return jsonify({'success': False, 'error': 'starts_at required (ISO)'}), 400
-        count = int(data.get('count', 1) or 1)
-        count = max(count, 1)
-        count = min(count, 52)
-        interval_days = int(data.get('interval_days', 7) or 7)
-        interval_days = max(interval_days, 1)
-        created = []
-        try:
-            for i in range(count):
-                ap = Appointment(
-                    tenant_id=tenant_id,
-                    patient_id=patient_id,
-                    doctor_id=int(data.get('doctor_id'))
-                    if data.get('doctor_id') not in (None, '')
-                    else None,
-                    department_id=int(data.get('department_id'))
-                    if data.get('department_id') not in (None, '')
-                    else None,
-                    starts_at=starts_at + timedelta(days=i * interval_days),
-                    status='SCHEDULED',
-                    notes=data.get('notes'),
-                    created_by=getattr(current_user, 'id', None),
-                )
-                db.session.add(ap)
-                db.session.flush()
-                created.append(ap.to_dict())
-            db.session.commit()
-        except Exception:
-            db.session.rollback()
-            import logging
-
-            logging.exception('Error creating recurring appointments')
-            return jsonify({'success': False, 'error': 'Internal server error'}), 500
-        return jsonify({'success': True, 'created': created, 'count': len(created)}), 201
-    q = select(Appointment).order_by(Appointment.starts_at.desc()).limit(50)
-    if tenant_id is not None:
-        q = q.filter(Appointment.tenant_id == tenant_id)
-    items = db.session.execute(q).scalars().all()
-    return jsonify({'success': True, 'appointments': [a.to_dict() for a in items]})
-
-
-from services import waitlist_service
-
-
-def _waitlist_error(exc):
-    return jsonify({'success': False, 'error': exc.message, **exc.extra}), exc.status
+    """Legacy alias — recurring scheduling lives in the reception desk."""
+    return redirect(url_for('reception.appointments'))
 
 
 @booking_bp.route('/waitlist', methods=['GET', 'POST'])
@@ -1054,27 +1073,8 @@ def _waitlist_error(exc):
 @login_required
 @role_required('reception', 'admin', 'manager', 'doctor')
 def booking_waitlist_management():
-    tenant_id = getattr(g, 'tenant_id', None)
-    if request.method == 'POST':
-        data = request.get_json(silent=True) or {}
-        if not data and request.form:
-            data = request.form.to_dict()
-        try:
-            entry = waitlist_service.add_to_waitlist(
-                patient_id=data.get('patient_id'),
-                doctor_id=data.get('doctor_id'),
-                department_id=data.get('department_id'),
-                preferred_time=data.get('preferred_time'),
-                notes=data.get('notes'),
-                tenant_id=tenant_id,
-                created_by_id=getattr(current_user, 'id', None),
-            )
-        except waitlist_service.WaitlistError as exc:
-            return _waitlist_error(exc)
-        return jsonify({'success': True, 'data': entry}), 201
-    status_filter = request.args.get('status')
-    items = waitlist_service.list_waitlist(tenant_id=tenant_id, status=status_filter)
-    return jsonify({'success': True, 'waitlist': items, 'count': len(items)})
+    """Legacy alias — the waitlist is managed from reception."""
+    return redirect(url_for('reception.appointments'))
 
 
 @booking_bp.route('/waitlist/<int:entry_id>/cancel', methods=['POST'])
@@ -1082,12 +1082,7 @@ def booking_waitlist_management():
 @login_required
 @role_required('reception', 'admin', 'manager', 'doctor')
 def booking_waitlist_cancel(entry_id):
-    tenant_id = getattr(g, 'tenant_id', None)
-    try:
-        entry = waitlist_service.cancel_waitlist_entry(entry_id, tenant_id)
-    except waitlist_service.WaitlistError as exc:
-        return _waitlist_error(exc)
-    return jsonify({'success': True, 'data': entry})
+    return redirect(url_for('reception.appointments'))
 
 
 @booking_bp.route('/waitlist/<int:entry_id>/notify', methods=['POST'])
@@ -1095,14 +1090,7 @@ def booking_waitlist_cancel(entry_id):
 @login_required
 @role_required('reception', 'admin', 'manager')
 def booking_waitlist_notify(entry_id):
-    tenant_id = getattr(g, 'tenant_id', None)
-    try:
-        entry, queued = waitlist_service.notify_waitlist_entry(
-            entry_id, tenant_id, getattr(current_user, 'id', None)
-        )
-    except waitlist_service.WaitlistError as exc:
-        return _waitlist_error(exc)
-    return jsonify({'success': True, 'data': entry, 'sms_queued': queued})
+    return redirect(url_for('reception.appointments'))
 
 
 @booking_bp.route('/waitlist/<int:entry_id>/convert', methods=['POST'])
@@ -1110,15 +1098,7 @@ def booking_waitlist_notify(entry_id):
 @login_required
 @role_required('reception', 'admin', 'manager', 'doctor')
 def booking_waitlist_convert(entry_id):
-    tenant_id = getattr(g, 'tenant_id', None)
-    data = request.get_json(silent=True) or {}
-    try:
-        appointment, entry = waitlist_service.convert_waitlist_entry(
-            entry_id, tenant_id, data.get('starts_at'), getattr(current_user, 'id', None)
-        )
-    except waitlist_service.WaitlistError as exc:
-        return _waitlist_error(exc)
-    return jsonify({'success': True, 'appointment': appointment, 'data': entry}), 201
+    return redirect(url_for('reception.appointments'))
 
 
 @booking_bp.route('/appointment-reminders', methods=['GET', 'POST'])

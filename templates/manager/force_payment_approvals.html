@@ -2,9 +2,9 @@
 {% block title %}{{ _('موافقات الدفع القسري') }}{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-3">{{ _(_('طلبات معلقة')) }}</h2>
+  <h2 class="mb-3">{{ _('طلبات معلقة') }}</h2>
   <div class="card mb-4"><div class="card-body">
-    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>{{ _(_('زيارة')) }}</th><th>{{ _(_('مريض')) }}</th><th>{{ _(_('السبب')) }}</th><th>{{ _(_('إجراء')) }}</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>{{ _('زيارة') }}</th><th>{{ _('مريض') }}</th><th>{{ _('السبب') }}</th><th>{{ _('إجراء') }}</th></tr></thead><tbody>
       {% for v in pending_approvals or [] %}
       <tr>
         <td>#{{ v.id }}</td><td>{{ v.patient.full_name if v.patient else '' }}</td><td>{{ v.force_payment_reason }}</td>
@@ -16,17 +16,17 @@
         </td>
       </tr>
       {% else %}
-      <tr><td colspan="4" class="text-center">{{ _(_('لا طلبات')) }}</td></tr>
+      <tr><td colspan="4" class="text-center">{{ _('لا طلبات') }}</td></tr>
       {% endfor %}
     </tbody></table></div>
   </div></div>
-  <h2 class="mb-3">{{ _(_('عمليات معتمدة')) }}</h2>
+  <h2 class="mb-3">{{ _('عمليات معتمدة') }}</h2>
   <div class="card"><div class="card-body">
-    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>{{ _(_('زيارة')) }}</th><th>{{ _(_('مريض')) }}</th><th>{{ _(_('تاريخ')) }}</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>{{ _('زيارة') }}</th><th>{{ _('مريض') }}</th><th>{{ _('تاريخ') }}</th></tr></thead><tbody>
       {% for v in approved_payments or [] %}
       <tr><td>#{{ v.id }}</td><td>{{ v.patient.full_name if v.patient else '' }}</td><td>{{ v.force_payment_approved_at }}</td></tr>
       {% else %}
-      <tr><td colspan="3" class="text-center">{{ _(_('لا عمليات')) }}</td></tr>
+      <tr><td colspan="3" class="text-center">{{ _('لا عمليات') }}</td></tr>
       {% endfor %}
     </tbody></table></div>
   </div></div>

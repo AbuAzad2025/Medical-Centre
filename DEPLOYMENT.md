@@ -186,7 +186,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    command: celery -A wsgi:app.celery worker -l INFO
+    command: celery -A celery_worker.celery worker -l INFO
     depends_on:
       - redis
       - db
@@ -195,7 +195,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    command: celery -A wsgi:app.celery beat -l INFO
+    command: celery -A celery_worker.celery beat -l INFO
     depends_on:
       - redis
 

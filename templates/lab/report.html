@@ -15,14 +15,14 @@
         <div class="col-lg-4">
             <div class="card shadow">
                 <div class="card-header">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('اختيار الطلب')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('اختيار الطلب') }}</h6>
                 </div>
                 <div class="card-body">
                     <form method="GET">
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('طلب حديث')) }}</label>
+                            <label class="form-label">{{ _('طلب حديث') }}</label>
                             <select class="form-select" name="request_id">
-                                <option value="">{{ _(_('آخر طلب')) }}</option>
+                                <option value="">{{ _('آخر طلب') }}</option>
                                 {% for r in recent_requests or [] %}
                                 <option value="{{ r.id }}" {% if lab_request and r.id == lab_request.id %}selected{% endif %}>
                                     #{{ r.request_number or r.id }} - {{ r.patient.full_name if r.patient else r.patient_id }} - {{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}
@@ -30,7 +30,7 @@
                                 {% endfor %}
                             </select>
                         </div>
-                        <button class="btn btn-outline-primary w-100" type="submit">{{ _(_('عرض')) }}</button>
+                        <button class="btn btn-outline-primary w-100" type="submit">{{ _('عرض') }}</button>
                     </form>
                 </div>
             </div>
@@ -39,40 +39,40 @@
         <div class="col-lg-8">
             <div class="card shadow">
                 <div class="card-header">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('تفاصيل التقرير')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('تفاصيل التقرير') }}</h6>
                 </div>
                 <div class="card-body">
                     {% if lab_request %}
                     <div class="mb-3">
-                        <strong>{{ _(_('رقم الطلب:')) }}</strong> {{ lab_request.request_number or lab_request.id }}
+                        <strong>{{ _('رقم الطلب:') }}</strong> {{ lab_request.request_number or lab_request.id }}
                     </div>
                     <div class="mb-3">
-                        <strong>{{ _(_('المريض:')) }}</strong> {{ lab_request.patient.full_name if lab_request.patient else lab_request.patient_id }}
+                        <strong>{{ _('المريض:') }}</strong> {{ lab_request.patient.full_name if lab_request.patient else lab_request.patient_id }}
                     </div>
                     <div class="mb-3">
-                        <strong>{{ _(_('تاريخ الطلب:')) }}</strong> {{ lab_request.created_at.strftime('%Y-%m-%d') if lab_request.created_at else today }}
+                        <strong>{{ _('تاريخ الطلب:') }}</strong> {{ lab_request.created_at.strftime('%Y-%m-%d') if lab_request.created_at else today }}
                     </div>
                     <div class="mb-3">
-                        <strong>{{ _(_('تاريخ الإكمال:')) }}</strong> {{ lab_request.completed_at.strftime('%Y-%m-%d') if lab_request.completed_at else '-' }}
+                        <strong>{{ _('تاريخ الإكمال:') }}</strong> {{ lab_request.completed_at.strftime('%Y-%m-%d') if lab_request.completed_at else '-' }}
                     </div>
                     <div class="mb-3">
-                        <strong>{{ _(_('الطالب:')) }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('غير محدد') }}
+                        <strong>{{ _('الطالب:') }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('غير محدد') }}
                     </div>
                     <div class="mb-3">
-                        <strong>{{ _(_('الحالة:')) }}</strong>
+                        <strong>{{ _('الحالة:') }}</strong>
                         <span class="badge bg-info">{{ lab_request.status | enum_label('OrderState') }}</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('الكود')) }}</th>
-                                    <th>{{ _(_('التحليل')) }}</th>
-                                    <th>{{ _(_('القيمة')) }}</th>
-                                    <th>{{ _(_('الوحدة')) }}</th>
-                                    <th>{{ _(_('المدى المرجعي')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th>{{ _(_('حرج')) }}</th>
+                                    <th>{{ _('الكود') }}</th>
+                                    <th>{{ _('التحليل') }}</th>
+                                    <th>{{ _('القيمة') }}</th>
+                                    <th>{{ _('الوحدة') }}</th>
+                                    <th>{{ _('المدى المرجعي') }}</th>
+                                    <th>{{ _('الحالة') }}</th>
+                                    <th>{{ _('حرج') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -87,13 +87,13 @@
                                     <td>{{ _('نعم') if r.is_critical else _('لا') }}</td>
                                 </tr>
                                 {% else %}
-                                <tr><td colspan="7" class="text-center text-muted">{{ _(_('لا توجد نتائج')) }}</td></tr>
+                                <tr><td colspan="7" class="text-center text-muted">{{ _('لا توجد نتائج') }}</td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
                     {% else %}
-                    <div class="text-center text-muted">{{ _(_('لا توجد طلبات لعرضها')) }}</div>
+                    <div class="text-center text-muted">{{ _('لا توجد طلبات لعرضها') }}</div>
                     {% endif %}
                 </div>
             </div>

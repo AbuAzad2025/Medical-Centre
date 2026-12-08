@@ -1,11 +1,10 @@
-"""Small runtime Arabic→English dictionary for the shared UI shell.
+"""Runtime Arabic→English dictionary for the shared UI shell.
 
-The gettext catalogues under translations/ were extracted from the old
-``_(_('...'))`` template spelling. Their msgids are Python expressions with
-mojibake Arabic, so they can never translate anything. Until the catalogues
-are regenerated from real source strings, this module provides an honest,
-verifiable translation layer for the strings that make up the shell and the
-most common tables/buttons. Anything not in the dictionary stays as written.
+A supplemental lookup for strings that bypass gettext (navigation labels,
+inline client-side snippets): hand-curated overrides (:data:`AR_TO_EN`) take
+precedence over the generated dictionary (``i18n_catalog.json``). Anything not
+found stays as written. The gettext catalogues under ``translations/`` are the
+primary layer and are regenerated from real source strings by pybabel.
 """
 
 from __future__ import annotations

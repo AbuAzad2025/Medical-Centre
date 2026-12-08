@@ -208,7 +208,7 @@ def build_dimensions_first_tier() -> tuple[Dimension, ...]:
         Dimension(
             'bundle_kind',
             'enum',
-            ('custom', 'polyclinic', 'hospital', 'urgent_care'),
+            ('custom', 'polyclinic', 'hospital', 'standalone_pharmacy'),
             'ProductBundle shapes from the seeded profiles. Each is a JSON array of '
             'module names with a price and a max_users or max_patients ceiling.',
         ),

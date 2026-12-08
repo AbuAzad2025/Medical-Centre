@@ -18,7 +18,7 @@
                 <div class="azad-logo-mark">A</div>
                 <div class="azad-brand-text">
                     <span class="azad-en">AZAD</span>
-                    <span class="azad-ar">{{ _(_('شركة أزاد للأنظمة الذكية')) }}</span>
+                    <span class="azad-ar">{{ _('شركة أزاد للأنظمة الذكية') }}</span>
                 </div>
             </div>
             <div class="medical-hero-content">
@@ -50,7 +50,7 @@
         <div class="login-panel">
             <div class="login-topbar">
                 <a class="login-back-link" href="{{ url_for('main.index') }}">
-                    <i class="fas fa-arrow-left"></i> {{ _(_('العودة للرئيسية')) }}
+                    <i class="fas fa-arrow-left"></i> {{ _('العودة للرئيسية') }}
                 </a>
                 <div class="login-lang-switch" aria-label="{{ _('اللغة') }}">
                     <a href="?{{ 'mode=owner&amp;' if mode == 'owner' else '' }}lang=ar" class="{{ 'active' if current_locale == 'ar' else '' }}">🇸🇦 العربية</a>
@@ -60,8 +60,8 @@
             {% if current_user.is_authenticated %}
             <div class="login-already">
                 <i class="fas fa-circle-check"></i>
-                <span>{{ _(_('أنت مسجل الدخول بالفعل')) }}</span>
-                <a href="{{ url_for('main.index') }}">{{ _(_('الذهاب للوحة التحكم')) }}</a>
+                <span>{{ _('أنت مسجل الدخول بالفعل') }}</span>
+                <a href="{{ url_for('main.index') }}">{{ _('الذهاب للوحة التحكم') }}</a>
             </div>
             {% endif %}
             <div class="login-card">
@@ -112,10 +112,10 @@
                     <!-- حقل المنشأة يظهر فقط في وضع SaaS وغير المالك -->
                     {% if saas_enabled and mode != 'owner' %}
                     <div class="form-field tenant-field" id="tenantField">
-                        <label for="tenant_slug">{{ _(_('المنشأة')) }}</label>
+                        <label for="tenant_slug">{{ _('المنشأة') }}</label>
                         <div class="input-wrap">
                             <select id="tenant_slug" name="tenant_slug" aria-label="{{ _('اختيار المنشأة') }}">
-                                <option value="">{{ _(_('-- اختر المنشأة --')) }}</option>
+                                <option value="">{{ _('-- اختر المنشأة --') }}</option>
                             </select>
                         </div>
                     </div>
@@ -124,23 +124,23 @@
                     <div class="login-options">
                         <label class="remember-wrap">
                             <input type="checkbox" id="remember" name="remember" value="1">
-                            <span>{{ _(_('تذكرني')) }}</span>
+                            <span>{{ _('تذكرني') }}</span>
                         </label>
-                        <a class="forgot-link" href="{{ url_for('auth.forgot_password') }}">{{ _(_('هل نسيت كلمة المرور؟')) }}</a>
+                        <a class="forgot-link" href="{{ url_for('auth.forgot_password') }}">{{ _('هل نسيت كلمة المرور؟') }}</a>
                     </div>
 
                     <button type="submit" class="login-primary-btn" id="loginBtn">
-                        <span class="btn-text">{{ _(_('تسجيل الدخول')) }}</span>
+                        <span class="btn-text">{{ _('تسجيل الدخول') }}</span>
                         <span class="login-loading" id="loginLoading" style="display:none">
                             <span class="spinner"></span>
-                            <span>{{ _(_('جاري التحقق...')) }}</span>
+                            <span>{{ _('جاري التحقق...') }}</span>
                         </span>
                         <i class="fas fa-sign-in-alt btn-icon"></i>
                     </button>
 
                     <a href="{{ url_for('main.technical_support') }}" class="login-secondary-btn">
                         <i class="fas fa-headset"></i>
-                        {{ _(_('الدعم الفني والمساعدة')) }}
+                        {{ _('الدعم الفني والمساعدة') }}
                     </a>
                 </form>
             </div>
@@ -149,13 +149,13 @@
 
     <footer class="login-footer">
         <p>
-            <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
+            <a href="{{ url_for('main.about_system') }}">{{ _('حول النظام') }}</a>
             &middot;
-            <a href="{{ url_for('main.privacy_policy') }}">{{ _(_('سياسة الخصوصية')) }}</a>
+            <a href="{{ url_for('main.privacy_policy') }}">{{ _('سياسة الخصوصية') }}</a>
             &middot;
-            <a href="{{ url_for('main.technical_support') }}">{{ _(_('الدعم الفني')) }}</a>
+            <a href="{{ url_for('main.technical_support') }}">{{ _('الدعم الفني') }}</a>
         </p>
-        <p>{{ _(_('تصميم وتطوير:')) }} <strong>{{ _(_('شركة أزاد للأنظمة الذكية')) }}</strong> {{ _(_('— رام الله، فلسطين')) }}</p>
+        <p>{{ _('تصميم وتطوير:') }} <strong>{{ _('شركة أزاد للأنظمة الذكية') }}</strong> {{ _('— رام الله، فلسطين') }}</p>
     </footer>
 
     <script nonce="{{ g.csp_nonce if g.csp_nonce is defined else '' }}">

@@ -92,11 +92,6 @@ class Receipt(TenantMixin, db.Model):
         ),
         CheckConstraint('insurance_amount >= 0', name='chk_receipt_insurance_amount'),
         CheckConstraint('patient_share >= 0', name='chk_receipt_patient_share'),
-        Index('idx_receipt_number', 'receipt_number'),
-        Index('idx_receipt_visit', 'visit_id'),
-        Index('idx_receipt_patient', 'patient_id'),
-        Index('idx_receipt_payment', 'payment_id'),
-        Index('idx_receipt_status', 'status'),
         Index('idx_receipt_created', 'created_at'),
         Index('idx_receipt_printed', 'is_printed'),
     )

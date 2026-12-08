@@ -24,19 +24,19 @@
           <p class="text-muted small mb-2">{{ p.name_en or '' }}</p>
           <p class="small">{{ p.description or _('لا يوجد وصف') }}</p>
           <div class="small">
-            <strong>{{ _(_('الفحوصات:')) }}</strong>
+            <strong>{{ _('الفحوصات:') }}</strong>
             <ul class="mb-0 ps-3 mt-1">
               {% for item in p.items %}
               <li>{{ item.test.code }} - {{ item.test.name_ar }}</li>
               {% else %}
-              <li class="text-muted">{{ _(_('لا توجد فحوصات')) }}</li>
+              <li class="text-muted">{{ _('لا توجد فحوصات') }}</li>
               {% endfor %}
             </ul>
           </div>
         </div>
         <div class="card-footer d-flex gap-2">
-          <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ p.id }}"><i class="fas fa-edit"></i> {{ _(_('تعديل')) }}</button>
-          <form method="post" action="{{ url_for('lab.test_panels_delete', id=p.id) }}" class="d-inline" onsubmit="return confirm(_('حذف الباقة؟'))">
+          <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editModal{{ p.id }}"><i class="fas fa-edit"></i> {{ _('تعديل') }}</button>
+          <form method="post" action="{{ url_for('lab.test_panels_delete', id=p.id) }}" class="d-inline" onsubmit="return confirm({{ _('حذف الباقة؟')|tojson }})">
               {{ csrf() }}
               <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
             </form>
@@ -54,15 +54,15 @@
               {% include 'lab/test_panel_form_body.html' %}
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
-              <button type="submit" class="btn btn-primary">{{ _(_('حفظ')) }}</button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
+              <button type="submit" class="btn btn-primary">{{ _('حفظ') }}</button>
             </div>
           </div>
         </form>
       </div>
     </div>
     {% else %}
-    <div class="col-12 text-center text-muted py-5">{{ _(_('لا توجد باقات')) }}</div>
+    <div class="col-12 text-center text-muted py-5">{{ _('لا توجد باقات') }}</div>
     {% endfor %}
   </div>
 </div>
@@ -72,15 +72,15 @@
     <form method="post" action="{{ url_for('lab.test_panels_add') }}">
       {{ csrf() }}
       <div class="modal-content">
-        <div class="modal-header"><h5>{{ _(_('إضافة باقة جديدة')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
+        <div class="modal-header"><h5>{{ _('إضافة باقة جديدة') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
         <div class="modal-body">
           {% with p=None %}
           {% include 'lab/test_panel_form_body.html' %}
           {% endwith %}
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
-          <button type="submit" class="btn btn-primary">{{ _(_('إضافة')) }}</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
+          <button type="submit" class="btn btn-primary">{{ _('إضافة') }}</button>
         </div>
       </div>
     </form>

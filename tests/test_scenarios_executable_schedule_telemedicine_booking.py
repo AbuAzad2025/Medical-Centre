@@ -45,7 +45,7 @@ What execution established:
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 from flask import g
@@ -429,6 +429,13 @@ class TestPatientBooking:
 
         _client = duty['client_doctor']
 
+        # Public booking is opt-in per tenant (p8_001) and the unified intake
+        # requires the identity fields below; a fixed date turns into a
+        # failure once it is in the past.
+        duty['tenant'].general_booking_enabled = True
+        db.session.commit()
+        future_date = date.today() + timedelta(days=30)
+
         resp = _client.post(
             '/booking/create',
             data={
@@ -436,9 +443,14 @@ class TestPatientBooking:
                 'last_name': 'Patient',
                 'phone': '0501234567',
                 'email': 'test@example.com',
+                'national_id': '123456789',
+                'whatsapp': '0501234567',
+                'age': '30',
+                'reason': 'headache',
+                'notes': 'e2e booking',
                 'department_id': str(dept.id),
                 'doctor_id': str(duty['doctor'].id),
-                'appointment_date': '2026-12-01',
+                'appointment_date': future_date.isoformat(),
                 'appointment_time': '10:00',
                 'visit_type': 'first',
                 'symptoms': 'headache',
@@ -456,7 +468,7 @@ class TestPatientBooking:
         booking = (
             db.session.execute(
                 select(OnlineBooking).where(
-                    OnlineBooking.appointment_date == date(2026, 12, 1),
+                    OnlineBooking.appointment_date == future_date,
                     OnlineBooking.status == 'pending',
                 )
             )

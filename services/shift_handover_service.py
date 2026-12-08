@@ -15,6 +15,8 @@ from flask import g
 from sqlalchemy import func, select
 
 from app.extensions import db
+from app.shared.user_role_policy import normalize_role
+from models.user import User
 from utils.db_safety import safe_commit
 
 logger = logging.getLogger(__name__)
@@ -161,9 +163,20 @@ class ShiftHandoverService:
         if sh.status != 'OPEN':
             raise HandoverError('not_open')
 
-        if to_user_id:
-            from models.user import User
+        # Only the shift holder (or an administrator) may close it. Without
+        # this any logged-in user could close someone else's shift and freeze
+        # its cash/pending snapshots.
+        closer = db.session.get(User, user_id) if user_id else None
+        closer_role = normalize_role(getattr(closer, 'role', None))
+        if sh.opened_by_id != user_id and closer_role not in (
+            'admin',
+            'manager',
+            'super_admin',
+            'owner',
+        ):
+            raise HandoverError('not_assignee')
 
+        if to_user_id:
             target = db.session.get(User, to_user_id)
             if not target or not target.is_active:
                 raise HandoverError('invalid_target')

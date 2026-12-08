@@ -31,7 +31,7 @@ class StockMovement(db.Model):
     expiry_date = db.Column(db.Date, nullable=True)
 
     performed_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     notes = db.Column(db.Text, nullable=True)
 

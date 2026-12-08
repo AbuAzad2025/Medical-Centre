@@ -228,6 +228,7 @@ def worklist_request(request_id):
 
         if request.method == 'POST':
             action = (request.form.get('action') or 'save').strip().lower()
+            finalized = False
             if action in {'collect', 'receive', 'analyze', 'review', 'approve', 'start'}:
                 status_map = {
                     'collect': 'COLLECTED',
@@ -283,16 +284,25 @@ def worklist_request(request_id):
                 if not LabService.can_transition_lab(lab_request.status, 'DONE'):
                     flash('لا يمكن إنهاء هذا الطلب من حالته الحالية', 'warning')
                     return redirect(url_for('lab.worklist_request', request_id=lab_request.id))
+                # Dual verification: a critical result must be approved by
+                # someone other than the person who entered it.
+                self_entered_critical = [
+                    res for res in results if res.is_critical and res.performed_by == current_user.id
+                ]
+                if self_entered_critical:
+                    flash(
+                        'النتائج الحرجة تتطلب اعتماد مستخدم آخر غير الذي أدخلها',
+                        'error',
+                    )
+                    return redirect(url_for('lab.worklist_request', request_id=lab_request.id))
                 for res in results:
                     res.status = LabResultStatus.VALIDATED
-                    res.performed_by = current_user.id
                 lab_request.status = OrderState.DONE
                 lab_request.completed_at = datetime.now(UTC)
                 lab_request.updated_at = datetime.now(UTC)
                 _log_lab_workflow(lab_request.id, 'DONE', 'finalize')
                 any_change = True
-
-                _notify_lab_results_ready(lab_request)
+                finalized = True
 
             if any_change:
                 try:
@@ -310,6 +320,10 @@ def worklist_request(request_id):
                 except Exception:
                     logging.warning(f'Error in {__name__}: no audit trail')
             safe_commit(db.session, error_message='database commit failed', reraise=True)
+            if finalized:
+                # After the commit: a critical-result alert must never be sent
+                # for a report whose write then rolled back.
+                _notify_lab_results_ready(lab_request)
             flash('تم حفظ نتائج المختبر', 'success')
             return redirect(url_for('lab.worklist_request', request_id=lab_request.id))
 
@@ -417,9 +431,23 @@ def worklist_complete(request_id):
                 ),
                 400,
             )
+        # Dual verification: a critical result must be approved by someone
+        # other than the person who entered it.
+        self_entered_critical = [
+            res for res in results if res.is_critical and res.performed_by == current_user.id
+        ]
+        if self_entered_critical:
+            return (
+                jsonify(
+                    {
+                        'success': False,
+                        'message': 'النتائج الحرجة تتطلب اعتماد مستخدم آخر غير الذي أدخلها',
+                    }
+                ),
+                403,
+            )
         for res in results:
             res.status = LabResultStatus.VALIDATED
-            res.performed_by = current_user.id
         req.status = OrderState.DONE
         req.completed_at = datetime.now(UTC)
         req.updated_at = datetime.now(UTC)
@@ -427,17 +455,11 @@ def worklist_complete(request_id):
         safe_commit(db.session, error_message='database commit failed', reraise=True)
 
         try:
-            from services.notification_service import NotificationService
-
-            # إشعار للطبيب الطالب إن وُجد
-            doctor_id = req.requester.id if req.requester else None
-            if doctor_id:
-                NotificationService.send_notification(
-                    recipient_id=doctor_id,
-                    title='نتيجة فحص مختبر جاهزة',
-                    message=f'تم اعتماد نتيجة فحص المختبر لطلب #{req.id}',
-                    notification_type='info',
-                )
+            # Same critical-aware notification as the panel finalize path:
+            # this quick-complete route used to send a plain info message even
+            # when a critical result had just been validated, so the doctor
+            # got no urgent alert for a potassium of 7.
+            _notify_lab_results_ready(req)
         except Exception:
             logging.warning(f'Error in {__name__}: notification skipped')
         return jsonify({'success': True, 'message': 'تم إكمال الطلب'}), 200

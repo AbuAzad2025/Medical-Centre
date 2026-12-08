@@ -78,7 +78,7 @@ class Package(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     name_ar = db.Column(db.String(100), nullable=True)
-    slug = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    slug = db.Column(db.String(50), unique=True, nullable=False)
     category = db.Column(db.String(20), nullable=False, index=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False, index=True)
 
@@ -589,10 +589,10 @@ class EntitlementGrant(TenantMixin, db.Model):
     effective_from = db.Column(db.DateTime, nullable=False)
     effective_to = db.Column(db.DateTime, nullable=True)
     granted_by_user_id = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     revoked_by_user_id = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     revocation_reason = db.Column(db.String(200), nullable=True)
 

@@ -101,7 +101,7 @@
 
 ## 6. الصيدلية (`pharmacy`) — لوحة: `/medication/dashboard` (POS: `/medication/pos`)
 
-**الوحدة المطلوبة:** `pharmacy` — تبويب "الصيدلية". POS متاح في `standalone_pharmacy` و `walkin_clinic` و `hospital`.
+**الوحدة المطلوبة:** `pharmacy` — تبويب "الصيدلية". POS متاح في `standalone_pharmacy` و `doctor_clinic_full` و `polyclinic` و `hospital`.
 
 | الوظيفة | المسار | الوصف |
 |----------|-------|-------|

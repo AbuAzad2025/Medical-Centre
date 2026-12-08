@@ -73,7 +73,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body class="clinical-theme{% if request.blueprint == 'main' %} public-page{% endif %}{% if current_user.is_authenticated %} has-mobile-nav{% endif %}">
-    <a href="#mainContent" class="skip-link" tabindex="0">{{ _(_('الانتقال للمحتوى الرئيسي')) }}</a>
+    <a href="#mainContent" class="skip-link" tabindex="0">{{ _('الانتقال للمحتوى الرئيسي') }}</a>
     <!-- Mobile Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
     {% include 'partials/_navbar.html' %}
@@ -83,9 +83,9 @@
     {% if session.get('impersonator_id') %}
     <div class="alert alert-warning text-center mb-0 rounded-0 py-2 impersonation-alert">
         <i class="fas fa-mask me-1"></i>
-        {{ _(_('وضع انتحال الشخصية — أنت تتصفح كـ')) }} <strong>{{ current_user.full_name }}</strong>
+        {{ _('وضع انتحال الشخصية — أنت تتصفح كـ') }} <strong>{{ current_user.full_name }}</strong>
         <button class="btn btn-sm btn-outline-dark me-2" onclick="exitImpersonation()">
-            <i class="fas fa-undo me-1"></i>{{ _(_('العودة لحساب المالك')) }}
+            <i class="fas fa-undo me-1"></i>{{ _('العودة لحساب المالك') }}
         </button>
     </div>
     {% endif %}
@@ -139,9 +139,9 @@
         backup_report: {{ url_for('super_admin.backup_report')|tojson }},
         export_backup_logs: {{ url_for('super_admin.export_backup_logs')|tojson }},
         save_backup_settings: {{ url_for('super_admin.save_backup_settings')|tojson }},
-        restore_backup: {{ url_for('super_admin.restore_backup', backup_id=0)|tojson }},
-        delete_backup: {{ url_for('super_admin.delete_backup', backup_id=0)|tojson }},
-        cancel_backup: {{ url_for('super_admin.cancel_backup', backup_id=0)|tojson }},
+        restore_backup: null,
+        delete_backup: null,
+        cancel_backup: null,
         {% if module_active('reception') %}
         queue_status: {{ url_for('reception.get_smart_queue_management', department_id=0)|tojson }},
         {% endif %}

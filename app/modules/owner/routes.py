@@ -27,6 +27,7 @@ from app.core.saas.models import (
     SubscriptionLineType,
 )
 from app.core.saas.projection import EntitlementProjectionService
+from app.core.tenant.bundle_catalog import BUNDLE_CATALOG
 from app.core.tenant.middleware import bound_tenant_scope
 from app.core.tenant.models import (
     NotificationRule,
@@ -43,7 +44,7 @@ from app.core.tenant.models import (
 from app.extensions import db
 from app.modules.owner import owner_bp
 from app.modules.owner.decorators import owner_required
-from app.shared.enums import ProductProfile, StorageMode, SubscriptionType, TenantStatus
+from app.shared.enums import StorageMode, SubscriptionType, TenantStatus
 from app.shared.user_role_policy import actor_may_assign_role, is_assignable_role
 from models.backup import Backup
 from services.webhook_service import (
@@ -3044,7 +3045,7 @@ def owner_provision():
     return render_template(
         'owner/provision.html',
         package_versions=package_versions,
-        profiles=list(ProductProfile),
+        profiles=list(BUNDLE_CATALOG),
     )
 
 

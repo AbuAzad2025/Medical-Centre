@@ -1,4 +1,4 @@
-"""State-machine tests for appointment & lab workflow services.
+"""State-machine tests for the appointment workflow service.
 
 LEAN: `can_transition` is pure (no DB). Stateful methods are exercised against
 the centralized FakeSession so transitions and guards are verified without an
@@ -12,9 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.modules.workflows.appointment import AppointmentService
-from app.modules.workflows.lab import LabWorkflowService
 from app.shared.enums import AppointmentWorkflowStatus as A
-from app.shared.enums import LabOrderStatus as L
 
 # ---------------------------------------------------------------------------
 # Appointment transition matrix
@@ -88,68 +86,3 @@ def test_convert_to_visit_blocked_states(patch_db_session, status):
     appt = SimpleNamespace(status=status, patient_id=1, doctor_id=2, department_id=3, id=10)
     with pytest.raises(ValueError):
         AppointmentService.convert_to_visit(appt)
-
-
-# ---------------------------------------------------------------------------
-# Lab transition matrix
-# ---------------------------------------------------------------------------
-_LAB_VALID = [
-    (L.ORDERED, L.SAMPLE_COLLECTED),
-    (L.ORDERED, L.CANCELLED),
-    (L.SAMPLE_COLLECTED, L.IN_PROGRESS),
-    (L.SAMPLE_COLLECTED, L.CANCELLED),
-    (L.IN_PROGRESS, L.RESULTS_ENTERED),
-    (L.RESULTS_ENTERED, L.APPROVED),
-    (L.RESULTS_ENTERED, L.IN_PROGRESS),
-    (L.APPROVED, L.DELIVERED),
-]
-_LAB_INVALID = [
-    (L.ORDERED, L.IN_PROGRESS),
-    (L.ORDERED, L.APPROVED),
-    (L.SAMPLE_COLLECTED, L.APPROVED),
-    (L.IN_PROGRESS, L.APPROVED),
-    (L.APPROVED, L.IN_PROGRESS),
-    (L.DELIVERED, L.APPROVED),
-    (L.CANCELLED, L.ORDERED),
-]
-
-
-@pytest.mark.parametrize('current,target', _LAB_VALID)
-def test_lab_valid_transitions(current, target):
-    assert LabWorkflowService.can_transition(current, target) is True
-
-
-@pytest.mark.parametrize('current,target', _LAB_INVALID)
-def test_lab_invalid_transitions(current, target):
-    assert LabWorkflowService.can_transition(current, target) is False
-
-
-def test_lab_transition_sets_approval_metadata(patch_db_session):
-    patch_db_session()
-    req = SimpleNamespace(
-        status=L.RESULTS_ENTERED, updated_at=None, approved_by=None, approved_at=None
-    )
-    LabWorkflowService.transition(req, L.APPROVED, performed_by=42)
-    assert req.status == L.APPROVED
-    assert req.approved_by == 42
-    assert req.approved_at is not None
-
-
-def test_lab_transition_raises_on_invalid(patch_db_session):
-    patch_db_session()
-    req = SimpleNamespace(status=L.ORDERED, updated_at=None)
-    with pytest.raises(ValueError):
-        LabWorkflowService.transition(req, L.APPROVED)
-
-
-def test_lab_enter_results_sets_values_and_meta(patch_db_session):
-    session = patch_db_session()
-    result = SimpleNamespace(performed_by=None, updated_at=None)
-    LabWorkflowService.enter_results(result, {'wbc': 6.2, 'rbc': 4.8}, entered_by=7)
-    assert result.wbc == 6.2
-    assert result.rbc == 4.8
-    # LabResult has no entered_by/entered_at columns; the data is persisted
-    # through performed_by/updated_at instead.
-    assert result.performed_by == 7
-    assert result.updated_at is not None
-    assert result in session.added

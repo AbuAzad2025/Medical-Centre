@@ -91,7 +91,7 @@ def patient_diagnoses(patient_id):
         db.session.execute(
             select(CodedDiagnosis)
             .filter_by(patient_id=patient_id)
-            .order_by(CodedDiagnosis.created_at.desc())
+            .order_by(CodedDiagnosis.coded_at.desc())
         )
         .scalars()
         .all()

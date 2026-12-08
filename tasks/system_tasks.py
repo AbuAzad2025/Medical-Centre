@@ -18,27 +18,52 @@ celery = get_celery_app()
 
 
 def _purge_expired_tokens() -> dict:
-    """Unimplemented: the token tables this purged no longer exist.
+    """Clear expired password-reset tokens from ``User.preferences``.
 
-    It imported ``models.oauth_token.OAuthToken``,
-    ``models.password_reset_token.PasswordResetToken`` and
-    ``models.email_verification_token.EmailVerificationToken``. None of those
-    modules are in the tree, so every call raised ModuleNotFoundError and the
-    daily task never purged anything. Password reset tokens are no longer rows
-    at all - they live in ``User.preferences`` as ``password_reset_token`` /
-    ``password_reset_expires`` (see routes/auth_routes.py), and expiring them
-    means rewriting tenant-scoped user rows under each tenant's own scope.
-
-    Refusing loudly is the safe state. The previous body would have deleted
-    every row in whichever table it did find, because none of the DELETEs had a
-    WHERE clause, so a partial "fix" that guessed at table names would be worse
-    than an explicit refusal.
+    Password reset tokens are no longer rows in their own table - they live in
+    ``User.preferences`` as ``password_reset_token`` / ``password_reset_expires``
+    (see routes/auth_routes.py). ``users`` is tenant-scoped and RLS-protected,
+    so the sweep runs tenant by tenant inside each tenant's own scope instead of
+    guessing at a global delete. A token whose expiry cannot be parsed is
+    treated as expired: it can never be honoured safely.
     """
-    raise NotImplementedError(
-        'token purge is not implemented: the oauth_token / password_reset_token '
-        '/ email_verification_token tables were removed. Password reset tokens '
-        'now live in User.preferences and need a tenant-scoped rewriter.'
-    )
+    from flask import current_app
+    from sqlalchemy import select
+
+    from app.extensions import db
+    from models.user import User
+    from services.tenant_job_runner import for_each_tenant
+
+    now = datetime.now(UTC)
+    totals = {'purged': 0, 'tenants': 0}
+
+    def _purge_tenant(_tenant_id: int) -> None:
+        users = db.session.execute(select(User)).scalars().all()
+        changed = 0
+        for user in users:
+            prefs = dict(user.preferences or {})
+            if 'password_reset_token' not in prefs and 'password_reset_expires' not in prefs:
+                continue
+            expires = prefs.get('password_reset_expires')
+            expired = False
+            if expires:
+                try:
+                    expired = datetime.fromisoformat(str(expires)) <= now
+                except (TypeError, ValueError):
+                    expired = True
+            if expired:
+                prefs.pop('password_reset_token', None)
+                prefs.pop('password_reset_expires', None)
+                user.preferences = prefs
+                changed += 1
+        if changed:
+            db.session.commit()
+        totals['purged'] += changed
+        totals['tenants'] += 1
+
+    for_each_tenant(current_app._get_current_object(), _purge_tenant)
+    logger.info('Expired token purge: %s', totals)
+    return totals
 
 
 def _purge_old_audit_logs() -> dict:

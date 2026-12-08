@@ -23,9 +23,11 @@ class MedicalDevice(TenantMixin, db.Model):
     serial_number = db.Column(db.String(100), nullable=True)
     firmware_version = db.Column(db.String(50), nullable=True)
     patient_id = db.Column(
-        db.Integer, db.ForeignKey('patients.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('patients.id', ondelete='SET NULL'), nullable=True, index=True
     )
-    visit_id = db.Column(db.Integer, db.ForeignKey('visits.id', ondelete='SET NULL'), nullable=True)
+    visit_id = db.Column(
+        db.Integer, db.ForeignKey('visits.id', ondelete='SET NULL'), nullable=True, index=True
+    )
     location = db.Column(db.String(200), nullable=True)
     status = db.Column(
         db.String(20), default='offline'
@@ -34,7 +36,7 @@ class MedicalDevice(TenantMixin, db.Model):
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     registered_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     registered_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
 
     parameters = db.relationship(
@@ -116,7 +118,7 @@ class DeviceAlarm(TenantMixin, db.Model):
     triggered_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     acknowledged_at = db.Column(db.DateTime, nullable=True)
     acknowledged_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     resolved_at = db.Column(db.DateTime, nullable=True)
     is_active = db.Column(db.Boolean, default=True)

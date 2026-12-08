@@ -85,11 +85,7 @@ class InsuranceClaim(TenantMixin, db.Model):
         index=True,
     )
 
-    __table_args__ = (
-        Index('idx_insurance_claim_company_status', 'company_id', 'status'),
-        Index('idx_insurance_claim_status', 'status'),
-        Index('idx_insurance_claim_created', 'created_at'),
-    )
+    __table_args__ = (Index('idx_insurance_claim_company_status', 'company_id', 'status'),)
 
     company = db.relationship('InsuranceCompany', back_populates='claims', lazy='selectin')
     visit = db.relationship('Visit', lazy='selectin')

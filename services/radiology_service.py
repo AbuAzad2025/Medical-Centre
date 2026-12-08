@@ -137,6 +137,111 @@ class RadiologyService:
         )
         db.session.add(rad_request)
         db.session.flush()
+
+        # Order-to-cash: attach a collectable charge on the visit/invoice when a
+        # visit is linked, resolving pricing through ServicePrice / PricingCatalog
+        # (no new table or migration). Unpaid charges keep payment_status PENDING.
+        if visit is not None and tenant_id:
+            try:
+                from decimal import Decimal
+
+                from models.invoice import Invoice, InvoiceService
+                from models.pricing import PricingCatalog, ServicePrice
+
+                # Resolve price: prefer ServicePrice (radiology_scan), then
+                # PricingCatalog (radiology), then 0.
+                resolved_price = Decimal('0')
+                service_name = f'{modality or ""} {body_part or ""}'.strip() or 'Radiology scan'
+                try:
+                    sp = (
+                        db.session.execute(
+                            select(ServicePrice).filter_by(
+                                tenant_id=tenant_id,
+                                service_type='radiology_scan',
+                                is_active=True,
+                            )
+                        )
+                        .scalars()
+                        .first()
+                    )
+                    if sp:
+                        resolved_price = Decimal(str(sp.get_price('cash')))
+                        service_name = sp.service_name or service_name
+                except Exception:
+                    pass
+                if resolved_price <= 0:
+                    try:
+                        pc = (
+                            db.session.execute(
+                                select(PricingCatalog).filter_by(
+                                    tenant_id=tenant_id,
+                                    service_type='radiology',
+                                    is_active=True,
+                                )
+                            )
+                            .scalars()
+                            .first()
+                        )
+                        if pc:
+                            resolved_price = Decimal(str(pc.get_final_price()))
+                            service_name = pc.service_name_ar or service_name
+                    except Exception:
+                        pass
+
+                if resolved_price > 0:
+                    invoice = (
+                        db.session.execute(
+                            select(Invoice)
+                            .filter_by(visit_id=visit.id)
+                            .order_by(Invoice.created_at.desc())
+                        )
+                        .scalars()
+                        .first()
+                    )
+                    if not invoice:
+                        invoice = Invoice(
+                            tenant_id=tenant_id,
+                            visit_id=visit.id,
+                            invoice_number=f'INV-{visit.id}-{int(now.timestamp())}',
+                            status='ISSUED',
+                            currency=getattr(visit, 'currency', None) or 'ILS',
+                            total_amount=visit.total_amount or 0,
+                            paid_amount=visit.paid_amount or 0,
+                            created_by=requested_by,
+                        )
+                        db.session.add(invoice)
+                        db.session.flush()
+
+                    line = InvoiceService(
+                        tenant_id=tenant_id,
+                        invoice_id=invoice.id,
+                        visit_id=visit.id,
+                        service_code='RAD',
+                        service_name=service_name,
+                        quantity=1,
+                        unit_price=resolved_price,
+                        total_price=resolved_price,
+                        created_by=requested_by,
+                    )
+                    db.session.add(line)
+
+                    visit.total_amount = (visit.total_amount or 0) + resolved_price
+                    invoice.total_amount = (invoice.total_amount or 0) + resolved_price
+
+                    db.session.flush()
+
+                    remaining = (visit.total_amount or 0) - (visit.paid_amount or 0)
+                    if remaining > 0:
+                        from app.shared.enums import PaymentStatus
+
+                        visit.payment_status = (
+                            PaymentStatus.PARTIAL
+                            if (visit.paid_amount or 0) > 0
+                            else PaymentStatus.PENDING
+                        )
+            except Exception:
+                logging.exception('Error attaching radiology charges to visit')
+
         return True, {
             'radiology_request_id': rad_request.id,
             'request_number': request_number,
@@ -446,10 +551,14 @@ class RadiologyService:
         *,
         findings: str | None = None,
         impression: str | None = None,
-        is_critical: bool = False,
+        is_critical: bool | None = None,
         amended_by: int | None = None,
     ) -> tuple[bool, dict]:
-        """Amend a radiology result, recording amendment audit fields + is_critical flag."""
+        """Amend a radiology result, recording amendment audit fields + is_critical flag.
+
+        ``is_critical`` is only written when the caller states it: a text-only
+        amendment must not clear a critical flag.
+        """
         from models.radiology_result import RadiologyResult
 
         try:
@@ -470,7 +579,8 @@ class RadiologyService:
                 result.findings = findings
             if impression is not None:
                 result.impression = impression
-            result.is_critical = is_critical
+            if is_critical is not None:
+                result.is_critical = bool(is_critical)
             result.amended_by = amended_by
             result.amended_at = now
             result.updated_at = now

@@ -123,7 +123,7 @@
 
 <script nonce="{{ g.csp_nonce if g.csp_nonce is defined else '' }}">
 window.__M = window.__M || [];
-__M0__={{ states_json | safe }}; __M1__={{ teeth_json | safe }}; __M2__='{{ url_for("doctor.save_dental_chart") }}'; __M3__='{{ csrf_token() }}'; __M4__={{ patient.id }}; __M5__={{ visit_id or 'null' }};
+__M0__={{ states | tojson }}; __M1__={{ teeth_map | tojson }}; __M2__={{ url_for("doctor.save_dental_chart") | tojson }}; __M3__={{ csrf_token() | tojson }}; __M4__={{ patient.id }}; __M5__={{ visit_id or 'null' }};
 </script>
 <script type="module" src="{{ url_for('static', filename='js/pages/doctor/dental_chart.js') }}"></script>
 {% endblock %}

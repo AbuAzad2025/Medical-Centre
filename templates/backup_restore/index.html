@@ -2,16 +2,16 @@
 {% import 'macros/forms.html' as forms %}
 {% block content %}
 <div class="container py-4">
-  <h4><i class="bi bi-arrow-counterclockwise me-2"></i>{{ _(_('استعادة النسخ الاحتياطية')) }}</h4>
+  <h4><i class="bi bi-arrow-counterclockwise me-2"></i>{{ _('استعادة النسخ الاحتياطية') }}</h4>
   <div class="row g-4">
     <div class="col-md-6">
       <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">{{ _(_('النسخ المتاحة')) }}</div>
+        <div class="card-header bg-primary text-white">{{ _('النسخ المتاحة') }}</div>
         <div class="card-body">
           <form method="post">
             {{ forms.csrf() }}
             <div class="mb-3">
-              <label for="backup_id" class="form-label">{{ _(_('اختر نسخة')) }}</label>
+              <label for="backup_id" class="form-label">{{ _('اختر نسخة') }}</label>
               <select class="form-select" id="backup_id" name="backup_id" required>
                 {% for b in backups %}
                 <option value="{{ b.id }}">{{ b.file_name }} — {{ b.created_at }}</option>
@@ -23,7 +23,7 @@
             <input type="hidden" name="operation" value="restore">
             <div class="d-grid">
               <button type="submit" class="btn btn-warning" data-action="confirm" data-message="{{ _('هل أنت متأكد من الاستعادة؟ سيُعاد النظام لحالة النسخة المختارة.') }}">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> {{ _(_('استعادة')) }}
+                <i class="bi bi-arrow-counterclockwise me-1"></i> {{ _('استعادة') }}
               </button>
             </div>
           </form>
@@ -32,19 +32,19 @@
     </div>
     <div class="col-md-6">
       <div class="card shadow-sm">
-        <div class="card-header bg-info text-dark">{{ _(_('سجل الاستعادات')) }}</div>
+        <div class="card-header bg-info text-dark">{{ _('سجل الاستعادات') }}</div>
         <div class="card-body p-0">
           <div class="table-responsive">
           <table class="table table-sm mb-0">
-            <thead><tr><th>{{ _(_('العملية')) }}</th><th>{{ _(_('الحالة')) }}</th><th>{{ _(_('التاريخ')) }}</th><th>{{ _(_('المدة')) }}</th></tr></thead>
+            <thead><tr><th>{{ _('العملية') }}</th><th>{{ _('الحالة') }}</th><th>{{ _('التاريخ') }}</th><th>{{ _('المدة') }}</th></tr></thead>
             <tbody>
               {% for log in restore_logs %}
               <tr>
                 <td>{{ log.operation }}</td>
                 <td>
-                  {% if log.status == 'success' %}<span class="badge bg-success">{{ _(_('نجاح')) }}</span>{% endif %}
-                  {% if log.status == 'failed' %}<span class="badge bg-danger">{{ _(_('فشل')) }}</span>{% endif %}
-                  {% if log.status == 'pending' %}<span class="badge bg-warning">{{ _(_('معلق')) }}</span>{% endif %}
+                  {% if log.status == 'success' %}<span class="badge bg-success">{{ _('نجاح') }}</span>{% endif %}
+                  {% if log.status == 'failed' %}<span class="badge bg-danger">{{ _('فشل') }}</span>{% endif %}
+                  {% if log.status == 'pending' %}<span class="badge bg-warning">{{ _('معلق') }}</span>{% endif %}
                 </td>
                 <td dir="ltr">{{ log.started_at.strftime('%Y-%m-%d %H:%M') }}</td>
                 <td dir="ltr">{{ log.duration_seconds or '—' }} {{ _('ث') }}</td>

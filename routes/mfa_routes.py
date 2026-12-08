@@ -12,7 +12,16 @@ from datetime import UTC, datetime
 import pyotp
 import qrcode
 import qrcode.image.svg
-from flask import Blueprint, flash, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from flask_login import current_user, login_required
 from sqlalchemy import select
 
@@ -55,8 +64,13 @@ def setup():
             mfa.totp_verified = True
             mfa.last_mfa_at = datetime.now(UTC)
             # Generate backup codes
-            codes = [secrets.token_hex(4) for _ in range(10)]
-            mfa.backup_codes = json.dumps([hashlib.sha256(c.encode()).hexdigest() for c in codes])
+            # 64-bit codes: the old token_hex(4) was 32 bits, brute-forceable
+            # offline from a leaked hash list. Stored with a salted password
+            # hash; the verify path still accepts legacy unsalted SHA-256 rows.
+            from werkzeug.security import generate_password_hash as _hash_code
+
+            codes = [secrets.token_hex(8) for _ in range(10)]
+            mfa.backup_codes = json.dumps([_hash_code(c) for c in codes])
             safe_commit(db.session, error_message='database commit failed', reraise=True)
             flash('تم تفعيل 2FA بنجاح!', 'success')
             return render_template('mfa/backup_codes.html', codes=codes)
@@ -107,13 +121,25 @@ def verify():
                 success = True
         elif backup_code:
             if mfa.backup_codes:
-                hashed = hashlib.sha256(backup_code.encode()).hexdigest()
                 stored = json.loads(mfa.backup_codes) if mfa.backup_codes else []
-                if hashed in stored:
+                # Legacy rows are unsalted SHA-256 hex; new rows are salted
+                # password hashes. Accept both so old codes keep working.
+                legacy = hashlib.sha256(backup_code.encode()).hexdigest()
+                matched = legacy if legacy in stored else None
+                if matched is None:
+                    from werkzeug.security import check_password_hash
+
+                    for candidate in stored:
+                        if candidate.startswith(('scrypt:', 'pbkdf2:')) and check_password_hash(
+                            candidate, backup_code
+                        ):
+                            matched = candidate
+                            break
+                if matched is not None:
                     success = True
                     method = 'backup'
                     # Remove used code
-                    stored.remove(hashed)
+                    stored.remove(matched)
                     mfa.backup_codes = json.dumps(stored)
 
         # Log attempt
@@ -130,15 +156,56 @@ def verify():
         if success:
             mfa.last_mfa_at = datetime.now(UTC)
             safe_commit(db.session, error_message='database commit failed', reraise=True)
+            tenant_slug = session.pop('mfa_pending_tenant_slug', None)
+            remember = session.pop('mfa_pending_remember', False)
+            next_target = session.pop('mfa_pending_next', '') or ''
             session.pop('mfa_pending_user_id', None)
             from flask_login import login_user
 
+            from app.core.tenant.models import Tenant
+            from app.shared.enums import TenantStatus
             from models import User
 
             user = db.session.get(User, user_id)
-            login_user(user)
+            if not user or not user.is_active:
+                flash('حساب المستخدم غير مفعل', 'error')
+                return redirect(url_for('auth.login'))
+            tenant = db.session.get(Tenant, user.tenant_id) if user.tenant_id else None
+            if tenant and tenant.status not in (
+                TenantStatus.ACTIVE,
+                TenantStatus.TRIAL,
+                TenantStatus.PENDING,
+            ):
+                flash('الاشتراك موقوف أو منتهٍ. تواصل مع إدارة المنصة.', 'error')
+                return redirect(url_for('auth.login'))
+            # Rotate the session id at the authentication boundary so a
+            # pre-login session id (which an attacker could have planted) is
+            # worthless afterwards. Fall back to clearing the data when the
+            # session backend has no regenerate().
+            interface = current_app.session_interface
+            if hasattr(interface, 'regenerate'):
+                interface.regenerate(session)
+            else:
+                session.clear()
+            login_user(user, remember=bool(remember))
+            session['tenant_id'] = user.tenant_id
+            if tenant_slug:
+                session['tenant_slug'] = tenant_slug
+            from services.dashboard_routing import resolve_dashboard_for_user
+
+            redirect_url = url_for(resolve_dashboard_for_user(user))
+            same_tenant = tenant is not None and user.tenant_id == tenant.id
+            if tenant_slug and same_tenant:
+                redirect_url = f'/t/{tenant_slug}{redirect_url}'
+            if (
+                next_target
+                and next_target.startswith('/')
+                and not next_target.startswith('//')
+                and '\\' not in next_target
+            ):
+                redirect_url = next_target
             flash('تم التحقق بنجاح', 'success')
-            return redirect(url_for('main.dashboard'))
+            return redirect(redirect_url)
         safe_commit(db.session, error_message='database commit failed', reraise=True)
         flash('رمز التحقق غير صحيح', 'danger')
 
@@ -180,9 +247,15 @@ def disable():
 @rate_limit(max_requests=10, window_seconds=60, namespace='mfa_api_check')
 @handle_route_errors
 def api_check():
-    """API endpoint for 2FA verification during login flow"""
+    """API endpoint for 2FA verification during login flow
+
+    Only the pending user id kept server-side in the session is accepted. The
+    caller-supplied ``user_id`` that used to be honoured here let anyone probe
+    whether a TOTP code is valid for an arbitrary user id - an unauthenticated
+    MFA oracle.
+    """
     data = request.get_json() or {}
-    user_id = data.get('user_id') or session.get('mfa_pending_user_id')
+    user_id = session.get('mfa_pending_user_id')
     code = data.get('code', '').strip()
 
     if not user_id or not code:

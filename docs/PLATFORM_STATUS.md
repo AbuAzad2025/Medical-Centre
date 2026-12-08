@@ -21,7 +21,7 @@ docker compose up -d --build
 | 2 | `python -c "from app_factory import create_app; from app.core.tenant.models import seed_default_bundles; from app.bootstrap.rbac_seed import seed_rbac_and_catalogs; from seeds.production_baseline import platform_tenant_scope; from app.core.platform_bootstrap import ensure_module_definitions; app=create_app('production'); exec(open('scripts/ops/bootstrap_platform.py').read())"` |
 | 3 | `gunicorn -c gunicorn.conf.py wsgi:app` |
 
-**Bootstrap يُنشئ:** `module_definitions` (22) · `product_bundles` (23) · `packages`/`package_versions` للتسجيل الذاتي.
+**Bootstrap يُنشئ:** `module_definitions` (22) · `product_bundles` (11) · `packages`/`package_versions` للتسجيل الذاتي.
 
 > **مهم — وضع single-install:** `ENABLE_SAAS_MODE=false` هو وضع "مركز طبي واحد" الموصوف في [USER_GUIDE.md](USER_GUIDE.md). يجب ضبط `TENANT_DEFAULT_SLUG` على slug العيادة التشغيلية (وليس `platform`)، وإلا فشل تسجيل الدخول. في هذا الوضع يُربط الـ tenant تلقائيًا بدون بادئة `/t/<slug>/`، وجدول `users` لا يُقرأ أبدًا خارج سياق tenant.
 
@@ -35,7 +35,7 @@ docker compose up -d --build
 | Cache / Queue | Redis 7, Celery worker + beat |
 | Multi-tenant | `ENABLE_SAAS_MODE`, ORM filter + RLS |
 | رأس التهجيرات | `s3_015_patient_search_ngrams` |
-| ملفات التهجيرات | 67 ملف في `migrations/versions/` |
+| ملفات التهجيرات | 86 ملف في `migrations/versions/` |
 | جداول ORM (`db.metadata`) | 224 |
 | جداول في قاعدة البيانات | 227 (224 ORM + `alembic_version` + `shift_handovers` + `alembic_version` indices) |
 | انحراف المخطط (ORM vs DB) | **0** جدول/عمود مفقود (`s3_013` أصلح كل الانحرافات) |
@@ -43,11 +43,11 @@ docker compose up -d --build
 | **جداول RLS** | **202** مُفعَّلة و**مُجبَرة** (FORCE) · **210** سياسة إجمالاً |
 | سياسات `tenant_isolation_*` | **206**، وكلها الـ 206 تحمل حارس `NULLIF` (`s3_012`) |
 | جداول بلا سياسة / سياسة بلا ربط `app.tenant_id` | **0 / 0** |
-| Blueprints مسجّلة | **61** في `app_factory.py` |
-| قواعد المسارات | **845** قاعدة في `url_map` وقت التشغيل (GET 550 · POST 287 · PUT 4 · DELETE 4) |
+| Blueprints مسجّلة | **67** في `app_factory.py` |
+| قواعد المسارات | **968** قاعدة في `url_map` وقت التشغيل (GET 694 · POST 400 · PUT 3 · DELETE 4) |
 | وحدات المنصة (`MODULE_REGISTRY`) | **22** |
 | قوالب | **432** في `templates/` — كلها تُترجم بنجاح، 0 اسم غير معرّف |
-| ملفات اختبارات | **212** ملف `test_*.py` — CI مع `ENABLE_SAAS_MODE=true` |
+| ملفات اختبارات | **430** ملف `test_*.py` (8784 اختباراً تُجمع) — CI مع `ENABLE_SAAS_MODE=true` |
 | اختبارات الواجهة (Vitest) | **67** ملف · **280** اختبار (`npx vitest run`) |
 | قيود ومفاتيح | **629** مفتاح أجنبي · **1366** فهرس |
 
@@ -64,7 +64,7 @@ docker compose up -d --build
 | حالات tenant | `TRIAL`, `ACTIVE`, `PENDING`, `SUSPENDED`, `CANCELLED` |
 | تفعيل الوحدة | `tenant_modules` + `tenant_module_settings` لكل باقة |
 
-**23 باقة في الكتالوج الافتراضي** (22 قابلة للبيع + `custom` فارغة). التفاصيل:
+**11 باقة في الكتالوج الافتراضي** (10 قابلة للبيع + `custom`). التفاصيل:
 
 ```sql
 SELECT slug, name_ar, monthly_price FROM product_bundles WHERE is_active ORDER BY monthly_price;
@@ -116,8 +116,8 @@ python scripts/ci/verify_migrations.py
 ```
 
 ```sql
-SELECT COUNT(*) FROM product_bundles;           -- 23
-SELECT COUNT(*) FROM packages;                  -- 22 (قابلة للبيع)
+SELECT COUNT(*) FROM product_bundles;           -- 11
+SELECT COUNT(*) FROM packages;                  -- 10 (قابلة للبيع)
 SELECT version_num FROM alembic_version;        -- s3_015_patient_search_ngrams
 SELECT COUNT(*) FROM pg_policy WHERE polname LIKE 'tenant_isolation_%';  -- 206
 ```
@@ -147,6 +147,8 @@ SELECT COUNT(*) FROM pg_policy WHERE polname LIKE 'tenant_isolation_%';  -- 206
 
 | التاريخ | التغيير | الالتزام |
 |---------|---------|---------|
+| 2026-12-07 | حذف 13 حزمة متقاعدة نهائياً من الكتالوج والشيفرة — الكتالوج الآن 11 حزمة (10 قابلة للبيع + `custom`)، ومستأجر المنصة أُعيد ربطه بـ `hospital` | شجرة العمل |
+| 2026-12-07 | تحديث أعداد المسارات (968)، الـ Blueprints (67)، الهجرات (86)، ملفات الاختبارات (430). تدقيق أمني شامل وتقريره في [reports/SYSTEM_AUDIT_2026-12-07.md](reports/SYSTEM_AUDIT_2026-12-07.md) | `59c26c13` + شجرة عمل |
 | 2026-10-25 | تحديث أرقام RLS (202 جدول، 210 سياسة)، تصحيح عدد الجداول (227)، تحديث عدد المسارات (845)، إضافة التحقق من CI (23/23 خضراء على e69c81c0) | `e69c81c0` |
 | 2026-10-23 | إضافة إصلاح `er_doctor` → `emergency` في `ROLE_TO_MODULE_MAP` | `e69c81c0` |
 | 2026-10-23 | تصحيح عدد الوحدات (22)، الحزم (23)، سياسات RLS (210) | `c486189b` |

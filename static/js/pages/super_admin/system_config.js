@@ -11,6 +11,9 @@ export function saveSettings() {
         if (form) {
             const elements = form.querySelectorAll('input, select, textarea');
             elements.forEach(el => {
+                // Role seat add-ons are assembled as one object below, not sent
+                // as unknown per-input settings.
+                if (el.hasAttribute('data-role-seat')) return;
                 const key = el.name || el.id;
                 if (!key) return;
                 if (el.type === 'checkbox') {
@@ -21,6 +24,14 @@ export function saveSettings() {
             });
         }
     });
+    const tenantSelect = document.getElementById('general_booking_tenant_id');
+    if (tenantSelect && tenantSelect.value) settings.role_seat_tenant_id = tenantSelect.value;
+    const roleSeats = {};
+    document.querySelectorAll('[data-role-seat]').forEach(el => {
+        const seats = parseInt(el.value, 10);
+        roleSeats[el.getAttribute('data-role-seat')] = Number.isNaN(seats) ? 0 : Math.max(0, seats);
+    });
+    settings.role_seat_addons = roleSeats;
     fetch(window.__M0__, {
         method: 'POST',
         headers: Object.assign({ 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, csrfToken ? { 'X-CSRFToken': csrfToken } : {}),
@@ -139,8 +150,12 @@ export function testConnection() {
     });
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    fetch(window.__M2__ + '?action=load', { credentials: 'same-origin' })
+function loadGeneralSettings() {
+    // The general-booking flag is per customer: read the tenant currently
+    // selected in the settings row so the toggle reflects that tenant only.
+    const tenantSelect = document.getElementById('general_booking_tenant_id');
+    const tenantQuery = tenantSelect && tenantSelect.value ? '&tenant_id=' + encodeURIComponent(tenantSelect.value) : '';
+    fetch(window.__M2__ + '?action=load' + tenantQuery, { credentials: 'same-origin' })
         .then(response => {
             if (!response.ok) throw new Error('http_' + response.status);
             return response.json();
@@ -159,11 +174,25 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     }
                 });
+                const addons = data.settings.role_seat_addons || {};
+                document.querySelectorAll('[data-role-seat]').forEach(el => {
+                    const seats = parseInt(addons[el.getAttribute('data-role-seat')], 10);
+                    el.value = Number.isNaN(seats) ? 0 : seats;
+                });
             }
         })
         .catch(error => {
             if (window.showToast) window.showToast('حدث خطأ أثناء تحميل البيانات'); else alert('حدث خطأ أثناء تحميل البيانات');
         });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadGeneralSettings();
+
+    const bookingTenantSelect = document.getElementById('general_booking_tenant_id');
+    if (bookingTenantSelect) {
+        bookingTenantSelect.addEventListener('change', loadGeneralSettings);
+    }
 
     fetch(window.__M3__ + '?action=load', { credentials: 'same-origin' })
         .then(response => {

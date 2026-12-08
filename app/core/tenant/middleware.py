@@ -430,7 +430,9 @@ def set_tenant_context():
         '/booking/clinics',
     ]
 
-    is_exempt = any(request.path.startswith(p) for p in exempt_paths) or request.path == '/'
+    is_exempt = request.path in ('/', '/support-platform') or any(
+        request.path.startswith(path) for path in exempt_paths
+    )
 
     # MC-005: an explicit tenant in the URL outranks the session. The session
     # binding used to run first and short-circuit this, with two consequences:
@@ -713,6 +715,17 @@ def set_tenant_context():
             from app.shared.http_errors import SubscriptionRequired
 
             raise SubscriptionRequired('يتطلب الوصول تفعيل الاشتراك قبل استخدام هذه الخدمة.')
+
+    # A suspended or cancelled subscription must not keep working through an
+    # already-minted session: the status was only checked at login, so a tenant
+    # suspended afterwards kept full access until its users logged out. Billing,
+    # support and platform-management paths stay reachable (an owner has to be
+    # able to reactivate the tenant).
+    if not is_exempt and tenant.status in (TenantStatus.SUSPENDED, TenantStatus.CANCELLED):
+        if not any(request.path.startswith(p) for p in _PENDING_ALLOWED_PREFIXES):
+            from app.shared.http_errors import SubscriptionRequired
+
+            raise SubscriptionRequired('الاشتراك موقوف أو منتهٍ. تواصل مع إدارة المنصة.')
 
     # Inject module/feature/profile context
     try:

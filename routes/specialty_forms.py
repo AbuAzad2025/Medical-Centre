@@ -166,6 +166,7 @@ def publish_version(form_id, version_id):
 
 @specialty_forms_bp.route('/specialty-forms/<int:form_id>/fill', methods=['GET', 'POST'])
 @login_required
+@role_required(*CLINICAL_STAFF_ROLES)
 def fill_form(form_id):
     from models.patient import Patient
     from models.specialty_form import SpecialtyForm, SpecialtyFormSubmission
@@ -221,6 +222,7 @@ def fill_form(form_id):
 
 @specialty_forms_bp.route('/specialty-forms/submissions/<int:submission_id>')
 @login_required
+@role_required(*CLINICAL_STAFF_ROLES)
 def view_submission(submission_id):
     from models.specialty_form import SpecialtyFormSubmission
 
@@ -230,6 +232,7 @@ def view_submission(submission_id):
 
 @specialty_forms_bp.route('/specialty-forms/<int:form_id>/submissions')
 @login_required
+@role_required(*CLINICAL_STAFF_ROLES)
 def list_submissions(form_id):
     from models.specialty_form import SpecialtyForm, SpecialtyFormSubmission
 

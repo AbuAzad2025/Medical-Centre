@@ -216,16 +216,17 @@ with app.app_context():
 
 # -- 10. Bundle System Integrity --
 print('\n=== 10. Bundle System Integrity ===')
+from app.core.tenant.bundle_catalog import BUNDLE_CATALOG
 from app.core.tenant.models import _PRODUCT_PROFILE_SEED
 
 check(
-    '23 bundles defined in seed',
-    len(_PRODUCT_PROFILE_SEED) == 23,
+    'Bundle seed matches catalog',
+    len(_PRODUCT_PROFILE_SEED) == len(BUNDLE_CATALOG),
     f'{len(_PRODUCT_PROFILE_SEED)} bundles',
 )
 with app.app_context():
     db_bundles = db.session.execute(text('SELECT count(*) FROM product_bundles')).scalar()
-    check('23 bundles in database', db_bundles == 23, f'{db_bundles} bundles')
+    check('Bundle rows match catalog', db_bundles == len(BUNDLE_CATALOG), f'{db_bundles} bundles')
     unknown_modules = set()
     for _slug, prof in _PRODUCT_PROFILE_SEED.items():
         unknown_modules |= {m for m in prof['modules'] if m not in MODULE_REGISTRY}

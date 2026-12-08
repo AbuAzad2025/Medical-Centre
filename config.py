@@ -167,6 +167,9 @@ class JsonFormatter(logging.Formatter):
 class Config:
     """الإعدادات الأساسية — PostgreSQL فقط"""
 
+    # Public hosted payment page for platform donations.
+    PLATFORM_DONATION_CHECKOUT_URL = os.environ.get('PLATFORM_DONATION_CHECKOUT_URL', '')
+
     # PostgreSQL فقط — no SQLite fallback in production/development
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or os.environ.get(
         'SQLALCHEMY_DATABASE_URI'

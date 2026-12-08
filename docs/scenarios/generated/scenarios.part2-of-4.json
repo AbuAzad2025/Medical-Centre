@@ -1,565 +1,5 @@
 [
   {
-    "scenario_id": "GS-0646",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "patient"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a patient prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0647",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "pharmacist"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a pharmacist prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0648",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "radiology"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a radiology prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0649",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "reception"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a reception prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0650",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "super_admin"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a super_admin prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0651",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "technician"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a technician prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0652",
-    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "user"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the prescription is written by a user prescriber"
-    },
-    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Doctor",
-        "api": "GET|POST /doctor/prescription/<visit_id>",
-        "assertion": "prescription created active"
-      },
-      {
-        "step": 2,
-        "department": "Doctor",
-        "api": "POST /doctor/prescription/<visit_id>",
-        "assertion": "reissue while active"
-      },
-      {
-        "step": 3,
-        "department": "Pharmacy",
-        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
-        "assertion": "active to dispensed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0653",
-    "template": "EMERGENCY_CASE_RESOLUTION",
-    "family": "clinical",
-    "axes": {
-      "emergency_severity": "LOW"
-    },
-    "axes_note": {
-      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
-    },
-    "axes_effect": {
-      "emergency_severity": "the case is closed at LOW severity"
-    },
-    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/create",
-        "assertion": "case opened with a history row"
-      },
-      {
-        "step": 2,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/edit",
-        "assertion": "case data amended, no history entry"
-      },
-      {
-        "step": 3,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/resolve",
-        "assertion": "case resolved"
-      },
-      {
-        "step": 4,
-        "department": "Emergency",
-        "api": "GET /emergency/cases/<int:id>",
-        "assertion": "history reviewed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0654",
-    "template": "EMERGENCY_CASE_RESOLUTION",
-    "family": "clinical",
-    "axes": {
-      "emergency_severity": "MODERATE"
-    },
-    "axes_note": {
-      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
-    },
-    "axes_effect": {
-      "emergency_severity": "the case is closed at MODERATE severity"
-    },
-    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/create",
-        "assertion": "case opened with a history row"
-      },
-      {
-        "step": 2,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/edit",
-        "assertion": "case data amended, no history entry"
-      },
-      {
-        "step": 3,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/resolve",
-        "assertion": "case resolved"
-      },
-      {
-        "step": 4,
-        "department": "Emergency",
-        "api": "GET /emergency/cases/<int:id>",
-        "assertion": "history reviewed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0655",
-    "template": "EMERGENCY_CASE_RESOLUTION",
-    "family": "clinical",
-    "axes": {
-      "emergency_severity": "HIGH"
-    },
-    "axes_note": {
-      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
-    },
-    "axes_effect": {
-      "emergency_severity": "the case is closed at HIGH severity"
-    },
-    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/create",
-        "assertion": "case opened with a history row"
-      },
-      {
-        "step": 2,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/edit",
-        "assertion": "case data amended, no history entry"
-      },
-      {
-        "step": 3,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/resolve",
-        "assertion": "case resolved"
-      },
-      {
-        "step": 4,
-        "department": "Emergency",
-        "api": "GET /emergency/cases/<int:id>",
-        "assertion": "history reviewed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0656",
-    "template": "EMERGENCY_CASE_RESOLUTION",
-    "family": "clinical",
-    "axes": {
-      "emergency_severity": "CRITICAL"
-    },
-    "axes_note": {
-      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
-    },
-    "axes_effect": {
-      "emergency_severity": "the case is closed at CRITICAL severity"
-    },
-    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/create",
-        "assertion": "case opened with a history row"
-      },
-      {
-        "step": 2,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/edit",
-        "assertion": "case data amended, no history entry"
-      },
-      {
-        "step": 3,
-        "department": "Emergency",
-        "api": "POST /emergency/cases/<int:id>/resolve",
-        "assertion": "case resolved"
-      },
-      {
-        "step": 4,
-        "department": "Emergency",
-        "api": "GET /emergency/cases/<int:id>",
-        "assertion": "history reviewed"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0657",
-    "template": "RECEPTION_PATIENT_ADMINISTRATION",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "accountant"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the record is administered by a accountant user, and the delete route is reception-gated"
-    },
-    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "created with encrypted identifiers"
-      },
-      {
-        "step": 2,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "duplicate national_id rejected 409"
-      },
-      {
-        "step": 3,
-        "department": "Reception",
-        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
-        "assertion": "demographics amended"
-      },
-      {
-        "step": 4,
-        "department": "Reception",
-        "api": "GET /reception/api/smart-patient-search",
-        "assertion": "search resolves through the blind index"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0658",
-    "template": "RECEPTION_PATIENT_ADMINISTRATION",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "admin"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the record is administered by a admin user, and the delete route is reception-gated"
-    },
-    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "created with encrypted identifiers"
-      },
-      {
-        "step": 2,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "duplicate national_id rejected 409"
-      },
-      {
-        "step": 3,
-        "department": "Reception",
-        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
-        "assertion": "demographics amended"
-      },
-      {
-        "step": 4,
-        "department": "Reception",
-        "api": "GET /reception/api/smart-patient-search",
-        "assertion": "search resolves through the blind index"
-      }
-    ]
-  },
-  {
-    "scenario_id": "GS-0659",
-    "template": "RECEPTION_PATIENT_ADMINISTRATION",
-    "family": "clinical",
-    "axes": {
-      "actor_role": "doctor"
-    },
-    "axes_note": {
-      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
-    },
-    "axes_effect": {
-      "actor_role": "the record is administered by a doctor user, and the delete route is reception-gated"
-    },
-    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
-    "expected_payment_status": "PAID",
-    "tags": [],
-    "journey_steps": [
-      {
-        "step": 1,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "created with encrypted identifiers"
-      },
-      {
-        "step": 2,
-        "department": "Reception",
-        "api": "GET|POST /reception/add_patient",
-        "assertion": "duplicate national_id rejected 409"
-      },
-      {
-        "step": 3,
-        "department": "Reception",
-        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
-        "assertion": "demographics amended"
-      },
-      {
-        "step": 4,
-        "department": "Reception",
-        "api": "GET /reception/api/smart-patient-search",
-        "assertion": "search resolves through the blind index"
-      }
-    ]
-  },
-  {
     "scenario_id": "GS-0660",
     "template": "RECEPTION_PATIENT_ADMINISTRATION",
     "family": "clinical",
@@ -7348,13 +6788,13 @@
     "template": "PLATFORM_BUNDLE_AND_ENTITLEMENT",
     "family": "platform",
     "axes": {
-      "bundle_kind": "urgent_care"
+      "bundle_kind": "standalone_pharmacy"
     },
     "axes_note": {
       "bundle_kind": "ProductBundle shapes from the seeded profiles. Each is a JSON array of module names with a price and a max_users or max_patients ceiling."
     },
     "axes_effect": {
-      "bundle_kind": "the bundle is the urgent_care profile"
+      "bundle_kind": "the bundle is the standalone_pharmacy profile"
     },
     "rule": "A ProductBundle is a JSON array of module names with a monthly and yearly price, and it enforces two ceilings at ORM flush: max_users and max_patients. The bundle table itself carries no tenant_id; the subscription line does. A custom bundle with an empty modules array falls back to billing and reporting rather than granting nothing.",
     "expected_payment_status": "PAID",
@@ -28226,6 +27666,1132 @@
         "department": "Reception",
         "api": "POST /reception/queue/add-patient",
         "assertion": "ticket raised from the scan"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1291",
+    "template": "BARCODE_AND_QUEUE_LABELLING",
+    "family": "clinical",
+    "axes": {
+      "print_doc_type": "radiology_report"
+    },
+    "axes_note": {
+      "print_doc_type": "Document a print or PDF endpoint renders. Each type maps to its own template and its own set of permitted fields."
+    },
+    "axes_effect": {
+      "print_doc_type": "the scan resolves a radiology_report label, and the barcode routes are the only place a ticket can be raised without a visit"
+    },
+    "rule": "A barcode scan is the front door to the queue and it resolves a patient from a printed label rather than from a search box, which is the only place a scan can create a queue ticket without a visit being opened first. The scan route is the only barcode write, so a label that does not resolve is a silent no-op at the desk.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET /barcode/api/scan",
+        "assertion": "label resolved to a patient"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /barcode/api/scan",
+        "assertion": "scan recorded"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "POST /reception/queue/add-patient",
+        "assertion": "ticket raised from the scan"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1292",
+    "template": "BARCODE_AND_QUEUE_LABELLING",
+    "family": "clinical",
+    "axes": {
+      "print_doc_type": "emergency_report"
+    },
+    "axes_note": {
+      "print_doc_type": "Document a print or PDF endpoint renders. Each type maps to its own template and its own set of permitted fields."
+    },
+    "axes_effect": {
+      "print_doc_type": "the scan resolves a emergency_report label, and the barcode routes are the only place a ticket can be raised without a visit"
+    },
+    "rule": "A barcode scan is the front door to the queue and it resolves a patient from a printed label rather than from a search box, which is the only place a scan can create a queue ticket without a visit being opened first. The scan route is the only barcode write, so a label that does not resolve is a silent no-op at the desk.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET /barcode/api/scan",
+        "assertion": "label resolved to a patient"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /barcode/api/scan",
+        "assertion": "scan recorded"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "POST /reception/queue/add-patient",
+        "assertion": "ticket raised from the scan"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1293",
+    "template": "BARCODE_AND_QUEUE_LABELLING",
+    "family": "clinical",
+    "axes": {
+      "print_doc_type": "report"
+    },
+    "axes_note": {
+      "print_doc_type": "Document a print or PDF endpoint renders. Each type maps to its own template and its own set of permitted fields."
+    },
+    "axes_effect": {
+      "print_doc_type": "the scan resolves a report label, and the barcode routes are the only place a ticket can be raised without a visit"
+    },
+    "rule": "A barcode scan is the front door to the queue and it resolves a patient from a printed label rather than from a search box, which is the only place a scan can create a queue ticket without a visit being opened first. The scan route is the only barcode write, so a label that does not resolve is a silent no-op at the desk.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET /barcode/api/scan",
+        "assertion": "label resolved to a patient"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /barcode/api/scan",
+        "assertion": "scan recorded"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "POST /reception/queue/add-patient",
+        "assertion": "ticket raised from the scan"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1294",
+    "template": "BARCODE_AND_QUEUE_LABELLING",
+    "family": "clinical",
+    "axes": {
+      "print_doc_type": "pharmacy_sale"
+    },
+    "axes_note": {
+      "print_doc_type": "Document a print or PDF endpoint renders. Each type maps to its own template and its own set of permitted fields."
+    },
+    "axes_effect": {
+      "print_doc_type": "the scan resolves a pharmacy_sale label, and the barcode routes are the only place a ticket can be raised without a visit"
+    },
+    "rule": "A barcode scan is the front door to the queue and it resolves a patient from a printed label rather than from a search box, which is the only place a scan can create a queue ticket without a visit being opened first. The scan route is the only barcode write, so a label that does not resolve is a silent no-op at the desk.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET /barcode/api/scan",
+        "assertion": "label resolved to a patient"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /barcode/api/scan",
+        "assertion": "scan recorded"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "POST /reception/queue/add-patient",
+        "assertion": "ticket raised from the scan"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1295",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "CASH"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by CASH: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1296",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "CARD"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by CARD: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1297",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "visa"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by visa: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1298",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "mada"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by mada: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1299",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "WIRE"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by WIRE: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1300",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "INSURANCE"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by INSURANCE: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1301",
+    "template": "RECEPTION_POINT_OF_SALE_CHARGE",
+    "family": "financial",
+    "axes": {
+      "payment_method": "FORCE"
+    },
+    "axes_note": {
+      "payment_method": "PaymentMethod; note the enum carries lowercase visa/mada, and payment_routes maps them onto CARD."
+    },
+    "axes_effect": {
+      "payment_method": "collected by FORCE: CASH and FORCE both post to the cash GL account, while the lowercase visa and mada members are mapped onto CARD by payment_routes and INSURANCE posts to the insurer receivable instead"
+    },
+    "rule": "The reception POS is a second collection path with its own gate: it refuses unless the billing module is enabled for the tenant, and it accepts JSON as well as form data, so the amount can arrive from a fetch call that a form post cannot express. It is a separate route from /payment/process, which is why a POS charge is not the same write as settling a visit.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "POST /reception/visits/create",
+        "assertion": "visit priced for collection"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/pos/charge",
+        "assertion": "collected at the desk, JSON body"
+      },
+      {
+        "step": 3,
+        "department": "Accountant",
+        "api": "GET /accountant/payments",
+        "assertion": "payment read back on the accounting side"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1302",
+    "template": "PATIENT_SATISFACTION_SURVEY",
+    "family": "clinical",
+    "axes": {},
+    "axes_note": {},
+    "axes_effect": {},
+    "rule": "The survey is the only public write in the application that is keyed on a token rather than a session, so it is reachable by a patient who was never given an account. The rating is validated as one to five and a second submission returns the already-submitted view rather than an error, which is the right shape for a patient trying twice and the wrong shape for a caller probing whether a token was already used.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET /reception/survey/<token>",
+        "assertion": "survey opened by token"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "POST /reception/survey/<token>",
+        "assertion": "rating submitted"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "POST /reception/survey/<token>",
+        "assertion": "second submission returns the submitted view"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1303",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "accountant"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as accountant, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1304",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "admin"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as admin, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1305",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "doctor"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as doctor, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1306",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "emergency"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as emergency, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1307",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "er_doctor"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as er_doctor, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1308",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "lab"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as lab, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1309",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "manager"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as manager, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1310",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "nurse"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as nurse, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1311",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "owner"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as owner, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1312",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "patient"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as patient, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1313",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "pharmacist"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as pharmacist, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1314",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "radiology"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as radiology, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1315",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "reception"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as reception, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1316",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "super_admin"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as super_admin, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1317",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "technician"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as technician, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-1318",
+    "template": "DOCTOR_DASHBOARD_LAYOUT_PERSISTENCE",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "user"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the journey is run as user, which is what decides whether the role_required decorator admits or refuses the step"
+    },
+    "rule": "The layout is stored per user and validated against the ids the default layout declares, so a panel id the application no longer ships is dropped rather than stored. That is what makes the write safe against a stale client, and it also means a panel removed from the default disappears from a saved layout without the user being told.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "POST /doctor/api/dashboard-layout",
+        "assertion": "layout saved"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates",
+        "assertion": "note template created"
+      },
+      {
+        "step": 3,
+        "department": "Doctor",
+        "api": "POST /doctor/api/note-templates/<string:template_id>/delete",
+        "assertion": "note template removed"
+      },
+      {
+        "step": 4,
+        "department": "Doctor",
+        "api": "GET /doctor/print-medical-report/<int:visit_id>",
+        "assertion": "layout read back"
       }
     ]
   }

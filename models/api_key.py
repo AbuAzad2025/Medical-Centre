@@ -48,10 +48,7 @@ class ApiKey(TenantMixin, db.Model):
         db.DateTime, default=lambda: datetime.now(UTC), nullable=False, index=True
     )
 
-    __table_args__ = (
-        db.Index('idx_api_key_tenant_active', 'tenant_id', 'is_active'),
-        db.Index('idx_api_key_expires', 'expires_at'),
-    )
+    __table_args__ = (db.Index('idx_api_key_tenant_active', 'tenant_id', 'is_active'),)
 
     creator = db.relationship('User', foreign_keys=[created_by], lazy='selectin')
 

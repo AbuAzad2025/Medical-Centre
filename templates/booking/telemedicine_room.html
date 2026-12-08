@@ -7,11 +7,11 @@
   <div class="card shadow-sm">
     <div class="card-body">
       {% if meeting_link %}
-        <div class="alert alert-info">{{ _(_('رابط الجلسة:')) }} <a href="{{ meeting_link }}">{{ meeting_link }}</a></div>
+        <div class="alert alert-info">{{ _('رابط الجلسة:') }} <a href="{{ meeting_link }}">{{ meeting_link }}</a></div>
       {% else %}
-        <div class="alert alert-warning">{{ _(_('لا يوجد رابط للجلسة')) }}</div>
+        <div class="alert alert-warning">{{ _('لا يوجد رابط للجلسة') }}</div>
       {% endif %}
-      <a class="btn btn-secondary" href="{{ url_for('booking.dashboard_portal') }}">{{ _(_('العودة')) }}</a>
+      <a class="btn btn-secondary" href="{{ url_for('booking.dashboard_portal') }}">{{ _('العودة') }}</a>
     </div>
   </div>
 </div>

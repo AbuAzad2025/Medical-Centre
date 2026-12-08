@@ -357,7 +357,7 @@ class PharmacySaleService:
         dispensed_by: int,
         items: list[dict],
         tenant_id: int | None = None,
-    ) -> dict:
+    ) -> tuple[bool, dict]:
         """Create a direct POS sale without a prescription (standalone pharmacy / OTC).
 
         Dynamic bundle isolation: used when the ``doctor`` module is not active
@@ -398,11 +398,11 @@ class PharmacySaleService:
             med_id = item.get('medication_id')
             if not med_id:
                 safe_rollback(db.session, error_message='medication_id required')
-                return {'error': 'medication_id required'}
+                return False, {'error': 'medication_id required'}
             med = med_map.get(med_id)
             if not med:
                 safe_rollback(db.session, error_message=f'Medication {med_id} not found')
-                return {'error': f'Medication {med_id} not found'}
+                return False, {'error': f'Medication {med_id} not found'}
             qty = int(item.get('quantity', 1))
             # Price must come from the server catalog, never the client.
             unit_price = med.price
@@ -421,7 +421,7 @@ class PharmacySaleService:
                 )
             except Exception as exc:
                 safe_rollback(db.session, error_message='stock adjustment failed')
-                return {'error': f'Stock adjustment failed: {exc}'}
+                return False, {'error': f'Stock adjustment failed: {exc}'}
 
             sale_item = PharmacySaleItem(
                 tenant_id=tenant_id,
@@ -437,8 +437,8 @@ class PharmacySaleService:
 
         sale.total_amount = total
         if not safe_commit(db.session, error_message='sale commit failed'):
-            return {'error': 'sale commit failed'}
-        return {'sale_id': sale.id, 'total_amount': total, 'status': 'completed'}
+            return False, {'error': 'sale commit failed'}
+        return True, {'sale_id': sale.id, 'total_amount': total, 'status': 'completed'}
 
 
 def _averaged_cost(medication_id: int, quantity: int) -> float:

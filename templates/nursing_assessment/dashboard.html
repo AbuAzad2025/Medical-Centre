@@ -3,7 +3,7 @@
 <div class="container py-4">
   {% set type_labels = {'braden': 'Braden', 'glasgow': 'Glasgow', 'norton': 'Norton', 'fall_risk': _('خطر السقوط'), 'pain_scale': _('مقياس الألم')} %}
   {% set risk_labels = {'low': _('منخفض'), 'moderate': _('متوسط'), 'high': _('عالي'), 'severe': _('حرج')} %}
-  <h4><i class="bi bi-clipboard-pulse me-2"></i>{{ _(_('لوحة تقييمات التمريض')) }}</h4>
+  <h4><i class="bi bi-clipboard-pulse me-2"></i>{{ _('لوحة تقييمات التمريض') }}</h4>
   <div class="row g-3 mb-4">
     {% for s in stats %}
     <div class="col-md-3">
@@ -19,7 +19,7 @@
   </div>
   <div class="table-responsive">
     <table class="table table-striped">
-      <thead><tr><th>{{ _(_('المريض')) }}</th><th>{{ _(_('النوع')) }}</th><th>{{ _(_('الدرجة')) }}</th><th>{{ _(_('المخاطر')) }}</th><th>{{ _(_('التاريخ')) }}</th></tr></thead>
+      <thead><tr><th>{{ _('المريض') }}</th><th>{{ _('النوع') }}</th><th>{{ _('الدرجة') }}</th><th>{{ _('المخاطر') }}</th><th>{{ _('التاريخ') }}</th></tr></thead>
       <tbody>
         {% for a in recent %}
         <tr>

@@ -99,7 +99,7 @@ class TestOwnerTenants:
                 'slug': f'tenant_{uuid.uuid4().hex[:6]}',
                 'name': 'مستأجر اختبار',
                 'contact_email': f'{uuid.uuid4().hex[:8]}@test.local',
-                'product_profile_code': 'multi_department_center',
+                'product_profile_code': 'hospital',
             },
         )
         assert resp.status_code in (302, 200)

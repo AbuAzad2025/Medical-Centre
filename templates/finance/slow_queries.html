@@ -4,17 +4,17 @@
 <div class="container-fluid">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
-      <h2 class="mb-1">{{ _(_('تقرير الاستعلامات البطيئة')) }}</h2>
+      <h2 class="mb-1">{{ _('تقرير الاستعلامات البطيئة') }}</h2>
       <div class="text-muted">{{ _('أعلى') }} {{ limit }} {{ _('استعلام') }} {{ _('بحسب متوسط الزمن') }}</div>
     </div>
     <div class="d-flex gap-2">
       <form method="post" action="{{ url_for('finance.capture_slow_queries_weekly') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="limit" value="{{ limit }}">
-        <button type="submit" class="btn btn-primary">{{ _(_('حفظ تقرير أسبوعي')) }}</button>
+        <button type="submit" class="btn btn-primary">{{ _('حفظ تقرير أسبوعي') }}</button>
       </form>
-      <a href="{{ url_for('finance.slow_queries_weekly') }}" class="btn btn-outline-secondary">{{ _(_('التقارير الأسبوعية')) }}</a>
-      <a href="{{ url_for('finance.dashboard') }}" class="btn btn-secondary">{{ _(_('العودة')) }}</a>
+      <a href="{{ url_for('finance.slow_queries_weekly') }}" class="btn btn-outline-secondary">{{ _('التقارير الأسبوعية') }}</a>
+      <a href="{{ url_for('finance.dashboard') }}" class="btn btn-secondary">{{ _('العودة') }}</a>
     </div>
   </div>
 
@@ -23,12 +23,12 @@
     <div class="card-body">
       <div class="row g-2">
         <div class="col-md-6">
-          <div class="text-muted">{{ _(_('آخر إعادة ضبط للإحصائيات')) }}</div>
+          <div class="text-muted">{{ _('آخر إعادة ضبط للإحصائيات') }}</div>
           <div class="fw-bold">{{ report.reset_time or _('غير متوفر') }}</div>
         </div>
         <div class="col-md-6">
-          <div class="text-muted">{{ _(_('ملاحظة')) }}</div>
-          <div class="fw-bold">{{ _(_('النتائج منذ آخر إعادة ضبط pg_stat_statements')) }}</div>
+          <div class="text-muted">{{ _('ملاحظة') }}</div>
+          <div class="fw-bold">{{ _('النتائج منذ آخر إعادة ضبط pg_stat_statements') }}</div>
         </div>
       </div>
     </div>
@@ -41,11 +41,11 @@
           <thead>
             <tr>
               <th>#</th>
-              <th>{{ _(_('الاستعلام')) }}</th>
-              <th class="text-end">{{ _(_('الاستدعاءات')) }}</th>
-              <th class="text-end">{{ _(_('متوسط الزمن (ms)')) }}</th>
-              <th class="text-end">{{ _(_('الزمن الكلي (ms)')) }}</th>
-              <th class="text-end">{{ _(_('الصفوف')) }}</th>
+              <th>{{ _('الاستعلام') }}</th>
+              <th class="text-end">{{ _('الاستدعاءات') }}</th>
+              <th class="text-end">{{ _('متوسط الزمن (ms)') }}</th>
+              <th class="text-end">{{ _('الزمن الكلي (ms)') }}</th>
+              <th class="text-end">{{ _('الصفوف') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -60,7 +60,7 @@
             </tr>
             {% else %}
             <tr>
-              <td colspan="6" class="text-center">{{ _(_('لا توجد بيانات حالياً')) }}</td>
+              <td colspan="6" class="text-center">{{ _('لا توجد بيانات حالياً') }}</td>
             </tr>
             {% endfor %}
           </tbody>

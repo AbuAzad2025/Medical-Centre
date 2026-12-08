@@ -15,7 +15,7 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('نظرة عامة على الوحدات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('نظرة عامة على الوحدات') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -50,11 +50,11 @@
                                 <div class="unit-body">
                                     <div class="unit-stats">
                                         <div class="stat-item">
-                                            <span class="stat-label">{{ _(_('المستخدمين:')) }}</span>
+                                            <span class="stat-label">{{ _('المستخدمين:') }}</span>
                                             <span class="stat-value">{{ unit.users }}</span>
                                         </div>
                                         <div class="stat-item">
-                                            <span class="stat-label">{{ _(_('الحالة:')) }}</span>
+                                            <span class="stat-label">{{ _('الحالة:') }}</span>
                                             <span class="stat-value text-{{ 'success' if unit.status == 'active' else 'danger' }}">
                                                 {{ _('نشط') if unit.status == 'active' else _('معطل') }}
                                             </span>
@@ -63,7 +63,7 @@
                                     <div class="unit-actions">
                                         <button class="btn btn-sm btn-outline-primary" data-action="viewUnitDetails" data-value="{{ unit.name }}">
                                             <i class="fas fa-eye me-1"></i>
-                                            {{ _(_('تفاصيل')) }}
+                                            {{ _('تفاصيل') }}
                                         </button>
                                         <button class="btn btn-sm btn-outline-{{ 'warning' if unit.status == 'active' else 'success' }}" 
                                                 data-action="toggleUnit" data-module="{{ unit.module_name }}" data-name-ar="{{ unit.name }}">
@@ -86,11 +86,11 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('إدارة الوحدات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('إدارة الوحدات') }}</h6>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-primary" data-action="filter-units" data-value="all">{{ _(_('الكل')) }}</button>
-                        <button class="btn btn-sm btn-outline-success" data-action="filter-units" data-value="active">{{ _(_('النشطة')) }}</button>
-                        <button class="btn btn-sm btn-outline-danger" data-action="filter-units" data-value="inactive">{{ _(_('المعطلة')) }}</button>
+                        <button class="btn btn-sm btn-outline-primary" data-action="filter-units" data-value="all">{{ _('الكل') }}</button>
+                        <button class="btn btn-sm btn-outline-success" data-action="filter-units" data-value="active">{{ _('النشطة') }}</button>
+                        <button class="btn btn-sm btn-outline-danger" data-action="filter-units" data-value="inactive">{{ _('المعطلة') }}</button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -98,11 +98,11 @@
                         <table class="table table-bordered" id="unitsTable">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('اسم الوحدة')) }}</th>
-                                    <th>{{ _(_('النوع')) }}</th>
-                                    <th>{{ _(_('المستخدمين')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th>{{ _(_('الإجراءات')) }}</th>
+                                    <th>{{ _('اسم الوحدة') }}</th>
+                                    <th>{{ _('النوع') }}</th>
+                                    <th>{{ _('المستخدمين') }}</th>
+                                    <th>{{ _('الحالة') }}</th>
+                                    <th>{{ _('الإجراءات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -127,14 +127,14 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <span class="fw-bold">{{ unit.users }}</span>
-                                            <small class="text-muted ms-1">{{ _(_('مستخدم')) }}</small>
+                                            <small class="text-muted ms-1">{{ _('مستخدم') }}</small>
                                         </div>
                                     </td>
                                     <td>
                                         {% if unit.status == 'active' %}
-                                            <span class="badge bg-success">{{ _(_('نشط')) }}</span>
+                                            <span class="badge bg-success">{{ _('نشط') }}</span>
                                         {% else %}
-                                            <span class="badge bg-danger">{{ _(_('معطل')) }}</span>
+                                            <span class="badge bg-danger">{{ _('معطل') }}</span>
                                         {% endif %}
                                     </td>
                                     <td>
@@ -162,7 +162,7 @@
         <div class="col-lg-8">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('أداء الوحدات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('أداء الوحدات') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -172,7 +172,7 @@
                                     <i class="fas fa-chart-line"></i>
                                 </div>
                                 <div class="performance-info">
-                                    <h6>{{ _(_('معدل الإنتاجية')) }}</h6>
+                                    <h6>{{ _('معدل الإنتاجية') }}</h6>
                                     <div class="progress">
                                         <div class="progress-bar bg-primary" style="width: 85%"></div>
                                     </div>
@@ -186,7 +186,7 @@
                                     <i class="fas fa-check-circle"></i>
                                 </div>
                                 <div class="performance-info">
-                                    <h6>{{ _(_('معدل النجاح')) }}</h6>
+                                    <h6>{{ _('معدل النجاح') }}</h6>
                                     <div class="progress">
                                         <div class="progress-bar bg-success" style="width: 92%"></div>
                                     </div>
@@ -200,11 +200,11 @@
                                     <i class="fas fa-clock"></i>
                                 </div>
                                 <div class="performance-info">
-                                    <h6>{{ _(_('وقت الاستجابة')) }}</h6>
+                                    <h6>{{ _('وقت الاستجابة') }}</h6>
                                     <div class="progress">
                                         <div class="progress-bar bg-info" style="width: 78%"></div>
                                     </div>
-                                    <span class="performance-value">{{ _(_('2.3 ثانية')) }}</span>
+                                    <span class="performance-value">{{ _('2.3 ثانية') }}</span>
                                 </div>
                             </div>
                         </div>
@@ -214,7 +214,7 @@
                                     <i class="fas fa-users"></i>
                                 </div>
                                 <div class="performance-info">
-                                    <h6>{{ _(_('المستخدمين النشطين')) }}</h6>
+                                    <h6>{{ _('المستخدمين النشطين') }}</h6>
                                     <div class="progress">
                                         <div class="progress-bar bg-warning" style="width: 65%"></div>
                                     </div>
@@ -230,20 +230,20 @@
         <div class="col-lg-4">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('تنبيهات الوحدات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('تنبيهات الوحدات') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="alert alert-success">
                         <i class="fas fa-check-circle me-2"></i>
-                        {{ _(_('جميع الوحدات تعمل بشكل طبيعي')) }}
+                        {{ _('جميع الوحدات تعمل بشكل طبيعي') }}
                     </div>
                     <div class="alert alert-info">
                         <i class="fas fa-info-circle me-2"></i>
-                        {{ _(_('لا توجد تنبيهات جديدة')) }}
+                        {{ _('لا توجد تنبيهات جديدة') }}
                     </div>
                     <div class="alert alert-warning">
                         <i class="fas fa-exclamation-triangle me-2"></i>
-                        {{ _(_('مراجعة دورية للأداء')) }}
+                        {{ _('مراجعة دورية للأداء') }}
                     </div>
                 </div>
             </div>
@@ -255,32 +255,32 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('إجراءات جماعية')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('إجراءات جماعية') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3 mb-3">
                             <button class="btn btn-primary w-100" data-action="bulk-activate">
                                 <i class="fas fa-play me-2"></i>
-                                {{ _(_('تفعيل جميع الوحدات')) }}
+                                {{ _('تفعيل جميع الوحدات') }}
                             </button>
                         </div>
                         <div class="col-md-3 mb-3">
                             <button class="btn btn-warning w-100" data-action="bulk-deactivate">
                                 <i class="fas fa-pause me-2"></i>
-                                {{ _(_('تعطيل جميع الوحدات')) }}
+                                {{ _('تعطيل جميع الوحدات') }}
                             </button>
                         </div>
                         <div class="col-md-3 mb-3">
                             <button class="btn btn-info w-100" data-action="bulk-restart">
                                 <i class="fas fa-redo me-2"></i>
-                                {{ _(_('إعادة تشغيل جميع الوحدات')) }}
+                                {{ _('إعادة تشغيل جميع الوحدات') }}
                             </button>
                         </div>
                         <div class="col-md-3 mb-3">
                             <button class="btn btn-success w-100" data-action="bulk-export">
                                 <i class="fas fa-download me-2"></i>
-                                {{ _(_('تصدير تقرير الوحدات')) }}
+                                {{ _('تصدير تقرير الوحدات') }}
                             </button>
                         </div>
                     </div>

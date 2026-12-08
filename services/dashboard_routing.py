@@ -118,6 +118,16 @@ def resolve_dashboard_for_user(user, tenant_id: int | None = None) -> str:
                     bundle = get_bundle_for_profile(t.product_profile_code)
                     if bundle:
                         mods = bundle.get_modules()
+                        # A center without a doctor module (standalone lab or
+                        # radiology) has reception as its front desk, not its
+                        # clinical core: land on the diagnostic worklist
+                        # instead of the reception dashboard.
+                        if 'doctor' not in mods:
+                            mods = [
+                                m
+                                for m in mods
+                                if m not in ('reception', 'appointments', 'billing', 'reporting')
+                            ] or bundle.get_modules()
                         # Map bundle's first clinical module to dashboard
                         for mod in mods:
                             ep = MODULE_TO_DASHBOARD_ENDPOINT.get(mod)

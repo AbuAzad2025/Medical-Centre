@@ -35,7 +35,7 @@ class eMARAdministration(TenantMixin, db.Model):
         index=True,
     )
     medication_id = db.Column(
-        db.Integer, db.ForeignKey('medications.id', ondelete='SET NULL'), nullable=True, index=True
+        db.Integer, db.ForeignKey('medications.id', ondelete='RESTRICT'), nullable=True, index=True
     )
 
     ALLOWED_STATUSES = {

@@ -80,12 +80,14 @@ def ensure_module_definitions() -> int:
 
 
 def ensure_product_bundles() -> int:
-    """Seed default ProductBundles when the catalog table is empty."""
+    """Seed or reconcile the ProductBundle catalog.
+
+    On a fresh install the full catalog is written; on an existing database the
+    same idempotent upsert applies the current module sets and pricing.
+    """
     from app.core.tenant.models import seed_default_bundles
 
-    before = _table_count('product_bundles')
-    if before == 0:
-        seed_default_bundles()
+    seed_default_bundles()
     return _table_count('product_bundles')
 
 

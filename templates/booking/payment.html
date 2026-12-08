@@ -2,19 +2,20 @@
 {% block title %}{{ _('دفع رسوم الحجز') }}{% endblock %}
 {% block content %}
 <div class="container">
-  <h2 class="mb-3">{{ _(_('دفع رسوم الحجز')) }}</h2>
-  <form method="post" action="{{ url_for('booking.payment', booking_id=booking.id) }}" class="card p-3 shadow-sm">
+  <h2 class="mb-3">{{ _('دفع رسوم الحجز') }}</h2>
+  <form method="post" action="{{ url_for('booking.payment', booking_id=booking.id, code=confirmation_code or None) }}" class="card p-3 shadow-sm">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="mb-3"><label class="form-label">{{ _(_('المبلغ')) }}</label><input name="amount" type="number" step="0.01" class="form-control" value="50"></div>
-    <div class="mb-3"><label class="form-label">{{ _(_('طريقة الدفع')) }}</label>
+    {% if confirmation_code %}<input type="hidden" name="code" value="{{ confirmation_code }}">{% endif %}
+    <div class="mb-3"><label class="form-label">{{ _('المبلغ') }}</label><input name="amount" type="number" step="0.01" class="form-control" value="{{ expected_amount }}"></div>
+    <div class="mb-3"><label class="form-label">{{ _('طريقة الدفع') }}</label>
       <select name="payment_method" class="form-select">
-        <option value="CASH">{{ _(_('نقدي')) }}</option>
-        <option value="CARD">{{ _(_('بطاقة')) }}</option>
-        <option value="INSURANCE">{{ _(_('تأمين')) }}</option>
-        <option value="WIRE">{{ _(_('تحويل')) }}</option>
+        <option value="CASH">{{ _('نقدي') }}</option>
+        <option value="CARD">{{ _('بطاقة') }}</option>
+        <option value="INSURANCE">{{ _('تأمين') }}</option>
+        <option value="WIRE">{{ _('تحويل') }}</option>
       </select>
     </div>
-    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">{{ _(_('دفع')) }}</button><a class="btn btn-secondary" href="{{ url_for('booking.confirmation', booking_id=booking.id) }}">{{ _(_('رجوع')) }}</a></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit">{{ _('دفع') }}</button><a class="btn btn-secondary" href="{{ url_for('booking.confirmation', booking_id=booking.id, code=confirmation_code or None) }}">{{ _('رجوع') }}</a></div>
   </form>
 </div>
 {% endblock %}

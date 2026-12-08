@@ -5,7 +5,8 @@ from __future__ import annotations
 import contextlib
 
 from flask import Blueprint, abort, g, jsonify, request
-from flask_login import login_required
+from flask_login import current_user, login_required
+from sqlalchemy import select
 
 from app.extensions import db
 from utils.db_safety import safe_commit
@@ -306,27 +307,101 @@ def create_medication_request():
     if issues:
         return jsonify({'resourceType': 'OperationOutcome', 'issue': issues}), 400
 
-    from models.medication import Prescription
+    from sqlalchemy import or_
+
+    from models.medication import Medication
+    from services.prescription_service import PrescriptionService
 
     patient_id = (
         int(data.get('subject', {}).get('reference', '').split('/')[-1])
         if data.get('subject')
         else None
     )
-    med_name = data.get('medicationCodeableConcept', {}).get('text', 'Unknown')
-    import uuid
-
-    rx = Prescription(
-        tenant_id=getattr(g, 'tenant_id', None),
-        patient_id=patient_id,
-        prescription_number=f'RX-FHIR-{uuid.uuid4().hex[:8]}',
-        diagnosis=med_name,
-        notes=data.get('dosageInstruction', [{}])[0].get('text')
+    med_text = (data.get('medicationCodeableConcept') or {}).get('text', 'Unknown')
+    dosage_text = (
+        data.get('dosageInstruction', [{}])[0].get('text')
         if data.get('dosageInstruction')
-        else None,
+        else None
+    ) or 'As directed'
+
+    # The formulary entry is what makes the order clinically real. The old
+    # handler wrote an empty Prescription straight to the database - no items,
+    # no prescriber, and none of the allergy/interaction hard stops - so a FHIR
+    # client could create an "active" prescription for a patient with no drug
+    # attached and no safety check ever having run.
+    medication = (
+        db.session.execute(
+            select(Medication)
+            .filter(
+                Medication.tenant_id == g.tenant_id,
+                or_(
+                    Medication.trade_name.ilike(med_text),
+                    Medication.generic_name.ilike(med_text),
+                    Medication.scientific_name.ilike(med_text),
+                ),
+            )
+            .order_by(Medication.id)
+            .limit(1)
+        )
+        .scalars()
+        .first()
     )
-    db.session.add(rx)
-    safe_commit(db.session, error_message='commit', reraise=True)
+    if medication is None:
+        return jsonify(
+            {
+                'resourceType': 'OperationOutcome',
+                'issue': [
+                    {
+                        'severity': 'error',
+                        'code': 'not-found',
+                        'details': {
+                            'text': f'Medication {med_text!r} is not in the tenant formulary'
+                        },
+                    }
+                ],
+            }
+        ), 400
+
+    dispense = data.get('dispenseRequest') or {}
+    try:
+        quantity = int((dispense.get('quantity') or {}).get('value') or 1)
+    except (TypeError, ValueError):
+        quantity = 1
+    try:
+        duration_days = int((dispense.get('expectedSupplyDuration') or {}).get('value') or 1)
+    except (TypeError, ValueError):
+        duration_days = 1
+
+    ok, result = PrescriptionService.create_prescription(
+        patient_id=patient_id,
+        doctor_id=current_user.id,
+        tenant_id=getattr(g, 'tenant_id', None),
+        items=[
+            {
+                'medication_id': medication.id,
+                'dosage': dosage_text,
+                'quantity': max(1, min(quantity, 1000)),
+                'duration_days': max(1, min(duration_days, 365)),
+                'instructions': dosage_text,
+            }
+        ],
+        notes=dosage_text,
+        diagnosis=med_text,
+    )
+    if not ok:
+        return jsonify(
+            {
+                'resourceType': 'OperationOutcome',
+                'issue': [
+                    {
+                        'severity': 'error',
+                        'code': 'business-rule',
+                        'details': {'text': str(result)},
+                    }
+                ],
+            }
+        ), 422
+    rx = result
     _log('CREATE', 'MedicationRequest', str(rx.id))
     return jsonify(
         {
@@ -334,7 +409,7 @@ def create_medication_request():
             'id': str(rx.id),
             'status': 'active',
             'intent': 'order',
-            'medicationCodeableConcept': {'text': med_name},
+            'medicationCodeableConcept': {'text': med_text},
             'subject': {'reference': f'Patient/{patient_id}'},
         }
     ), 201

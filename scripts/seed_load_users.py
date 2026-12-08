@@ -23,7 +23,7 @@ with app.app_context():
             name='medical-center',
             name_ar='المركز الطبي',
             contact_email='admin@mc.local',
-            product_profile_code='multi_department_center',
+            product_profile_code='hospital',
             status='ACTIVE',
         )
         db.session.add(tenant)

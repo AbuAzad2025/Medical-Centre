@@ -84,10 +84,10 @@ class TestPostLoginRouting:
                     )
 
     def test_staff_routed_to_role_dashboard(self, app, rollback_db):
-        t = _tenant_with_bundle('multi_department_center', app)
+        t = _tenant_with_bundle('polyclinic', app)
         with tenant_test_context(app, t):
             bundle = (
-                db.session.execute(select(ProductBundle).filter_by(slug='multi_department_center'))
+                db.session.execute(select(ProductBundle).filter_by(slug='polyclinic'))
                 .scalars()
                 .first()
             )
@@ -187,7 +187,7 @@ class TestTenantIsolation:
                 assert 'tenant' in str(e).lower() or 'isolation' in str(e).lower()
 
     def test_tenant_id_filter_enforced(self, app, rollback_db):
-        t = _tenant_with_bundle('multi_department_center', app)
+        t = _tenant_with_bundle('polyclinic', app)
         with tenant_test_context(app, t):
             from app.shared.tenant_filter import _model_has_tenant_column
             from models.patient import Patient
@@ -250,7 +250,7 @@ class TestPlatformOwnerPrivacyGuard:
             owner = seed_master_account()
             assert owner.role == 'platform_owner'
         # Create a tenant with patient data
-        t = _tenant_with_bundle('multi_department_center', app)
+        t = _tenant_with_bundle('polyclinic', app)
         with tenant_test_context(app, t):
             from models.patient import Patient
 

@@ -456,7 +456,7 @@ jobs:
       - name: Migrate fresh database (all alembic revisions)
         run: python scripts/ci/verify_migrations.py
 
-      - name: Bootstrap platform catalog (creates the 23 packages)
+      - name: Bootstrap platform catalog (creates the package catalog)
         run: python scripts/ops/bootstrap_platform.py
         env:
           FLASK_ENV: production
@@ -464,7 +464,7 @@ jobs:
           RLS_BYPASS_ALLOWED: "1"
 
       - name: Seed one tenant per package with realistic data
-        run: python scripts/seed_23_tenants.py
+        run: python scripts/seed_tenants.py
 
       - name: Database-level RLS isolation tests (non-superuser role)
         run: python -m pytest tests/test_rls_isolation.py --noconftest -q -o addopts="" -p no:warnings

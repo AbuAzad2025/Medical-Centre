@@ -51,7 +51,6 @@ class SystemConfig(TenantMixin, db.Model):
             "category IN ('general', 'security', 'notification', 'backup', 'system', 'database', 'email', 'sms')",
             name='chk_category',
         ),
-        Index('idx_config_key', 'config_key'),
         Index('idx_config_category', 'category'),
         Index('idx_config_system', 'is_system'),
     )

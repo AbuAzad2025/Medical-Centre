@@ -77,7 +77,7 @@ def fhir_patients():
         # column; using .ilike on it raised AttributeError and every name
         # search answered 500. Filter the tenant-scoped rows in Python
         # instead, then sort and paginate in memory.
-        rows = db.session.execute(query).scalars().all()
+        rows = query.all()
         needle = name.lower()
         rows = [p for p in rows if needle in (p.full_name or '').lower()]
         if sort_param:
@@ -103,7 +103,7 @@ def fhir_patients():
         total = query.count()
         query = apply_fhir_sort(query, Patient, sort_param)
         query, _count, _offset = apply_fhir_pagination(query, request)
-        patients = db.session.execute(query).scalars().all()
+        patients = query.all()
 
     # _include support
     include_params = request.args.getlist('_include')
@@ -263,11 +263,7 @@ def fhir_patient(patient_id):
 @role_required('admin', 'manager', 'doctor')
 @handle_route_errors
 def fhir_encounters():
-    visits = (
-        db.session.execute(tenant_filter(Visit).order_by(Visit.created_at.desc()).limit(100))
-        .scalars()
-        .all()
-    )
+    visits = tenant_filter(Visit).order_by(Visit.created_at.desc()).limit(100).all()
     _log_fhir_access('SEARCH', 'Encounter')
     return jsonify(
         {

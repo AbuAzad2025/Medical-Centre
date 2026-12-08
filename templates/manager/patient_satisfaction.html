@@ -2,13 +2,13 @@
 {% block title %}{{ _('رضا المرضى') }}{% endblock %}
 {% block content %}
 <div class="container-fluid">
-    <h4 class="mb-3"><i class="fas fa-smile me-2 text-warning"></i>{{ _(_('لوحة رضا المرضى')) }}</h4>
+    <h4 class="mb-3"><i class="fas fa-smile me-2 text-warning"></i>{{ _('لوحة رضا المرضى') }}</h4>
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card bg-primary text-white">
                 <div class="card-body text-center">
                     <h2>{{ total }}</h2>
-                    <small>{{ _(_('استبيانات')) }}</small>
+                    <small>{{ _('استبيانات') }}</small>
                 </div>
             </div>
         </div>
@@ -16,7 +16,7 @@
             <div class="card bg-info text-dark">
                 <div class="card-body text-center">
                     <h2>{{ avg_score }}</h2>
-                    <small>{{ _(_('متوسط الرضا (1-10)')) }}</small>
+                    <small>{{ _('متوسط الرضا (1-10)') }}</small>
                 </div>
             </div>
         </div>
@@ -24,7 +24,7 @@
             <div class="card bg-success text-white">
                 <div class="card-body text-center">
                     <h2>{{ avg_recommend }}</h2>
-                    <small>{{ _(_('متوسط التوصية (1-10)')) }}</small>
+                    <small>{{ _('متوسط التوصية (1-10)') }}</small>
                 </div>
             </div>
         </div>
@@ -32,17 +32,17 @@
             <div class="card bg-{{ 'success' if nps >= 50 else 'warning' if nps >= 0 else 'danger' }} {{ 'text-dark' if 0 <= nps < 50 else 'text-white' }}">
                 <div class="card-body text-center">
                     <h2>{{ nps }}</h2>
-                    <small>{{ _(_('مؤشر NPS')) }}</small>
+                    <small>{{ _('مؤشر NPS') }}</small>
                 </div>
             </div>
         </div>
     </div>
     <div class="card">
-        <div class="card-header">{{ _(_('آخر الاستبيانات')) }}</div>
+        <div class="card-header">{{ _('آخر الاستبيانات') }}</div>
         <div class="card-body p-0">
             <div class="table-responsive">
             <table class="table table-hover mb-0">
-                <thead><tr><th>{{ _(_('التاريخ')) }}</th><th>{{ _(_('الزيارة')) }}</th><th>{{ _(_('الرضا')) }}</th><th>{{ _(_('التوصية')) }}</th><th>{{ _(_('ملاحظات')) }}</th></tr></thead>
+                <thead><tr><th>{{ _('التاريخ') }}</th><th>{{ _('الزيارة') }}</th><th>{{ _('الرضا') }}</th><th>{{ _('التوصية') }}</th><th>{{ _('ملاحظات') }}</th></tr></thead>
                 <tbody>
                 {% for s in surveys %}
                 <tr>
@@ -53,7 +53,7 @@
                     <td class="small">{{ s.comments or '-' }}</td>
                 </tr>
                 {% else %}
-                <tr><td colspan="5" class="text-muted text-center">{{ _(_('لا استبيانات')) }}</td></tr>
+                <tr><td colspan="5" class="text-muted text-center">{{ _('لا استبيانات') }}</td></tr>
                 {% endfor %}
                 </tbody>
             </table>

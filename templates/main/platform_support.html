@@ -1,0 +1,50 @@
+{% extends "base_landing.html" %}
+
+{% macro copy(ar, en) -%}
+    {{- en if session.get('lang') == 'en' else ar -}}
+{%- endmacro %}
+
+{% block title %}{{ copy('ادعم منصة أزاد للأنظمة الذكية', 'Support the Azad Smart Systems platform') }}{% endblock %}
+
+{% block content %}
+<header class="lp-header">
+    <div class="lp-container support-header">
+        <a class="brand" href="{{ url_for('main.index') }}">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span><strong lang="en" dir="ltr">AZAD</strong><small>{{ copy('للأنظمة الذكية', 'SMART SYSTEMS') }}</small></span>
+        </a>
+        <a class="lp-button secondary" href="{{ url_for('main.index') }}">{{ copy('الصفحة الرئيسية', 'Home') }}</a>
+    </div>
+</header>
+<main>
+    <section class="lp-hero">
+        <div class="lp-container support-intro">
+            <p class="eyebrow">{{ copy('دعم المنصة', 'Platform support') }}</p>
+            <h1>{{ copy('ادعم منصة أزاد للأنظمة الذكية', 'Support the Azad Smart Systems platform') }}</h1>
+            <p>{{ copy('يساعد دعمك في تطوير خدمات أزاد المشتركة وتحسين تجربة المستخدمين عبر أنظمة المنصة.', 'Your support helps improve Azad’s shared services and the experience across its systems.') }}</p>
+        </div>
+        <div class="tatreez-band" aria-hidden="true"></div>
+    </section>
+    <section class="lp-container lp-section" aria-labelledby="support-payment">
+        <div class="donation-card">
+            <span class="donation-icon" aria-hidden="true"><i class="fas fa-heart"></i></span>
+            <div class="donation-copy">
+                <h2 id="support-payment">{{ copy('ساهم في تطوير المنصة', 'Contribute to the platform') }}</h2>
+                {% if checkout_url %}
+                <p>{{ copy('أكمل تبرّعك في صفحة الدفع المخصّصة لدعم المنصة.', 'Complete your donation on the platform’s dedicated payment page.') }}</p>
+                {% else %}
+                <p>{{ copy('الدفع الإلكتروني غير متاح حالياً. تواصل مع فريق أزاد للاستفسار عن طرق الدعم.', 'Online payments are currently unavailable. Contact Azad to ask about ways to support the platform.') }}</p>
+                {% endif %}
+            </div>
+            {% if checkout_url %}
+            <a class="lp-button primary" href="{{ checkout_url }}">{{ copy('انتقل إلى صفحة الدفع', 'Continue to payment') }}</a>
+            {% else %}
+            <a class="lp-button secondary" href="https://wa.me/972562150193"><i class="fab fa-whatsapp" aria-hidden="true"></i> {{ copy('تواصل عبر واتساب', 'Contact us on WhatsApp') }}</a>
+            {% endif %}
+        </div>
+    </section>
+</main>
+<footer class="lp-footer">
+    <p>{{ copy('شركة أزاد للأنظمة الذكية · رام الله، فلسطين', 'Azad Smart Systems · Ramallah, Palestine') }}</p>
+</footer>
+{% endblock %}

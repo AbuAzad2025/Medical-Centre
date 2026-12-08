@@ -1271,6 +1271,7 @@ class TestBuildCommandCenterContext:
             'queue_live',
             'visits_today',
             'appointments_pending',
+            'cash_summary',
         ]
         assert 'hero' in ctx and 'greeting_name' in ctx['hero']
 

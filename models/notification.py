@@ -6,8 +6,6 @@ Medical System Advanced Notification Model
 import json
 from datetime import UTC, datetime
 
-from sqlalchemy import Index
-
 from app.shared.encrypted_type import EncryptedString
 from app.shared.mixins import TenantMixin
 from app_factory import db
@@ -52,12 +50,7 @@ class Notification(TenantMixin, db.Model):
     read_at = db.Column(db.DateTime, nullable=True)
 
     # Constraints and Indexes
-    __table_args__ = (
-        Index('idx_notif_recipient', 'recipient_id'),
-        Index('idx_notif_sender', 'sender_id'),
-        Index('idx_notif_created', 'sent_at'),
-        {'extend_existing': True},
-    )
+    __table_args__ = ({'extend_existing': True},)
 
     # العلاقات
     recipient = db.relationship('User', foreign_keys=[recipient_id], back_populates='notifications')

@@ -1,6 +1,5 @@
 """patients routes - extracted from monolithic doctor.py"""
 
-import json
 import logging
 
 # Imports
@@ -347,8 +346,7 @@ def dental_chart(patient_id):
         patient=patient,
         visit_id=None,
         states=TOOTH_STATES,
-        states_json=json.dumps(TOOTH_STATES),
-        teeth_json=json.dumps(teeth_map),
+        teeth_map=teeth_map,
         upper_teeth=make_tooth_list(upper_right + upper_left),
         lower_teeth=make_tooth_list(lower_left + lower_right),
     )

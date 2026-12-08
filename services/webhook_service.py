@@ -12,13 +12,14 @@ import hashlib
 import hmac
 import json
 import logging
+import socket
 import threading
 import time
 from datetime import UTC, datetime
 from queue import Empty, Queue
 from threading import Lock
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 from sqlalchemy import select
 
@@ -86,48 +87,92 @@ def _sign_payload(payload: bytes, secret: str) -> str:
     return hmac.new(secret.encode('utf-8'), payload, hashlib.sha256).hexdigest()
 
 
+def _resolve_public_addresses(host: str, port: int) -> list[tuple[str, int, int]]:
+    """Resolve *host* and return only public addresses, or [] if any is not.
+
+    These are the addresses the connection must use. Resolving again at
+    connect time is exactly what makes DNS rebinding possible: the first
+    lookup answers a public IP, the second one 169.254.169.254.
+    """
+    import ipaddress
+
+    try:
+        infos = socket.getaddrinfo(host, port, proto=socket.IPPROTO_TCP)
+    except OSError:
+        logger.warning('Webhook rejected: DNS failure for %s', host)
+        return []
+    addresses = []
+    for info in infos:
+        addr = info[4][0]
+        try:
+            ip = ipaddress.ip_address(addr)
+        except ValueError:
+            continue
+        if (
+            ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_multicast
+            or ip.is_unspecified
+        ):
+            logger.warning('Webhook rejected: %s resolves to non-public address %s', host, ip)
+            return []
+        addresses.append((addr, info[0], info[2]))
+    return addresses
+
+
+def _post_pinned(url: str, body: bytes, headers: dict, timeout: float = 10) -> int:
+    """POST to *url*, connecting only to the address that was validated.
+
+    ``http.client``'s ``connect()`` is redirected to the pinned IP, so the TLS
+    handshake still verifies the certificate against the real hostname (SNI is
+    the host, never the IP) while the socket cannot be re-resolved elsewhere.
+    Redirects are deliberately not followed: a public URL answering 302 to the
+    metadata service would otherwise walk past the guard.
+    """
+    import http.client
+    import ssl
+
+    parsed = urlparse(url)
+    if parsed.scheme not in ('http', 'https') or not parsed.hostname:
+        raise URLError('webhook url must be http(s) with a host')
+    host = parsed.hostname
+    port = parsed.port or (443 if parsed.scheme == 'https' else 80)
+    addresses = _resolve_public_addresses(host, port)
+    if not addresses:
+        raise URLError('non-public or unresolvable webhook target')
+    pinned_ip = addresses[0][0]
+
+    path = parsed.path or '/'
+    if parsed.query:
+        path = f'{path}?{parsed.query}'
+
+    if parsed.scheme == 'https':
+        conn = http.client.HTTPSConnection(
+            host, port, timeout=timeout, context=ssl.create_default_context()
+        )
+    else:
+        conn = http.client.HTTPConnection(host, port, timeout=timeout)
+
+    def _connect(address, timeout=None, source_address=None):
+        return socket.create_connection((pinned_ip, port), timeout, source_address)
+
+    conn._create_connection = _connect
+    try:
+        conn.request('POST', path, body=body, headers=headers)
+        resp = conn.getresponse()
+        status = resp.status
+        resp.read()
+        return status
+    finally:
+        conn.close()
+
+
 def _dispatch_single(webhook: dict, event: str, payload: dict, retry_count: int = 0):
     url = webhook.get('url', '').strip()
     if not url:
         return False
-    # SSRF guard: only allow http(s) to public addresses. Reject localhost,
-    # loopback, private and link-local ranges (incl. cloud metadata 169.254.x).
-    import ipaddress
-    from urllib.parse import urlparse
-
-    try:
-        parsed_url = urlparse(url)
-        if parsed_url.scheme not in ('http', 'https') or not parsed_url.hostname:
-            logger.warning('Webhook rejected: invalid scheme/host %s', url)
-            return False
-        host = parsed_url.hostname
-        # Block obvious localhost names without needing DNS resolution.
-        if host.lower() in ('localhost', 'localhost.localdomain'):
-            logger.warning('Webhook rejected: localhost target %s', url)
-            return False
-        resolved = ipaddress.ip_address(host)
-        if (
-            resolved.is_private
-            or resolved.is_loopback
-            or resolved.is_link_local
-            or resolved.is_reserved
-        ):
-            logger.warning('Webhook rejected: private address %s', url)
-            return False
-    except ValueError:
-        # A non-IP hostname: resolve it and check the addresses.
-        import socket
-
-        try:
-            infos = socket.getaddrinfo(host, None)
-        except Exception:
-            logger.warning('Webhook rejected: DNS failure %s', url)
-            return False
-        for info in infos:
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
-                logger.warning('Webhook rejected: resolves to private address %s', url)
-                return False
     secret = webhook.get('secret', '')
     body = json.dumps(payload, ensure_ascii=False, default=str).encode('utf-8')
     signature = _sign_payload(body, secret) if secret else ''
@@ -139,9 +184,7 @@ def _dispatch_single(webhook: dict, event: str, payload: dict, retry_count: int 
     }
 
     def _do_request():
-        req = Request(url, data=body, headers=headers, method='POST')
-        with urlopen(req, timeout=10) as resp:
-            return resp.status
+        return _post_pinned(url, body, headers)
 
     try:
         status = circuit_breaker_call('webhook_dispatch', _do_request)
@@ -154,7 +197,7 @@ def _dispatch_single(webhook: dict, event: str, payload: dict, retry_count: int 
         logger.warning('Webhook connection error %s event=%s %s', url, event, e.reason)
         return False
     except Exception:
-        logger.exception('Webhook unexpected error %s event=%s %s')
+        logger.exception('Webhook unexpected error %s event=%s', url, event)
         return False
 
 

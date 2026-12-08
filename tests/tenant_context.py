@@ -99,7 +99,7 @@ def ensure_default_test_tenant(app: Flask):
                     name='صيدلية الشفاء',
                     contact_email='pharmacy@test.local',
                     status='ACTIVE',
-                    product_profile_code='multi_department_center',
+                    product_profile_code='hospital',
                 )
                 db.session.add(tenant)
                 try:
@@ -118,7 +118,7 @@ def ensure_default_test_tenant(app: Flask):
                             name='صيدلية الشفاء',
                             contact_email='pharmacy@test.local',
                             status='ACTIVE',
-                            product_profile_code='multi_department_center',
+                            product_profile_code='hospital',
                         )
                         db.session.add(tenant)
                         db.session.commit()

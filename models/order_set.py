@@ -20,7 +20,7 @@ class OrderSet(TenantMixin, db.Model):
     diagnosis_code = db.Column(db.String(20), nullable=True)  # ICD-10
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     updated_at = db.Column(
@@ -52,7 +52,7 @@ class OrderSetItem(TenantMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     order_set_id = db.Column(
-        db.Integer, db.ForeignKey('order_sets.id', ondelete='CASCADE'), nullable=False
+        db.Integer, db.ForeignKey('order_sets.id', ondelete='CASCADE'), nullable=False, index=True
     )
     item_type = db.Column(db.String(20), nullable=False)  # medication, lab, imaging, procedure
     item_name = db.Column(db.String(200), nullable=False)

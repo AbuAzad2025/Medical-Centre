@@ -14,6 +14,141 @@ from routes.super_admin import super_admin_bp
 from utils.db_safety import safe_commit, safe_rollback
 from utils.decorators import super_admin_required
 
+
+def _booking_tenants_query():
+    """Tenants whose general booking flag the owner can administer."""
+    from app.core.tenant.models import Tenant
+    from app.shared.enums import TenantStatus
+
+    return (
+        select(Tenant)
+        .filter(
+            Tenant.status.in_([TenantStatus.ACTIVE, TenantStatus.TRIAL]),
+            Tenant.slug != 'platform',
+        )
+        .order_by(Tenant.name_ar.asc(), Tenant.name.asc())
+    )
+
+
+def _resolve_booking_tenant(tenant_id=None):
+    """Resolve the tenant targeted by the general-booking toggle.
+
+    The flag lives on ``tenants`` and is per customer, so the write is never
+    applied to an implicit tenant: an explicit id is required, and without one
+    the first administrable tenant is only used to seed the page.
+    """
+    from app.core.tenant.models import Tenant
+
+    if tenant_id:
+        tenant = db.session.get(Tenant, tenant_id)
+        if tenant and tenant.slug != 'platform':
+            return tenant
+        return None
+    return db.session.execute(_booking_tenants_query()).scalars().first()
+
+
+def _apply_general_booking(tenant, enabled: bool) -> None:
+    """Persist the flag and its tenant-scoped config row in one transaction.
+
+    The owner is authenticated on the platform tenant, so writing another
+    tenant's ``SystemConfig`` row is refused by the cross-tenant guard. The
+    target tenant is bound for the write and the caller's binding restored
+    afterwards; the row and the column still commit together.
+    """
+    from flask import g
+
+    from app.core.tenant.middleware import bind_g_tenant, bound_tenant_scope
+    from app.core.tenant.models import Tenant
+    from models.system_config import SystemConfig
+
+    previous_tenant_id = getattr(g, 'tenant_id', None)
+    with bound_tenant_scope(tenant):
+        tenant.general_booking_enabled = enabled
+        setting = (
+            db.session.execute(
+                select(SystemConfig).filter_by(
+                    config_key='general_booking_enabled', tenant_id=tenant.id
+                )
+            )
+            .scalars()
+            .first()
+        )
+        if setting:
+            setting.config_value = 'true' if enabled else 'false'
+            setting.updated_by = current_user.id
+            setting.updated_at = datetime.now(UTC)
+        else:
+            db.session.add(
+                SystemConfig(
+                    config_key='general_booking_enabled',
+                    config_value='true' if enabled else 'false',
+                    config_type='boolean',
+                    category='general',
+                    tenant_id=tenant.id,
+                    created_by=current_user.id,
+                    updated_by=current_user.id,
+                )
+            )
+        safe_commit(db.session, error_message='database commit failed', reraise=True)
+
+    # bound_tenant_scope restores g but leaves session.info pointing at the
+    # target tenant, so re-bind the caller before any further write.
+    previous_tenant = db.session.get(Tenant, previous_tenant_id) if previous_tenant_id else None
+    bind_g_tenant(previous_tenant)
+
+
+def _apply_role_seat_addons(tenant, addons: dict[str, int]) -> None:
+    """Store extra role seats on the target tenant's own settings.
+
+    The cap itself is enforced when users are created or reassigned; this only
+    records the owner's grant, tenant-scoped, so one clinic's add-on never
+    changes another clinic's limit.
+    """
+    from app.core.tenant.middleware import bound_tenant_scope
+    from app.shared.role_seat_policy import ADDON_SETTING_KEY, role_seat_addons
+
+    with bound_tenant_scope(tenant):
+        merged = role_seat_addons(tenant)
+        for role, seats in addons.items():
+            if seats > 0:
+                merged[role] = seats
+            else:
+                merged.pop(role, None)
+        settings = dict(tenant.settings or {})
+        settings[ADDON_SETTING_KEY] = merged
+        tenant.settings = settings
+        safe_commit(db.session, error_message='database commit failed', reraise=True)
+
+
+def _parse_role_seat_addons(raw, tenant_id):
+    """Validate an owner-submitted role add-on payload.
+
+    Returns ``(tenant, addons)`` or ``(None, error_message)`` so the caller can
+    answer 400 without reaching the generic 500 handler.
+    """
+    from app.shared.role_seat_policy import EXEMPT_ROLES
+    from app.shared.user_role_policy import ASSIGNABLE_ROLES, normalize_role
+
+    target_tenant = _resolve_booking_tenant(tenant_id) if tenant_id else None
+    if not target_tenant:
+        return None, 'يجب تحديد العميل المراد تعديل مقاعده'
+    if not isinstance(raw, dict):
+        return None, 'بيانات المقاعد الإضافية غير صالحة'
+    addons: dict[str, int] = {}
+    for role, seats in raw.items():
+        normalized = normalize_role(role)
+        if normalized not in ASSIGNABLE_ROLES or normalized in EXEMPT_ROLES:
+            return None, f'دور غير صالح للمقاعد الإضافية: {role}'
+        try:
+            value = int(seats)
+        except (TypeError, ValueError):
+            return None, f'عدد المقاعد الإضافية غير صالح للدور: {role}'
+        if value < 0 or value > 50:
+            return None, f'عدد المقاعد الإضافية خارج النطاق للدور: {role}'
+        addons[normalized] = value
+    return target_tenant, addons
+
+
 # SYSTEM ROUTES
 
 
@@ -67,18 +202,35 @@ def optimize_database():
     try:
         from sqlalchemy import text
 
-        tables = (
-            'patients',
-            'visits',
-            'appointments',
-            'lab_requests',
-            'lab_results',
-            'prescriptions',
-            'audit_trail',
-            'purchase_orders',
-        )
+        # Dynamic table discovery from information_schema, restricted to
+        # application/public schema tables only.
+        try:
+            from sqlalchemy import text as _text
+
+            with db.engine.connect() as _conn:
+                _rows = _conn.execute(
+                    _text(
+                        'SELECT table_name FROM information_schema.tables '
+                        "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'"
+                    )
+                ).fetchall()
+            tables = [r[0] for r in _rows]
+        except Exception:
+            tables = [
+                'patients',
+                'visits',
+                'appointments',
+                'lab_requests',
+                'lab_results',
+                'prescriptions',
+                'audit_trail',
+                'purchase_orders',
+            ]
         with db.engine.connect().execution_options(isolation_level='AUTOCOMMIT') as conn:
             for table in tables:
+                # Sanitize table name to prevent SQL injection
+                if not table.isidentifier():
+                    continue
                 try:
                     conn.execute(text(f'VACUUM (ANALYZE) {table}'))
                 except Exception as exc:
@@ -124,7 +276,36 @@ def system_config():
         if request.method == 'POST':
             # معالجة حفظ الإعدادات
             if request.is_json:
-                data = request.get_json(silent=True)
+                data = request.get_json(silent=True) or {}
+                # معرّف العميل المستهدف للحجز العام — يُستهلك هنا ولا يُحفظ كإعداد.
+                booking_tenant_id = None
+                raw_tenant_id = data.pop('general_booking_tenant_id', None)
+                if raw_tenant_id not in (None, ''):
+                    try:
+                        booking_tenant_id = int(raw_tenant_id)
+                    except (TypeError, ValueError):
+                        return jsonify({'success': False, 'message': 'معرّف العميل غير صالح'}), 400
+                # مقاعد الأدوار الإضافية: تُحفظ على إعدادات العميل نفسه.
+                role_seat_note = None
+                if 'role_seat_addons' in data:
+                    raw_seat_tenant_id = data.pop('role_seat_tenant_id', None)
+                    seat_tenant_id = None
+                    if raw_seat_tenant_id not in (None, ''):
+                        try:
+                            seat_tenant_id = int(raw_seat_tenant_id)
+                        except (TypeError, ValueError):
+                            return jsonify(
+                                {'success': False, 'message': 'معرّف العميل غير صالح'}
+                            ), 400
+                    seat_tenant, seat_result = _parse_role_seat_addons(
+                        data.pop('role_seat_addons'), seat_tenant_id
+                    )
+                    if seat_tenant is None:
+                        return jsonify({'success': False, 'message': seat_result}), 400
+                    _apply_role_seat_addons(seat_tenant, seat_result)
+                    role_seat_note = f'role_seat_addons={seat_result} (tenant={seat_tenant.slug})'
+                else:
+                    data.pop('role_seat_tenant_id', None)
                 allowed = {
                     'log_level': {
                         'type': 'string',
@@ -185,6 +366,7 @@ def system_config():
                     },
                     'allow_partial_payment_global': {'type': 'boolean', 'category': 'system'},
                     'allow_debt_global': {'type': 'boolean', 'category': 'system'},
+                    'general_booking_enabled': {'type': 'boolean', 'category': 'general'},
                     'sms_enabled': {'type': 'boolean', 'category': 'sms'},
                     'sms_provider': {
                         'type': 'string',
@@ -236,6 +418,24 @@ def system_config():
                         {'success': False, 'message': 'فشل التحقق', 'errors': errors}
                     ), 400
 
+                # الحجز العام: المصدر الوحيد للحقيقة هو tenants.general_booking_enabled،
+                # وتُزامن معه نسخة SystemConfig الخاصة بالمستأجر داخل نفس المعاملة.
+                # لا يُطبَّق التغيير على مستأجر ضمني: يجب تحديد العميل صراحةً.
+                booking_change_note = None
+                if 'general_booking_enabled' in normalized:
+                    booking_value = bool(normalized.pop('general_booking_enabled'))
+                    target_tenant = (
+                        _resolve_booking_tenant(booking_tenant_id) if booking_tenant_id else None
+                    )
+                    if not target_tenant:
+                        return jsonify(
+                            {'success': False, 'message': 'يجب تحديد العميل المراد تعديله'}
+                        ), 400
+                    _apply_general_booking(target_tenant, booking_value)
+                    booking_change_note = (
+                        f'general_booking_enabled={booking_value} (tenant={target_tenant.slug})'
+                    )
+
                 # حفظ الإعدادات في قاعدة البيانات
                 for key, value in normalized.items():
                     setting = (
@@ -277,6 +477,14 @@ def system_config():
                 safe_commit(db.session, error_message='database commit failed', reraise=True)
                 try:
                     change_desc = ', '.join([f'{k}={normalized[k]}' for k in normalized])
+                    if booking_change_note:
+                        change_desc = ', '.join(
+                            part for part in (change_desc, booking_change_note) if part
+                        )
+                    if role_seat_note:
+                        change_desc = ', '.join(
+                            part for part in (change_desc, role_seat_note) if part
+                        )
                     audit = AuditTrail(
                         entity_type='system',
                         entity_id=0,
@@ -300,6 +508,17 @@ def system_config():
             all_settings = db.session.execute(select(SystemConfig)).scalars().all()
             for setting in all_settings:
                 settings[setting.config_key] = setting.config_value
+            # الحجز العام يُقرأ من عمود المستأجر كي لا تنشأ فروقات بين النسختين.
+            target_tenant = _resolve_booking_tenant(request.args.get('tenant_id', type=int))
+            if target_tenant:
+                settings['general_booking_enabled'] = (
+                    'true' if target_tenant.general_booking_enabled else 'false'
+                )
+                settings['general_booking_tenant_id'] = str(target_tenant.id)
+                from app.shared.role_seat_policy import role_seat_addons
+
+                settings['role_seat_addons'] = role_seat_addons(target_tenant)
+                settings['role_seat_tenant_id'] = str(target_tenant.id)
             return jsonify({'success': True, 'settings': settings}), 200
 
         # معالجة اختبار الاتصال
@@ -307,7 +526,10 @@ def system_config():
             # هنا يمكن إضافة كود اختبار الاتصال
             return jsonify({'success': True, 'message': 'الاتصال ناجح'}), 200
 
-        return render_template('super_admin/system_config.html')
+        return render_template(
+            'super_admin/system_config.html',
+            booking_tenants=db.session.execute(_booking_tenants_query()).scalars().all(),
+        )
 
     except Exception:
         safe_rollback(db.session, error_message='database rollback')
@@ -663,7 +885,10 @@ def get_last_backup_time():
 @super_admin_required
 def system():
     """إعدادات النظام"""
-    return render_template('super_admin/system_config.html')
+    return render_template(
+        'super_admin/system_config.html',
+        booking_tenants=db.session.execute(_booking_tenants_query()).scalars().all(),
+    )
 
 
 @super_admin_bp.route('/backup/settings', methods=['POST'])

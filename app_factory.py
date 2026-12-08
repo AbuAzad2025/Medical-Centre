@@ -1486,20 +1486,24 @@ def create_app(config_name: str | None = None) -> Flask:  # noqa: RET503
 
         enforce_medical_privacy_guard(current_user)
 
-    # Ghost Mode test/debug route - registered before requests
-    from flask import jsonify
-    from flask_login import current_user
+    # Ghost Mode test/debug route - registered before requests. It exposes the
+    # resolved identity, so it must never exist in a production build.
+    if config_name == 'production':
+        pass
+    else:
+        from flask import jsonify
+        from flask_login import current_user
 
-    @app.route('/_ghost_whoami')
-    def _ghost_whoami():
-        return jsonify(
-            {
-                'tenant_id': getattr(g, 'tenant_id', None),
-                'user_id': getattr(current_user, 'id', None),
-                'username': getattr(current_user, 'username', None),
-                'ghost': bool(getattr(g, 'ghost_mode', False)),
-            }
-        )
+        @app.route('/_ghost_whoami')
+        def _ghost_whoami():
+            return jsonify(
+                {
+                    'tenant_id': getattr(g, 'tenant_id', None),
+                    'user_id': getattr(current_user, 'id', None),
+                    'username': getattr(current_user, 'username', None),
+                    'ghost': bool(getattr(g, 'ghost_mode', False)),
+                }
+            )
 
     # WSGI middleware for /t/<slug>/ path rewriting (applied after full setup)
     from app.core.tenant.middleware import TenantPathWSGIMiddleware
@@ -2034,7 +2038,7 @@ def create_app(config_name: str | None = None) -> Flask:  # noqa: RET503
     @click.option('--slug', required=True)
     @click.option('--name', required=True)
     @click.option('--email', required=True)
-    @click.option('--bundle', default='multi_department_center')
+    @click.option('--bundle', default='polyclinic')
     def tenant_create(slug, name, email, bundle):
         """Create a new tenant with modules from bundle."""
         from app.core.module.models import TenantModule
@@ -2301,12 +2305,3 @@ def create_app(config_name: str | None = None) -> Flask:  # noqa: RET503
             app.logger.info('Celery enabled — in-process backup automation thread disabled')
 
     return app
-
-    @app.before_request
-    def _bind_tenant_from_session_early():
-        try:
-            from app.core.tenant.middleware import bind_tenant_from_session
-
-            bind_tenant_from_session()
-        except Exception as e:
-            app.logger.debug('Tenant bind early (expected on first request): %s', e)

@@ -15,44 +15,44 @@
         <div class="col-lg-8">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('معلومات الموعد')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('معلومات الموعد') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('المريض')) }}</div>
+                            <div class="text-muted small">{{ _('المريض') }}</div>
                             <div class="fw-bold">{{ appointment.patient.full_name if appointment.patient else _('غير محدد') }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('الهاتف')) }}</div>
+                            <div class="text-muted small">{{ _('الهاتف') }}</div>
                             <div class="fw-bold">{{ appointment.patient.phone if appointment.patient and appointment.patient.phone else '-' }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('القسم')) }}</div>
+                            <div class="text-muted small">{{ _('القسم') }}</div>
                             <div class="fw-bold">{{ appointment.department.name_ar if appointment.department and appointment.department.name_ar else (appointment.department.name if appointment.department else '-') }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('الطبيب')) }}</div>
+                            <div class="text-muted small">{{ _('الطبيب') }}</div>
                             <div class="fw-bold">{{ appointment.doctor.full_name if appointment.doctor else '-' }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('التاريخ والوقت')) }}</div>
+                            <div class="text-muted small">{{ _('التاريخ والوقت') }}</div>
                             <div class="fw-bold">{{ appointment.starts_at.strftime('%Y-%m-%d %H:%M') if appointment.starts_at else '-' }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('الحالة')) }}</div>
+                            <div class="text-muted small">{{ _('الحالة') }}</div>
                             <div class="fw-bold">{{ appointment.status | enum_label('AppointmentState') }}</div>
                         </div>
                         <div class="col-md-6">
-                            <div class="text-muted small">{{ _(_('نوع الموعد')) }}</div>
+                            <div class="text-muted small">{{ _('نوع الموعد') }}</div>
                             <div class="fw-bold">{{ appt_type or '-' }}</div>
                         </div>
                         <div class="col-12">
-                            <div class="text-muted small">{{ _(_('الأعراض')) }}</div>
+                            <div class="text-muted small">{{ _('الأعراض') }}</div>
                             <div class="fw-bold">{{ symptoms or '-' }}</div>
                         </div>
                         <div class="col-12">
-                            <div class="text-muted small">{{ _(_('ملاحظات')) }}</div>
+                            <div class="text-muted small">{{ _('ملاحظات') }}</div>
                             <div class="fw-bold text-pre-line">{{ base_notes or '-' }}</div>
                         </div>
                     </div>
@@ -63,12 +63,12 @@
         <div class="col-lg-4">
             <div class="card shadow mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('إجراءات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('إجراءات') }}</h6>
                 </div>
                 <div class="card-body d-grid gap-2">
-                    <button class="btn btn-success" type="button" data-action="confirmAppointment" data-appointment-id="{{ appointment.id }}">{{ _(_('تأكيد الموعد')) }}</button>
-                    <button class="btn btn-outline-secondary" type="button" data-action="noShowAppointment" data-appointment-id="{{ appointment.id }}">{{ _(_('لم يحضر')) }}</button>
-                    <button class="btn btn-danger" type="button" data-action="cancelAppointment" data-appointment-id="{{ appointment.id }}">{{ _(_('إلغاء الموعد')) }}</button>
+                    <button class="btn btn-success" type="button" data-action="confirmAppointment" data-appointment-id="{{ appointment.id }}">{{ _('تأكيد الموعد') }}</button>
+                    <button class="btn btn-outline-secondary" type="button" data-action="noShowAppointment" data-appointment-id="{{ appointment.id }}">{{ _('لم يحضر') }}</button>
+                    <button class="btn btn-danger" type="button" data-action="cancelAppointment" data-appointment-id="{{ appointment.id }}">{{ _('إلغاء الموعد') }}</button>
                 </div>
             </div>
         </div>

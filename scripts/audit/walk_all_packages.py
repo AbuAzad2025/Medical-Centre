@@ -16,9 +16,10 @@ OUT = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'package_walk.json')
 SHOTS = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'workflow_shots')
 os.makedirs(SHOTS, exist_ok=True)
 
-with open(
-    os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'package_verification.json'), encoding='utf-8'
-) as fh:
+VERIFICATION = os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'package_verification.json')
+if not os.path.isfile(VERIFICATION):
+    raise SystemExit(f'missing audit input {VERIFICATION} - regenerate it before running')
+with open(VERIFICATION, encoding='utf-8') as fh:
     packages = json.load(fh)['rows']
 
 with open(os.path.join(ROOT, 'docs', 'PAGE_AUDIT', 'inventory.json'), encoding='utf-8') as fh:

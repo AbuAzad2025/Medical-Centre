@@ -131,6 +131,10 @@ ORPHAN_KNOWN_LEGACY = {
     'js/core/dom-utils.test.mjs',
     'js/enums.js',  # loaded via window.__ENUMS__ injection, not url_for
     'js/pages/emergency/dashboard_new.js',  # template dashboard_new.html has no <script> tag
+    'js/pages/accountant/dashboard_new.js',  # protected: js/pages/*_dashboard_new.js, unreferenced
+    'js/pages/lab/dashboard_new.js',  # protected: js/pages/*_dashboard_new.js, unreferenced
+    'js/pages/nurse/dashboard_new.js',  # protected: js/pages/*_dashboard_new.js, unreferenced
+    'js/pages/radiology/dashboard_new.js',  # protected: js/pages/*_dashboard_new.js, unreferenced
     'js/pages/lab/lab_requests_results_print.js',
     'js/pages/partials/_navbar.js',
     'js/utils/pii_mask.js',  # used via security.js pii_mask, not direct url_for

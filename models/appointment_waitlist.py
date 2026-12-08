@@ -38,7 +38,7 @@ class AppointmentWaitlist(TenantMixin, db.Model):
     preferred_time = db.Column(db.String(50), nullable=True)
     notified_at = db.Column(db.DateTime, nullable=True)
     converted_appointment_id = db.Column(
-        db.Integer, db.ForeignKey('appointments.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('appointments.id', ondelete='SET NULL'), nullable=True, index=True
     )
 
     created_at = db.Column(

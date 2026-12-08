@@ -457,6 +457,33 @@ def _check_bundle_limits_on_create(instance, tenant_id):
             raise ValueError(f'تم تجاوز الحد الأقصى للحزمة: يُسمح بـ {cap} مريض كحد أقصى')
 
 
+def _check_role_seat_cap_on_create(instance, tenant_id: int) -> None:
+    """Enforce the per-role seat cap for capped packages.
+
+    Kept out of ``_check_bundle_limits_on_create`` because the test harness
+    neutralises package limits wholesale; the role cap is a product rule, not
+    a package-usage check, and must stay live.
+    """
+    if instance.__tablename__ != 'users':
+        return
+    from app.shared.role_seat_policy import enforce_role_seat_cap
+
+    enforce_role_seat_cap(tenant_id, getattr(instance, 'role', None))
+
+
+def _check_role_seat_cap_on_update(instance, tenant_id: int) -> None:
+    """Enforce the per-role seat cap when a user's role is reassigned."""
+    if instance.__tablename__ != 'users':
+        return
+    from sqlalchemy import inspect as sa_inspect
+
+    from app.shared.role_seat_policy import enforce_role_seat_cap
+
+    if not sa_inspect(instance).attrs.role.history.has_changes():
+        return
+    enforce_role_seat_cap(tenant_id, getattr(instance, 'role', None), excluding_user_id=instance.id)
+
+
 def _assert_table_writable(instance, tenant_id: int) -> None:
     """Refuse a write to a table no active module touches.
 
@@ -784,6 +811,7 @@ def auto_assign_tenant(session, flush_context, instances):
         # Enforce bundle limits after tenant_id assignment (skip if bypass)
         if not _is_tenant_bypass() and instance.__tablename__ in ('users', 'patients'):
             _check_bundle_limits_on_create(instance, tid)
+            _check_role_seat_cap_on_create(instance, tid)
 
 
 # ---------------------------------------------------------------------------
@@ -868,6 +896,7 @@ def cross_tenant_guard(session, flush_context, instances):
             for instance in session.dirty:
                 if instance.__tablename__ in ('users', 'patients'):
                     _check_bundle_limits_on_update(instance, tid)
+                    _check_role_seat_cap_on_update(instance, tid)
 
 
 def register_tenant_listeners():

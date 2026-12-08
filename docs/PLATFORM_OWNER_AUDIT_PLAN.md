@@ -52,7 +52,7 @@
 - **CJK:** `[\u4e00-\u9fff]` يفحص كل سطر في `*.py/*.html` بما فيها التعليقات، إخراج UTF-8 نظيف
 
 ### 2.7 التشغيل والأعمال
-- **Bootstrap:** `bootstrap_platform.py` → 23 باقة + `packages` + `platform` tenant
+- **Bootstrap:** `bootstrap_platform.py` → 11 باقة + `packages` + `platform` tenant
 - **الفوترة:** Stripe `STRIPE_SECRET_KEY` + webhook
 - **الأداء:** `pg_stat_statements`, `slow_query_reports`, `locustfile.py`
 - **النسخ:** `pg_dump` يومي عبر `docker compose exec db`
@@ -96,7 +96,7 @@
 - `test_ui_nav_hides_unsubscribed` → `reception` مع `pharmacy` فقط يظهر `cash_summary` فقط، `doctor` مخفي (`dashboard_registry.py:507`).
 - `test_tenant_route_isolation` 15 اختبار: `medication_list_excludes_other_tenant`, `lab_catalog_edit_requires_same_tenant`, `pos_sell_rejects_other_tenant` جميعها `tenant_id == user.tenant_id` (`access_control_service.py:227`).
 
-**الأدلة:** `Tenant A (pharmacy)` أنشأ `Patient` → `Tenant B (lab)` حاول `get_tenant_record` → `TenantContextError`/`TenantIsolationError` → لا تسرب. `ProductBundle 23` (`seed_default_bundles`) + `TenantModule` مقيد.
+**الأدلة:** `Tenant A (pharmacy)` أنشأ `Patient` → `Tenant B (lab)` حاول `get_tenant_record` → `TenantContextError`/`TenantIsolationError` → لا تسرب. `ProductBundle 11` (`seed_default_bundles`) + `TenantModule` مقيد.
 
 ---
 

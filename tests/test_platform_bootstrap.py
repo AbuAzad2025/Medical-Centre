@@ -69,25 +69,35 @@ def test_bootstrap_seeds_15_core_modules_and_is_idempotent(app, rollback_db, mon
             assert exists is not None, f'core module {name} missing in module_definitions'
 
 
-def test_bootstrap_seeds_23_product_bundles(app, rollback_db, monkeypatch):
+def test_bootstrap_seeds_consolidated_product_bundles(app, rollback_db, monkeypatch):
     monkeypatch.delenv('SKIP_PLATFORM_BOOTSTRAP', raising=False)
     with app.app_context():
         # Run bootstrap
         result = run_platform_bootstrap(quiet=True)
-        # ProductBundle table must have 23 rows (seed_default_bundles)
-        bundle_count = _count(ProductBundle)
-        assert bundle_count == 23, f'product_bundles {bundle_count} != 23'
-        # Also check return value
-        assert result['product_bundles'] == 23 or result['product_bundles'] >= 23
+        # Every public catalog entry is a sellable package; `custom` is
+        # owner-only. Counted from the catalog so the test follows it.
+        from app.core.tenant.bundle_catalog import BUNDLE_CATALOG
+        from seeds import tenant_bypass
 
-        # SaaS packages mirror must also be 23 (or at least 23)
-        # seed_packages_from_product_bundles is idempotent
-        from app.core.saas.models import Package
-
-        db.session.execute(select(func.count()).select_from(Package)).scalar() or 0
-        # In SaaS model, packages mirror bundles, but count may be 0 if stripe not configured
-        # At minimum, ensure product_bundles is 23
-        assert bundle_count == 23
+        expected_public = sum(1 for d in BUNDLE_CATALOG.values() if d.get('is_public', True))
+        with tenant_bypass():
+            public_count = (
+                db.session.execute(
+                    select(func.count())
+                    .select_from(ProductBundle)
+                    .filter_by(is_public=True, is_active=True)
+                ).scalar()
+                or 0
+            )
+            custom = (
+                db.session.execute(select(ProductBundle).filter_by(slug='custom')).scalars().first()
+            )
+        assert public_count == expected_public, (
+            f'public product_bundles {public_count} != {expected_public}'
+        )
+        assert custom is not None and custom.is_public is False
+        # The bootstrap counts rows, not the public projection.
+        assert result['product_bundles'] >= expected_public + 1
 
 
 def test_bootstrap_creates_platform_master_account(app, rollback_db, monkeypatch):

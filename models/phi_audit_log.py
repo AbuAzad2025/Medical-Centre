@@ -27,9 +27,9 @@ class PHIAuditLog(TenantMixin, db.Model):
     __tablename__ = 'phi_audit_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    actor_id = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
-    )
+    # No ForeignKey on purpose: a PHI audit row must never be rewritten when a
+    # user is deleted (see tests/test_audit_append_only.py).
+    actor_id = db.Column(db.Integer, nullable=True, index=True)
     ip_address = db.Column(db.String(45), nullable=True)
     request_id = db.Column(db.String(36), nullable=True, index=True)
     target_model = db.Column(db.String(64), nullable=False, index=True)
@@ -48,7 +48,13 @@ class PHIAuditLog(TenantMixin, db.Model):
     # PHI access log is append-only, and deleting a user must not rewrite the
     # rows that name them. The foreign key to users was dropped, so the
     # database leaves the column alone too.
-    actor = db.relationship('User', foreign_keys=[actor_id], lazy='selectin', passive_deletes=True)
+    actor = db.relationship(
+        'User',
+        primaryjoin='PHIAuditLog.actor_id == User.id',
+        foreign_keys=[actor_id],
+        lazy='selectin',
+        passive_deletes=True,
+    )
 
 
 def _redact_changes(model_name: str, changes: dict) -> dict:

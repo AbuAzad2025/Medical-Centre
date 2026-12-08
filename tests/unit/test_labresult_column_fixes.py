@@ -1,34 +1,13 @@
-"""Regression tests for the LabResult column-name fixes.
+"""Regression test for the LabResult column-name fix.
 
-Two services wrote `lab_result.entered_by` and read `result.result_value`,
-fields that do not exist on the LabResult model. Both fixes map onto real
-columns (performed_by / value).
+A service read `result.result_value`, a field that does not exist on the
+LabResult model; the fix maps onto the real column (value).
 """
 
 from __future__ import annotations
 
 from models.lab_request import LabResult
 from services.fhir_service import FHIRService
-
-
-class TestEnterResults:
-    def test_entered_by_maps_to_performed_by(self, app, test_tenant):
-        lab_result = LabResult(
-            tenant_id=test_tenant.id,
-            request_id=1,
-            patient_id=1,
-            test_code='CBC',
-            test_name='Hemoglobin',
-            is_critical=False,
-        )
-        from app.modules.workflows.lab import LabWorkflowService
-
-        LabWorkflowService.enter_results(
-            lab_result, {'value': '13.5', 'unit': 'g/dL'}, entered_by=42
-        )
-        assert lab_result.performed_by == 42
-        assert lab_result.value == '13.5'
-        assert lab_result.unit == 'g/dL'
 
 
 class TestSerializeLabObservation:

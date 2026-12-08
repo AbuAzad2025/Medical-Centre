@@ -50,7 +50,18 @@ def _media_url(path: str | None) -> str | None:
 
 
 def get_branding_row():
-    """Active ``BrandingSettings`` row scoped to current tenant when possible."""
+    """Active ``BrandingSettings`` row scoped to current tenant when possible.
+
+    Memoized for the duration of a request: the row is read by the context
+    processor, the print context and the UI resolver, and each of them used to
+    pay its own query (6 identical SELECTs on one POS page).
+    """
+    from flask import has_request_context
+
+    if has_request_context() and g.get('_branding_row_cached'):
+        cached = g.get('_branding_row')
+        return cached if cached is not False else None
+    row = None
     try:
         from models.branding import BrandingSettings
 
@@ -63,11 +74,14 @@ def get_branding_row():
                 .scalars()
                 .first()
             )
-            if row:
-                return row
-        return BrandingSettings.get_active_settings()
+        if not row:
+            row = BrandingSettings.get_active_settings()
     except Exception:
-        return None
+        row = None
+    if has_request_context():
+        g._branding_row_cached = True
+        g._branding_row = row if row is not None else False
+    return row
 
 
 def _resolve_logo_url(tenant, branding_row) -> str:
@@ -129,11 +143,19 @@ def resolve_ui_context() -> dict[str, str]:
 
 
 def load_developer_defaults(db, engine) -> dict[str, str | None]:
-    """Platform developer footer fields from ``SystemConfig``."""
+    """Platform developer footer fields from ``SystemConfig``.
+
+    One query for every key, memoized per request: the footer reads this on
+    each render and the old version issued five separate SELECTs every time.
+    """
+    from flask import has_request_context
     from sqlalchemy import inspect as sa_inspect
     from sqlalchemy import select
 
     from models.system_config import SystemConfig
+
+    if has_request_context() and g.get('_developer_defaults_cached'):
+        return g.get('_developer_defaults') or {}
 
     out = dict(_DEVELOPER_DEFAULTS)
     dev_logo = None
@@ -145,26 +167,28 @@ def load_developer_defaults(db, engine) -> dict[str, str | None]:
                 'developer_mobile': 'developer_mobile',
                 'developer_location': 'developer_location',
             }
+            wanted = [*list(keys.values()), 'developer_logo_url']
+            rows = (
+                db.session.execute(select(SystemConfig).where(SystemConfig.config_key.in_(wanted)))
+                .scalars()
+                .all()
+            )
+            by_key = {r.config_key: r for r in rows}
             for out_key, cfg_key in keys.items():
-                row = (
-                    db.session.execute(select(SystemConfig).filter_by(config_key=cfg_key))
-                    .scalars()
-                    .first()
-                )
+                row = by_key.get(cfg_key)
                 if row:
                     val = row.get_value()
                     if val:
                         out[out_key] = val
-            dl = (
-                db.session.execute(select(SystemConfig).filter_by(config_key='developer_logo_url'))
-                .scalars()
-                .first()
-            )
+            dl = by_key.get('developer_logo_url')
             if dl:
                 dev_logo = dl.get_value()
     except Exception:
         pass
     out['developer_logo_url'] = dev_logo
+    if has_request_context():
+        g._developer_defaults_cached = True
+        g._developer_defaults = out
     return out
 
 

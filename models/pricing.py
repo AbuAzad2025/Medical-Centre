@@ -133,8 +133,6 @@ class DoctorPricing(TenantMixin, db.Model):
         CheckConstraint('follow_up_price >= 0', name='chk_doctor_follow_up_price'),
         CheckConstraint('emergency_price >= 0', name='chk_doctor_emergency_price'),
         CheckConstraint('vip_price >= 0', name='chk_doctor_vip_price'),
-        Index('idx_doctor_pricing_doctor', 'doctor_id'),
-        Index('idx_doctor_pricing_department', 'department_id'),
         Index('idx_doctor_pricing_active', 'is_active'),
         Index('idx_doctor_pricing_effective', 'effective_from', 'effective_to'),
     )

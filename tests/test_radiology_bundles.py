@@ -1,9 +1,8 @@
-"""Radiology bundles audit: standalone_radiology and radiology_with_reception.
+"""Radiology bundle audit.
 
-Verifies both bundles coexist untouched and their flows work:
-- standalone_radiology: radiology+billing+reporting, walk-in without visit allowed
-- radiology_with_reception: reception+radiology+billing+appointments+reporting,
-  reception->radiology transfer allowed, visit required when reception active
+``standalone_radiology`` ships reception+radiology+billing+appointments+
+reporting, so a radiology request requires a visit and reception can transfer
+into the radiology department.
 """
 
 import uuid
@@ -64,17 +63,6 @@ class TestRadiologyBundleContents:
                 .first()
             )
             assert bundle is not None
-            assert bundle.get_modules() == ['radiology', 'billing', 'reporting']
-
-    def test_radiology_with_reception_modules(self, app, rollback_db):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            bundle = (
-                db.session.execute(select(ProductBundle).filter_by(slug='radiology_with_reception'))
-                .scalars()
-                .first()
-            )
-            assert bundle is not None
             assert bundle.get_modules() == [
                 'reception',
                 'radiology',
@@ -82,71 +70,35 @@ class TestRadiologyBundleContents:
                 'appointments',
                 'reporting',
             ]
-
-    def test_both_radiology_bundles_coexist(self, app, rollback_db):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            slugs = db.session.execute(select(ProductBundle.slug)).scalars().all()
-            assert 'standalone_radiology' in slugs
-            assert 'radiology_with_reception' in slugs
+            assert float(bundle.monthly_price) == 899.0
+            assert float(bundle.yearly_price) == 8999.0
+            assert float(bundle.setup_fee) == 500.0
 
 
 class TestRadiologyBundleActivation:
-    def test_radiology_allowed_in_both(self, app, rollback_db):
-        for slug in ('standalone_radiology', 'radiology_with_reception'):
-            t = _tenant_with_bundle(slug, app)
-            with tenant_test_context(app, t):
-                ok, err = can_activate_module(t.id, 'radiology')
-                assert ok is True, f'radiology should be allowed in {slug}: {err}'
+    def test_radiology_and_reception_allowed(self, app, rollback_db):
+        t = _tenant_with_bundle('standalone_radiology', app)
+        with tenant_test_context(app, t):
+            for mod in ('radiology', 'reception', 'appointments', 'reporting', 'billing'):
+                ok, err = can_activate_module(t.id, mod)
+                assert ok is True, f'{mod} should be allowed in standalone_radiology: {err}'
 
-    def test_reception_only_in_with_reception(self, app, rollback_db):
-        t_standalone = _tenant_with_bundle('standalone_radiology', app)
-        with tenant_test_context(app, t_standalone):
-            ok, _ = can_activate_module(t_standalone.id, 'reception')
+    def test_pharmacy_blocked(self, app, rollback_db):
+        t = _tenant_with_bundle('standalone_radiology', app)
+        with tenant_test_context(app, t):
+            ok, err = can_activate_module(t.id, 'pharmacy')
             assert ok is False
-        t_with = _tenant_with_bundle('radiology_with_reception', app)
-        with tenant_test_context(app, t_with):
-            ok, _ = can_activate_module(t_with.id, 'reception')
-            assert ok is True
-
-    def test_pharmacy_blocked_in_radiology_bundles(self, app, rollback_db):
-        for slug in ('standalone_radiology', 'radiology_with_reception'):
-            t = _tenant_with_bundle(slug, app)
-            with tenant_test_context(app, t):
-                ok, err = can_activate_module(t.id, 'pharmacy')
-                assert ok is False, f'pharmacy should be blocked in {slug}'
-                assert 'not included' in (err or '').lower()
+            assert 'not included' in (err or '').lower()
 
 
 class TestRadiologyBundleFlows:
-    def test_standalone_walkin_without_visit(self, app, rollback_db):
+    def test_radiology_request_requires_visit(self, app, rollback_db):
         t = _tenant_with_bundle('standalone_radiology', app)
         with tenant_test_context(app, t):
-            tech = ensure_test_user(db, t, username=f'radwalk_{t.id}', role='radiology')
+            tech = ensure_test_user(db, t, username=f'radreq_{t.id}', role='radiology')
             from models.patient import Patient
 
-            p = Patient(tenant_id=t.id, first_name='Rad', last_name='Walkin')
-            db.session.add(p)
-            db.session.commit()
-            from services.radiology_service import radiology_service
-
-            ok, result = radiology_service.create_request(
-                visit_id=None,
-                requested_by=tech.id,
-                modality='XRay',
-                body_part='Chest',
-                tenant_id=t.id,
-                patient_id=p.id,
-            )
-            assert ok is True, f'walk-in should work in standalone_radiology: {result}'
-
-    def test_with_reception_requires_visit(self, app, rollback_db):
-        t = _tenant_with_bundle('radiology_with_reception', app)
-        with tenant_test_context(app, t):
-            tech = ensure_test_user(db, t, username=f'radrec_{t.id}', role='radiology')
-            from models.patient import Patient
-
-            p = Patient(tenant_id=t.id, first_name='Rad', last_name='Rec')
+            p = Patient(tenant_id=t.id, first_name='Rad', last_name='Req')
             db.session.add(p)
             db.session.commit()
             from services.radiology_service import radiology_service
@@ -165,7 +117,7 @@ class TestRadiologyBundleFlows:
     def test_reception_to_radiology_transfer_allowed(self, app, rollback_db):
         from services.queue_management_service import QueueManagementService
 
-        t = _tenant_with_bundle('radiology_with_reception', app)
+        t = _tenant_with_bundle('standalone_radiology', app)
         with tenant_test_context(app, t):
             from models.patient import Patient
             from models.visit import Visit

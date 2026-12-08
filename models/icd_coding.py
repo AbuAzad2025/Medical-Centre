@@ -76,7 +76,7 @@ class LOINCCode(db.Model):
     __table_args__ = {'extend_existing': True}
 
     id = db.Column(db.Integer, primary_key=True)
-    code = db.Column(db.String(20), nullable=False, unique=True, index=True)
+    code = db.Column(db.String(20), nullable=False, unique=True)
     description = db.Column(db.Text, nullable=False)
     description_ar = db.Column(db.Text, nullable=True)
     category = db.Column(db.String(100), nullable=True)

@@ -18,7 +18,7 @@
         <table class="table table-bordered align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th class="min-w-320">{{ _(_('الصلاحية')) }}</th>
+              <th class="min-w-320">{{ _('الصلاحية') }}</th>
               {% for r in roles %}
                 <th class="text-center min-w-140">{{ r.display_name or r.name_ar or r.name }}</th>
               {% endfor %}
@@ -56,8 +56,8 @@
       </div>
 
       <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-primary">{{ _(_('حفظ')) }}</button>
-        <a href="{{ url_for('super_admin.dashboard') }}" class="btn btn-outline-secondary">{{ _(_('إلغاء')) }}</a>
+        <button type="submit" class="btn btn-primary">{{ _('حفظ') }}</button>
+        <a href="{{ url_for('super_admin.dashboard') }}" class="btn btn-outline-secondary">{{ _('إلغاء') }}</a>
       </div>
     </div>
   </form>

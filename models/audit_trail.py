@@ -25,9 +25,11 @@ class AuditTrail(TenantMixin, db.Model):
     action = db.Column(db.String(50), nullable=False)  # create, update, delete, view, login, logout
 
     # المستخدم الذي قام بالعملية
-    user_id = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
-    )
+    # No ForeignKey on purpose: the trail is append-only, and a FK with
+    # ON DELETE SET NULL would rewrite these rows when a user is deleted. The
+    # identifier stays in the column as the historical fact it is
+    # (tests/test_audit_append_only.py documents the contract).
+    user_id = db.Column(db.Integer, nullable=True, index=True)
     user_ip = db.Column(db.String(45), nullable=True)  # IP address
     user_agent = db.Column(db.Text, nullable=True)  # User agent string
 
@@ -53,7 +55,6 @@ class AuditTrail(TenantMixin, db.Model):
             name='chk_action',
         ),
         Index('idx_audit_entity', 'entity_type', 'entity_id'),
-        Index('idx_audit_user', 'user_id'),
         Index('idx_audit_action', 'action'),
         Index('idx_audit_created', 'created_at'),
     )
@@ -63,7 +64,13 @@ class AuditTrail(TenantMixin, db.Model):
     # it through this relationship either. The user_id column is set
     # explicitly by whoever writes the row; the relationship exists to read
     # the name of the actor, and nothing more.
-    user = db.relationship('User', foreign_keys=[user_id], lazy='selectin', viewonly=True)
+    user = db.relationship(
+        'User',
+        primaryjoin='AuditTrail.user_id == User.id',
+        foreign_keys=[user_id],
+        lazy='selectin',
+        viewonly=True,
+    )
 
     def __repr__(self):
         return f'<AuditTrail {self.entity_type}:{self.entity_id} - {self.action}>'
@@ -127,7 +134,6 @@ class SystemLog(TenantMixin, db.Model):
         ),
         Index('idx_log_level', 'log_level'),
         Index('idx_log_category', 'log_category'),
-        Index('idx_log_user', 'user_id'),
         Index('idx_log_created', 'created_at'),
     )
 
@@ -168,14 +174,16 @@ class SlowQueryReport(TenantMixin, db.Model):
     )
     created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False, index=True)
 
-    __table_args__ = (
-        Index('idx_slow_query_report_period', 'period_start', 'period_end'),
-        Index('idx_slow_query_report_created', 'created_at'),
-    )
+    __table_args__ = (Index('idx_slow_query_report_period', 'period_start', 'period_end'),)
 
     creator = db.relationship('User', foreign_keys=[created_by], lazy='selectin')
     entries = db.relationship(
-        'SlowQueryEntry', back_populates='report', lazy='selectin', cascade='all, delete-orphan'
+        'SlowQueryEntry',
+        back_populates='report',
+        lazy='selectin',
+        cascade='all, delete-orphan',
+        primaryjoin='SlowQueryReport.id == SlowQueryEntry.report_id',
+        foreign_keys='[SlowQueryEntry.report_id]',
     )
 
 
@@ -183,24 +191,25 @@ class SlowQueryEntry(TenantMixin, db.Model):
     __tablename__ = 'slow_query_entries'
 
     id = db.Column(db.Integer, primary_key=True)
-    report_id = db.Column(
-        db.Integer,
-        db.ForeignKey('slow_query_reports.id', ondelete='CASCADE'),
-        nullable=False,
-        index=True,
-    )
+    # No database ForeignKey: slow_query_reports is partitioned by created_at,
+    # so PostgreSQL cannot enforce a reference to its id alone. The relationship
+    # states the join explicitly instead.
+    report_id = db.Column(db.Integer, nullable=False, index=True)
     query = db.Column(db.Text, nullable=False)
     calls = db.Column(db.Integer, default=0, nullable=False)
     total_time = db.Column(db.Numeric(12, 2), default=0, nullable=False)
     mean_time = db.Column(db.Numeric(12, 2), default=0, nullable=False)
     rows = db.Column(db.Integer, default=0, nullable=False)
 
-    __table_args__ = (
-        Index('idx_slow_query_entry_report', 'report_id'),
-        Index('idx_slow_query_entry_mean', 'mean_time'),
-    )
+    __table_args__ = (Index('idx_slow_query_entry_mean', 'mean_time'),)
 
-    report = db.relationship('SlowQueryReport', back_populates='entries', lazy='selectin')
+    report = db.relationship(
+        'SlowQueryReport',
+        back_populates='entries',
+        lazy='selectin',
+        primaryjoin='SlowQueryReport.id == SlowQueryEntry.report_id',
+        foreign_keys=[report_id],
+    )
 
 
 class SecurityEvent(TenantMixin, db.Model):
@@ -248,7 +257,6 @@ class SecurityEvent(TenantMixin, db.Model):
         CheckConstraint("severity IN ('low', 'medium', 'high', 'critical')", name='chk_severity'),
         Index('idx_security_event_type', 'event_type'),
         Index('idx_security_severity', 'severity'),
-        Index('idx_security_user', 'user_id'),
         Index('idx_security_resolved', 'is_resolved'),
         Index('idx_security_created', 'created_at'),
     )

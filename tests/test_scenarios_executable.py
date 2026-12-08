@@ -78,7 +78,7 @@ def _patient(app, tenant_id, tag='e2e'):
 
 
 def _accountant(app, tenant):
-    """An accountant. The till is accountant-gated; reception cannot take payment."""
+    """An accountant, the role the till is primarily built for."""
     from tests.tenant_context import ensure_test_user
 
     return ensure_test_user(_db, tenant, username='e2e_accountant', role='accountant')
@@ -225,21 +225,25 @@ class TestQueuePaymentGateExecutable:
             f'The payment gate in queue_management_service is not enforcing PAID.'
         )
 
-        # 2. Pay in full, through the real payment endpoint. This needs an
-        #    accountant: /payment/process is role_required('accountant') and
-        #    reception is not in that hierarchy, so the receptionist's session is
-        #    refused with 403. That refusal is correct behaviour and is asserted
-        #    before switching, so the role boundary stays covered.
+        # 2. Pay in full, through the real payment endpoint. The till is open to
+        #    accountants and receptionists (reception/visits.html links straight
+        #    to it - front-desk cash collection is a real workflow), but not to a
+        #    doctor: that refusal is asserted first so the role boundary stays
+        #    covered.
+        doctor_at_till = _doctor(app, tenant)
+        from tests.tenant_context import login_test_client as _login
+
         with app.test_request_context():
             g.tenant_id = tenant.id
+            _login(client, doctor_at_till, tenant)
             refused = client.post(
                 f'/payment/process/{visit.id}',
                 data={'payment_method': 'cash', 'paid_amount': str(total)},
                 follow_redirects=False,
             )
         assert refused.status_code == 403, (
-            f'reception reached /payment/process with {refused.status_code}; the '
-            f'accountant role gate on the till is not enforcing'
+            f'a doctor reached /payment/process with {refused.status_code}; the '
+            f'role gate on the till is not enforcing'
         )
 
         accountant = _accountant(app, tenant)

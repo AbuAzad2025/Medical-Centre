@@ -152,16 +152,65 @@ class TestPurgeStaleNotificationsRespectsRetention:
 
 
 @pytest.mark.usefixtures('app')
-class TestTokenPurgeRefusesExplicitly:
-    def test_expired_token_purge_raises_rather_than_deleting_blindly(self, app):
-        """The token tables were removed; the task must refuse, not guess.
+class TestTokenPurge:
+    def _seed(self, app):
+        from models.user import User
+        from tests.tenant_context import bind_tenant_on_g, ensure_default_test_tenant
 
-        It used to import models.oauth_token / password_reset_token /
-        email_verification_token, none of which exist, and its DELETEs had no
-        WHERE clause. A refusal is the safe state: guessing table names would
-        risk deleting live data.
-        """
+        tenant = ensure_default_test_tenant(app)
+        now = datetime.now(UTC)
+        with app.test_request_context():
+            bind_tenant_on_g(tenant, db_session=db.session)
+            stale = User(
+                username='tok_stale',
+                email='tok_stale@test.local',
+                full_name='Stale',
+                role='reception',
+                is_active=True,
+                tenant_id=tenant.id,
+                preferences={
+                    'password_reset_token': 'old-token',
+                    'password_reset_expires': (now - timedelta(hours=1)).isoformat(),
+                },
+            )
+            fresh = User(
+                username='tok_fresh',
+                email='tok_fresh@test.local',
+                full_name='Fresh',
+                role='reception',
+                is_active=True,
+                tenant_id=tenant.id,
+                preferences={
+                    'password_reset_token': 'new-token',
+                    'password_reset_expires': (now + timedelta(hours=1)).isoformat(),
+                },
+            )
+            stale.set_password('ValidPass123!')
+            fresh.set_password('ValidPass123!')
+            db.session.add_all([stale, fresh])
+            db.session.commit()
+            return tenant, stale.id, fresh.id
+
+    def _prefs(self, app, tenant, user_id):
+        from models.user import User
+        from tests.tenant_context import bind_tenant_on_g
+
+        with app.test_request_context():
+            bind_tenant_on_g(tenant, db_session=db.session)
+            db.session.expire_all()
+            return dict(db.session.get(User, user_id).preferences or {})
+
+    def test_expired_reset_tokens_are_purged_and_live_ones_kept(self, app):
         from tasks.system_tasks import _purge_expired_tokens
 
-        with app.app_context(), pytest.raises(NotImplementedError):
-            _purge_expired_tokens()
+        tenant, stale_id, fresh_id = self._seed(app)
+        result = _purge_expired_tokens()
+
+        assert result['purged'] >= 1
+        stale = self._prefs(app, tenant, stale_id)
+        assert 'password_reset_token' not in stale
+        assert 'password_reset_expires' not in stale
+        fresh = self._prefs(app, tenant, fresh_id)
+        assert fresh.get('password_reset_token') == 'new-token', (
+            'a token that has not expired was purged'
+        )

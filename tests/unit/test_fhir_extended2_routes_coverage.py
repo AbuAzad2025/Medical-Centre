@@ -294,50 +294,51 @@ def _invoice(db, tenant_id, **kwargs):
     return _save(db, invoice)
 
 
-def test_invoice_with_rows_currently_broken(fhir_admin, db):
-    """Sentinel for the known bug: Invoice has no ``patient_id`` column.
+def _visit(db, tenant_id, patient_id):
+    from models.visit import Visit
 
-    The route builds ``subject`` with ``i.patient_id`` (line 278) for every row,
-    so any invoice raises AttributeError and the error handler answers 500.
-    """
-    _invoice(db, fhir_admin.tenant.id)
+    return _save(db, Visit(tenant_id=tenant_id, patient_id=patient_id, status='OPEN'))
+
+
+def test_invoice_with_rows(fhir_admin, db):
+    invoice = _invoice(db, fhir_admin.tenant.id)
     resp = fhir_admin.client.get(f'{FHIR}/Invoice', headers={'Accept': 'application/json'})
-    assert resp.status_code == 500
+    assert resp.status_code == 200
     body = resp.get_json()
-    assert body['success'] is False
+    assert str(invoice.id) in [e['resource']['id'] for e in body.get('entry', [])]
 
 
-def test_invoice_patient_filter_currently_broken(fhir_admin, db):
-    """Sentinel for the known bug in the patient filter branch.
-
-    ``Invoice`` has no ``patient_id`` column, so ``Invoice.patient_id`` raises
-    AttributeError. Expected once fixed: a filtered Bundle.
-    """
-    _invoice(db, fhir_admin.tenant.id)
+def test_invoice_patient_filter(fhir_admin, db):
+    patient = _patient(db, fhir_admin.tenant.id)
+    visit = _visit(db, fhir_admin.tenant.id, patient.id)
+    invoice = _invoice(db, fhir_admin.tenant.id, visit_id=visit.id)
     resp = fhir_admin.client.get(
-        f'{FHIR}/Invoice?patient=1', headers={'Accept': 'application/json'}
+        f'{FHIR}/Invoice?patient={patient.id}', headers={'Accept': 'application/json'}
     )
-    assert resp.status_code == 500
+    assert resp.status_code == 200
+    entry = next(
+        e for e in resp.get_json().get('entry', []) if e['resource']['id'] == str(invoice.id)
+    )
+    assert entry['resource']['subject']['reference'] == f'Patient/{patient.id}'
 
 
-def test_claim_with_rows_currently_broken(fhir_admin, db):
-    """Sentinel for the same Invoice.patient_id bug in the Claim route.
-
-    The route builds ``patient`` with ``c.patient_id`` (line 307) for every row,
-    so any claim raises AttributeError and the error handler answers 500.
-    """
-    _invoice(db, fhir_admin.tenant.id)
+def test_claim_with_rows(fhir_admin, db):
+    invoice = _invoice(db, fhir_admin.tenant.id)
     resp = fhir_admin.client.get(f'{FHIR}/Claim', headers={'Accept': 'application/json'})
-    assert resp.status_code == 500
+    assert resp.status_code == 200
     body = resp.get_json()
-    assert body['success'] is False
+    assert str(invoice.id) in [e['resource']['id'] for e in body.get('entry', [])]
 
 
-def test_claim_patient_filter_currently_broken(fhir_admin, db):
-    """Sentinel for the same Invoice.patient_id bug in the Claim route."""
-    _invoice(db, fhir_admin.tenant.id)
-    resp = fhir_admin.client.get(f'{FHIR}/Claim?patient=1', headers={'Accept': 'application/json'})
-    assert resp.status_code == 500
+def test_claim_patient_filter(fhir_admin, db):
+    patient = _patient(db, fhir_admin.tenant.id)
+    visit = _visit(db, fhir_admin.tenant.id, patient.id)
+    invoice = _invoice(db, fhir_admin.tenant.id, visit_id=visit.id)
+    resp = fhir_admin.client.get(
+        f'{FHIR}/Claim?patient={patient.id}', headers={'Accept': 'application/json'}
+    )
+    assert resp.status_code == 200
+    assert str(invoice.id) in [e['resource']['id'] for e in resp.get_json().get('entry', [])]
 
 
 def test_charge_item_with_rows(fhir_admin, db):

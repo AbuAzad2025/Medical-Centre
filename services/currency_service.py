@@ -205,15 +205,44 @@ class CurrencyConverter:
 
     @classmethod
     def get_missing_pairs(cls, base_currency='ILS'):
-        """الأزواج التي لا يوجد لها سعر"""
-        from models.exchange_rate import CurrencySettings
+        """الأزواج التي لا يوجد لها سعر.
 
-        codes = list(CurrencySettings.SUPPORTED_CURRENCIES.keys())
+        Resolved from one query over the active rates (the per-pair helper ran
+        three queries per currency), keeping get_rate's priority: manual, then a
+        fresh API rate, then the inverse pair.
+        """
+        from datetime import UTC, datetime, timedelta
+
+        from models.exchange_rate import CurrencySettings, ExchangeRate
+
+        codes = [c for c in CurrencySettings.SUPPORTED_CURRENCIES if c != base_currency]
+        rates = (
+            db.session.execute(
+                select(ExchangeRate)
+                .filter(ExchangeRate.is_active)
+                .order_by(ExchangeRate.effective_date.desc())
+            )
+            .scalars()
+            .all()
+        )
+        cutoff = datetime.now(UTC) - timedelta(hours=24)
+        manual, api, inverse = {}, {}, {}
+        for rate in rates:
+            pair = (rate.from_currency, rate.to_currency)
+            if rate.source == 'MANUAL':
+                manual.setdefault(pair, rate)
+            elif rate.source == 'API':
+                effective = rate.effective_date
+                if effective is not None and effective.tzinfo is None:
+                    effective = effective.replace(tzinfo=UTC)
+                if effective is not None and effective >= cutoff:
+                    api.setdefault(pair, rate)
+            inverse.setdefault((rate.to_currency, rate.from_currency), rate)
+
         missing = []
-        for c in codes:
-            if c == base_currency:
+        for code in codes:
+            pair = (base_currency, code)
+            if pair in manual or pair in api or (code, base_currency) in inverse:
                 continue
-            rate = cls.get_rate(base_currency, c)
-            if rate is None:
-                missing.append((base_currency, c))
+            missing.append(pair)
         return missing

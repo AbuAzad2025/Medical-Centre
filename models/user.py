@@ -71,18 +71,18 @@ class User(TenantMixin, UserMixin, db.Model):
         'Department',
         foreign_keys='Department.head_doctor_id',
         back_populates='head_doctor',
-        lazy='selectin',
+        lazy='select',
     )
 
     doctor_visits = db.relationship(
-        'Visit', foreign_keys='Visit.doctor_id', back_populates='doctor', lazy='selectin'
+        'Visit', foreign_keys='Visit.doctor_id', back_populates='doctor', lazy='select'
     )
 
     doctor_appointments = db.relationship(
         'Appointment',
         foreign_keys='Appointment.doctor_id',
         back_populates='doctor',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات التدقيق
@@ -94,14 +94,15 @@ class User(TenantMixin, UserMixin, db.Model):
     # the identifier stays in the row as the historical fact it is.
     audit_trails = db.relationship(
         'AuditTrail',
+        primaryjoin='User.id == AuditTrail.user_id',
         foreign_keys='AuditTrail.user_id',
-        lazy='selectin',
+        lazy='select',
         viewonly=True,
     )
 
     # علاقات سجلات النظام
     system_logs = db.relationship(
-        'SystemLog', foreign_keys='SystemLog.user_id', back_populates='user', lazy='selectin'
+        'SystemLog', foreign_keys='SystemLog.user_id', back_populates='user', lazy='select'
     )
 
     # علاقات أحداث الأمان
@@ -109,7 +110,7 @@ class User(TenantMixin, UserMixin, db.Model):
         'SecurityEvent',
         foreign_keys='SecurityEvent.user_id',
         back_populates='user',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات أحداث الأمان المحلولة
@@ -117,7 +118,7 @@ class User(TenantMixin, UserMixin, db.Model):
         'SecurityEvent',
         foreign_keys='SecurityEvent.resolved_by',
         back_populates='resolver',
-        lazy='selectin',
+        lazy='select',
     )
 
     # الإشعارات
@@ -125,14 +126,14 @@ class User(TenantMixin, UserMixin, db.Model):
         'Notification',
         foreign_keys='Notification.recipient_id',
         back_populates='recipient',
-        lazy='selectin',
+        lazy='select',
     )
 
     sent_notifications = db.relationship(
         'Notification',
         foreign_keys='Notification.sender_id',
         back_populates='sender',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات إعدادات النظام
@@ -140,26 +141,26 @@ class User(TenantMixin, UserMixin, db.Model):
         'SystemConfig',
         foreign_keys='SystemConfig.created_by',
         back_populates='creator',
-        lazy='selectin',
+        lazy='select',
     )
 
     updated_system_configs = db.relationship(
         'SystemConfig',
         foreign_keys='SystemConfig.updated_by',
         back_populates='updater',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات النسخ الاحتياطي
     created_backups = db.relationship(
-        'Backup', foreign_keys='Backup.created_by', back_populates='creator', lazy='selectin'
+        'Backup', foreign_keys='Backup.created_by', back_populates='creator', lazy='select'
     )
 
     restored_backups = db.relationship(
         'Backup',
         foreign_keys='Backup.last_restore_by',
         back_populates='last_restore_user',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات نظام الصلاحيات
@@ -167,25 +168,25 @@ class User(TenantMixin, UserMixin, db.Model):
         'UserPermission',
         foreign_keys='UserPermission.user_id',
         back_populates='user',
-        lazy='selectin',
+        lazy='select',
     )
 
     granted_permissions = db.relationship(
         'UserPermission',
         foreign_keys='UserPermission.granted_by',
         back_populates='granter',
-        lazy='selectin',
+        lazy='select',
     )
 
     granted_role_permissions = db.relationship(
         'RolePermission',
         foreign_keys='RolePermission.granted_by',
         back_populates='granter',
-        lazy='selectin',
+        lazy='select',
     )
 
     audit_logs = db.relationship(
-        'AuditLog', foreign_keys='AuditLog.user_id', back_populates='user', lazy='selectin'
+        'AuditLog', foreign_keys='AuditLog.user_id', back_populates='user', lazy='select'
     )
 
     # علاقة التسعير للأطباء
@@ -193,7 +194,7 @@ class User(TenantMixin, UserMixin, db.Model):
         'DoctorPricing',
         foreign_keys='DoctorPricing.doctor_id',
         back_populates='doctor',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات إدارة الملفات
@@ -201,95 +202,95 @@ class User(TenantMixin, UserMixin, db.Model):
         'FileUpload',
         foreign_keys='FileUpload.uploaded_by',
         back_populates='uploader',
-        lazy='selectin',
+        lazy='select',
     )
     file_permissions = db.relationship(
         'FilePermission',
         foreign_keys='FilePermission.user_id',
         back_populates='user',
-        lazy='selectin',
+        lazy='select',
     )
     granted_file_permissions = db.relationship(
         'FilePermission',
         foreign_keys='FilePermission.granted_by',
         back_populates='granter',
-        lazy='selectin',
+        lazy='select',
     )
     created_file_categories = db.relationship(
         'FileCategory',
         foreign_keys='FileCategory.created_by',
         back_populates='creator',
-        lazy='selectin',
+        lazy='select',
     )
 
     # علاقات إدارة المهام والمشاريع
     assigned_tasks = db.relationship(
-        'Task', foreign_keys='Task.assigned_to', back_populates='assignee', lazy='selectin'
+        'Task', foreign_keys='Task.assigned_to', back_populates='assignee', lazy='select'
     )
     created_tasks = db.relationship(
-        'Task', foreign_keys='Task.assigned_by', back_populates='assigner', lazy='selectin'
+        'Task', foreign_keys='Task.assigned_by', back_populates='assigner', lazy='select'
     )
     task_comments = db.relationship(
-        'TaskComment', foreign_keys='TaskComment.user_id', back_populates='user', lazy='selectin'
+        'TaskComment', foreign_keys='TaskComment.user_id', back_populates='user', lazy='select'
     )
     task_attachments = db.relationship(
         'TaskAttachment',
         foreign_keys='TaskAttachment.attached_by',
         back_populates='attacher',
-        lazy='selectin',
+        lazy='select',
     )
     managed_projects = db.relationship(
-        'Project', foreign_keys='Project.project_manager', back_populates='manager', lazy='selectin'
+        'Project', foreign_keys='Project.project_manager', back_populates='manager', lazy='select'
     )
     created_projects = db.relationship(
-        'Project', foreign_keys='Project.created_by', back_populates='creator', lazy='selectin'
+        'Project', foreign_keys='Project.created_by', back_populates='creator', lazy='select'
     )
     project_tasks = db.relationship(
-        'ProjectTask', foreign_keys='ProjectTask.added_by', back_populates='adder', lazy='selectin'
+        'ProjectTask', foreign_keys='ProjectTask.added_by', back_populates='adder', lazy='select'
     )
     project_memberships = db.relationship(
         'ProjectMember',
         foreign_keys='ProjectMember.user_id',
         back_populates='user',
-        lazy='selectin',
+        lazy='select',
     )
     added_project_members = db.relationship(
         'ProjectMember',
         foreign_keys='ProjectMember.added_by',
         back_populates='adder',
-        lazy='selectin',
+        lazy='select',
     )
 
     # Extended relationships (moved from dead code inside get_id())
     schedules = db.relationship(
-        'StaffWorkSchedule', back_populates='user', cascade='all, delete-orphan', lazy='selectin'
+        'StaffWorkSchedule', back_populates='user', cascade='all, delete-orphan', lazy='select'
     )
     absences = db.relationship(
-        'StaffAbsence', back_populates='user', cascade='all, delete-orphan', lazy='selectin'
+        'StaffAbsence', back_populates='user', cascade='all, delete-orphan', lazy='select'
     )
     prescriptions = db.relationship(
         'Prescription',
         back_populates='doctor',
         foreign_keys='Prescription.doctor_id',
-        lazy='selectin',
+        lazy='select',
     )
     signed_medical_reports = db.relationship(
         'MedicalReport',
         back_populates='signer',
         foreign_keys='MedicalReport.signed_by',
-        lazy='selectin',
+        lazy='select',
     )
-    digital_signatures = db.relationship('DigitalSignature', back_populates='user', lazy='selectin')
-    session_logs = db.relationship('SessionLog', back_populates='user', lazy='selectin')
-    nurse_profile = db.relationship('Nurse', back_populates='user', lazy='selectin')
+    digital_signatures = db.relationship('DigitalSignature', back_populates='user', lazy='select')
+    session_logs = db.relationship('SessionLog', back_populates='user', lazy='select')
+    nurse_profile = db.relationship('Nurse', back_populates='user', lazy='select')
     sent_whatsapp_messages = db.relationship(
-        'WhatsAppMessage', back_populates='sent_by_user', lazy='selectin'
+        'WhatsAppMessage', back_populates='sent_by_user', lazy='select'
     )
     workflow_transfers = db.relationship(
-        'WorkflowTransfer', back_populates='transferred_by_user', lazy='selectin'
+        'WorkflowTransfer', back_populates='transferred_by_user', lazy='select'
     )
     workflow_events = db.relationship(
-        'VisitWorkflowEvent', back_populates='performer', lazy='selectin'
+        'VisitWorkflowEvent', back_populates='performer', lazy='select'
     )
 
     def set_password(self, password: str, **kwargs) -> None:

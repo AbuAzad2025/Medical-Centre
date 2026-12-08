@@ -47,7 +47,7 @@ def _create_tenant(slug: str | None = None) -> Tenant:
             name=f'MC-005 Tenant {slug}',
             contact_email='mc005@test.local',
             status='ACTIVE',
-            product_profile_code='multi_department_center',
+            product_profile_code='hospital',
         )
         db.session.add(t)
         db.session.flush()

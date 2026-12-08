@@ -2,17 +2,17 @@
 {% block title %}{{ _('صحة المجتمع') }}{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-4">{{ _(_('لوحة صحة المجتمع')) }}</h2>
+  <h2 class="mb-4">{{ _('لوحة صحة المجتمع') }}</h2>
   <div class="row g-3 mb-4">
-    <div class="col-md-4"><div class="card p-3 text-center"><h5>{{ indicators|length }}</h5><span class="text-muted">{{ _(_('المؤشرات')) }}</span></div></div>
-    <div class="col-md-4"><div class="card p-3 text-center"><h5>{{ quality_measures|length }}</h5><span class="text-muted">{{ _(_('مقاييس الجودة')) }}</span></div></div>
+    <div class="col-md-4"><div class="card p-3 text-center"><h5>{{ indicators|length }}</h5><span class="text-muted">{{ _('المؤشرات') }}</span></div></div>
+    <div class="col-md-4"><div class="card p-3 text-center"><h5>{{ quality_measures|length }}</h5><span class="text-muted">{{ _('مقاييس الجودة') }}</span></div></div>
   </div>
   <div class="card">
-    <div class="card-header">{{ _(_('مقاييس الجودة')) }}</div>
+    <div class="card-header">{{ _('مقاييس الجودة') }}</div>
     <div class="card-body">
       <div class="table-responsive">
       <table class="table table-hover">
-        <thead><tr><th>{{ _(_('الكود')) }}</th><th>{{ _(_('المقياس')) }}</th><th>{{ _(_('الهدف')) }}</th><th>{{ _(_('القيمة الحالية')) }}</th><th>{{ _(_('النوع')) }}</th></tr></thead>
+        <thead><tr><th>{{ _('الكود') }}</th><th>{{ _('المقياس') }}</th><th>{{ _('الهدف') }}</th><th>{{ _('القيمة الحالية') }}</th><th>{{ _('النوع') }}</th></tr></thead>
         <tbody>
         {% for m in quality_measures %}
           <tr>
@@ -23,7 +23,7 @@
             <td><span class="badge bg-info">{{ m.measure_type }}</span></td>
           </tr>
         {% else %}
-          <tr><td colspan="5" class="text-muted text-center">{{ _(_('لا يوجد مقاييس')) }}</td></tr>
+          <tr><td colspan="5" class="text-muted text-center">{{ _('لا يوجد مقاييس') }}</td></tr>
         {% endfor %}
         </tbody>
       </table>

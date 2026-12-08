@@ -50,7 +50,6 @@ class ModulePermission(TenantMixin, db.Model):
             "module_name IN ('reception', 'doctor', 'lab', 'radiology', 'emergency', 'accounting', 'admin', 'manager', 'pharmacy', 'billing', 'nursing', 'appointments', 'inventory', 'portal', 'dicom', 'ai_imaging')",
             name='chk_module_name',
         ),
-        Index('idx_module_permission_role', 'role_id'),
         Index('idx_module_permission_module', 'module_name'),
         Index('idx_module_permission_created', 'created_at'),
     )
@@ -114,11 +113,7 @@ class DepartmentPermission(TenantMixin, db.Model):
     )
 
     # Constraints and Indexes
-    __table_args__ = (
-        Index('idx_department_permission_role', 'role_id'),
-        Index('idx_department_permission_department', 'department_id'),
-        Index('idx_department_permission_created', 'created_at'),
-    )
+    __table_args__ = (Index('idx_department_permission_created', 'created_at'),)
 
     # العلاقات
     role = db.relationship('Role', back_populates='department_permissions', lazy='selectin')

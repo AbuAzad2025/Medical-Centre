@@ -31,7 +31,7 @@ def isolated_tenant(app, db):
             name=f'Isolated {slug}',
             contact_email=f'{slug}@test.local',
             status='ACTIVE',
-            product_profile_code='multi_department_center',
+            product_profile_code='hospital',
         )
         _db.session.add(t)
         _db.session.flush()

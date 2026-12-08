@@ -9,23 +9,8 @@ the generators are in `tools/reports/`.
 | measure | current | detail |
 |---|---|---|
 | Backend Python statements | not measured here | `docs/reports/backend-coverage.md` |
-| Frontend JavaScript statements | 28.7% | `docs/reports/frontend-coverage.md` — narrow measurement, see that file |
-| State-changing routes reached by the scenario matrix | 95.2% | `docs/scenarios/generated/README.md` |
-
-## Frontend — biggest gaps (by statement coverage)
-
-| script | covered/total | percent |
-|---|---|---|
-| `D:/recovers/data/medical/static/js/pages/super_admin/system_config.js` | 0/139 | 0.0% |
-| `D:/recovers/data/medical/static/js/pages/super_admin/queue_settings.js` | 0/92 | 0.0% |
-| `D:/recovers/data/medical/static/js/pages/booking/create.js` | 0/83 | 0.0% |
-| `D:/recovers/data/medical/static/js/components/pos-charge.js` | 0/62 | 0.0% |
-| `D:/recovers/data/medical/static/js/pages/kiosk/check_in.js` | 0/46 | 0.0% |
-| `D:/recovers/data/medical/static/js/login.js` | 0/44 | 0.0% |
-| `D:/recovers/data/medical/static/js/pages/super_admin/system_maintenance.js` | 0/41 | 0.0% |
-| `D:/recovers/data/medical/static/js/pages/super_admin/department_staff.js` | 0/37 | 0.0% |
-| `D:/recovers/data/medical/static/js/form-stepper.js` | 0/34 | 0.0% |
-| `D:/recovers/data/medical/static/js/app.js` | 0/33 | 0.0% |
+| Frontend JavaScript statements | not measured here | `docs/reports/frontend-coverage.md` — narrow measurement, see that file |
+| State-changing routes reached by the scenario matrix | 89.8% | `docs/scenarios/generated/README.md` |
 
 ## Frontend-Backend Template Matching
 
@@ -41,26 +26,26 @@ See `docs/reports/frontend-backend-matching.md` for detailed cross-reference.
 
 | measure | count |
 |---|---|
-| generated | 2,575 |
+| generated | 2,634 |
 | hand-written and audited | 40 |
-| total | 2,618 |
+| total | 2,674 |
 | templates | 267 |
 | code-derived axes | 84 |
-| state-changing routes reached | 358/394 |
+| state-changing routes reached | 362/403 |
 
 Families:
 
 | family | scenarios |
 |---|---|
-| `clinical` | 1,178 |
+| `clinical` | 1,181 |
 | `financial` | 508 |
-| `platform` | 485 |
+| `platform` | 541 |
 | `rbac` | 404 |
 
 ## Why scenario count and coverage are different numbers
 
-The matrix holds 2,618 scenarios and reaches
-95.2% of the state-changing routes. Those two numbers are
+The matrix holds 2,674 scenarios and reaches
+89.8% of the state-changing routes. Those two numbers are
 not supposed to track each other, and the difference is deliberate: scenarios
 multiply over a dimension, so a journey with a genuine five-value state
 machine yields five scenarios while still touching one route. Conversely a

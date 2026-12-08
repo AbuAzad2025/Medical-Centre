@@ -109,7 +109,7 @@ class TestBookingPaymentAmountGuard:
 
         resp = client.post(
             f'/booking/payment/{b.id}',
-            data={'amount': '999.00', 'payment_method': 'CARD'},
+            data={'amount': '999.00', 'payment_method': 'CARD', 'code': b.confirmation_code},
             headers={'Accept': 'application/json'},
         )
 
@@ -133,7 +133,7 @@ class TestBookingPaymentAmountGuard:
 
         resp = client.post(
             f'/booking/payment/{b.id}',
-            data={'amount': '50.00', 'payment_method': 'CARD'},
+            data={'amount': '50.00', 'payment_method': 'CARD', 'code': b.confirmation_code},
             headers={'Accept': 'application/json'},
         )
 
@@ -167,7 +167,7 @@ class TestBookingPaymentAmountGuard:
 
         resp = client.post(
             f'/booking/payment/{b.id}',
-            data={'amount': '75.00', 'payment_method': 'CASH'},
+            data={'amount': '75.00', 'payment_method': 'CASH', 'code': b.confirmation_code},
             headers={'Accept': 'application/json'},
         )
 

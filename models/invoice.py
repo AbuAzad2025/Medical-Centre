@@ -43,7 +43,6 @@ class Invoice(TenantMixin, db.Model):
     __table_args__ = (
         CheckConstraint('total_amount >= 0', name='chk_invoice_total_non_negative'),
         CheckConstraint('paid_amount >= 0', name='chk_invoice_paid_non_negative'),
-        Index('idx_invoice_status', 'status'),
         Index('idx_invoice_status_created', 'status', 'created_at'),
         Index('idx_invoice_visit_created', 'visit_id', 'created_at'),
         Index('idx_invoice_tenant_status', 'tenant_id', 'status'),

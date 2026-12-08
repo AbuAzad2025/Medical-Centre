@@ -144,9 +144,13 @@ class TestAuthLogin:
     def test_login_owner_mode_redirects_to_owner_dashboard(
         self, app, client, db, test_tenant, rollback_db
     ):
-        from tests.tenant_context import ensure_test_user
+        # Owner mode authenticates platform-tenant owners only (the owner
+        # dashboard is platform-wide), so the super_admin must live in the
+        # platform tenant, not in a clinic tenant.
+        from tests.tenant_context import bind_platform_tenant, ensure_test_user
 
-        user = ensure_test_user(db, test_tenant, username=_uniq('ownermode'), role='super_admin')
+        platform = bind_platform_tenant(app)
+        user = ensure_test_user(db, platform, username=_uniq('ownermode'), role='super_admin')
         resp = client.post(
             '/auth/login',
             data={'username': user.username, 'password': 'ValidPass123!', 'mode': 'owner'},

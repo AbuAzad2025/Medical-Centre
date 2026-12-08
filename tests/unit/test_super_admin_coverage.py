@@ -1650,15 +1650,20 @@ class TestBrandingRoutes:
         assert resp.get_json()['success'] is False
 
     def test_update_branding_logo_upload(self, sa_client, db):
+        from PIL import Image
+
         from models.branding import BrandingSettings
 
+        buf = io.BytesIO()
+        Image.new('RGB', (2, 2), 'red').save(buf, format='PNG')
+        buf.seek(0)
         token = _csrf_from(sa_client, '/super-admin/branding')
         resp = sa_client.post(
             '/super-admin/branding/update',
             data={
                 'csrf_token': token,
                 'organization_name': _uniq('Org'),
-                'logo_file': (io.BytesIO(b'\x89PNG\r\n\x1a\nfake'), 'logo.png'),
+                'logo_file': (buf, 'logo.png'),
             },
             content_type='multipart/form-data',
             follow_redirects=False,
@@ -1670,6 +1675,7 @@ class TestBrandingRoutes:
             .first()
         )
         assert branding.logo_path and branding.logo_path.startswith('uploads/branding/')
+        assert branding.logo_path.endswith('.png')
         written = os.path.join(
             sa_client.application.root_path, 'static', branding.logo_path.replace('/', os.sep)
         )
@@ -1678,6 +1684,30 @@ class TestBrandingRoutes:
         finally:
             if os.path.exists(written):
                 os.remove(written)
+
+    def test_update_branding_rejects_non_image_logo(self, sa_client, db):
+        """An .html (or any non-image) "logo" must never be written to static/:
+        it would be served same-origin and become stored XSS."""
+        from models.branding import BrandingSettings
+
+        token = _csrf_from(sa_client, '/super-admin/branding')
+        resp = sa_client.post(
+            '/super-admin/branding/update',
+            data={
+                'csrf_token': token,
+                'organization_name': _uniq('OrgXss'),
+                'logo_file': (io.BytesIO(b'<script>alert(1)</script>'), 'logo.html'),
+            },
+            content_type='multipart/form-data',
+            follow_redirects=False,
+        )
+        assert resp.status_code == 302
+        branding = (
+            db.session.execute(select(BrandingSettings).order_by(BrandingSettings.id.desc()))
+            .scalars()
+            .first()
+        )
+        assert not branding.logo_path, 'a non-image upload was accepted as the logo'
 
 
 # ---------------------------------------------------------------------------

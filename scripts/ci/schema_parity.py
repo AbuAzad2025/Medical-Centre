@@ -86,8 +86,6 @@ ALLOWED_ONLY_IN_ALEMBIC: frozenset[str] = frozenset(
         'patient_consents',
         'phi_audit_logs',
         'shift_handovers',
-        'snomed_concepts',
-        'snomed_relationships',
     }
 )
 # A table in the ORM metadata with no migration is *always* a missing

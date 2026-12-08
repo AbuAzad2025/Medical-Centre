@@ -2,12 +2,12 @@
 {% block title %}{{ _('سجل الجلسات') }}{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-4">{{ _(_('سجل الجلسات والدخول')) }}</h2>
+  <h2 class="mb-4">{{ _('سجل الجلسات والدخول') }}</h2>
   <div class="card">
     <div class="card-body">
       <div class="table-responsive">
       <table class="table table-hover">
-        <thead><tr><th>{{ _(_('المستخدم')) }}</th><th>IP</th><th>{{ _(_('الجهاز')) }}</th><th>{{ _(_('دخول')) }}</th><th>{{ _(_('خروج')) }}</th><th>{{ _(_('نشط')) }}</th></tr></thead>
+        <thead><tr><th>{{ _('المستخدم') }}</th><th>IP</th><th>{{ _('الجهاز') }}</th><th>{{ _('دخول') }}</th><th>{{ _('خروج') }}</th><th>{{ _('نشط') }}</th></tr></thead>
         <tbody>
         {% for s in sessions %}
           <tr>
@@ -19,7 +19,7 @@
             <td>{% if s.is_active %}<span class="badge bg-success">{{ _('نعم') }}</span>{% else %}<span class="badge bg-secondary">{{ _('لا') }}</span>{% endif %}</td>
           </tr>
         {% else %}
-          <tr><td colspan="6" class="text-muted text-center">{{ _(_('لا يوجد سجل')) }}</td></tr>
+          <tr><td colspan="6" class="text-muted text-center">{{ _('لا يوجد سجل') }}</td></tr>
         {% endfor %}
         </tbody>
       </table>

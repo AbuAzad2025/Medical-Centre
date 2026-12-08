@@ -70,7 +70,6 @@ class FileUpload(TenantMixin, db.Model):
         Index('idx_file_filename', 'filename'),
         Index('idx_file_type', 'file_type'),
         Index('idx_file_entity', 'related_entity_type', 'related_entity_id'),
-        Index('idx_file_uploader', 'uploaded_by'),
         Index('idx_file_uploaded', 'uploaded_at'),
         Index('idx_file_expires', 'expires_at'),
         Index('idx_file_storage', 'storage_backend'),
@@ -185,7 +184,6 @@ class FileCategory(TenantMixin, db.Model):
     # Constraints and Indexes
     __table_args__ = (
         CheckConstraint('max_file_size > 0', name='chk_max_file_size'),
-        Index('idx_category_name', 'name'),
         Index('idx_category_active', 'is_active'),
     )
 
@@ -263,8 +261,6 @@ class FilePermission(TenantMixin, db.Model):
 
     # Constraints and Indexes
     __table_args__ = (
-        Index('idx_file_permission_file', 'file_id'),
-        Index('idx_file_permission_user', 'user_id'),
         Index('idx_file_permission_role', 'role'),
         Index('idx_file_permission_granted', 'granted_at'),
         Index('idx_file_permission_expires', 'expires_at'),

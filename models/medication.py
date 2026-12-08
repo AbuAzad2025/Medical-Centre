@@ -214,11 +214,7 @@ class Prescription(TenantMixin, db.Model):
             name='chk_prescription_status',
         ),
         CheckConstraint('total_cost >= 0', name='chk_prescription_total_cost'),
-        Index('idx_prescription_patient', 'patient_id'),
-        Index('idx_prescription_doctor', 'doctor_id'),
-        Index('idx_prescription_visit', 'visit_id'),
         Index('idx_prescription_status', 'status'),
-        Index('idx_prescription_number', 'prescription_number'),
         Index('idx_prescription_patient_status', 'patient_id', 'status'),
     )
 
@@ -316,8 +312,6 @@ class PrescriptionItem(TenantMixin, db.Model):
         CheckConstraint('quantity > 0', name='chk_prescription_item_quantity'),
         CheckConstraint('unit_price >= 0', name='chk_prescription_item_unit_price'),
         CheckConstraint('total_price >= 0', name='chk_prescription_item_total_price'),
-        Index('idx_prescription_item_prescription', 'prescription_id'),
-        Index('idx_prescription_item_medication', 'medication_id'),
     )
 
     # العلاقات

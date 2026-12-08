@@ -1,5 +1,44 @@
 const RX_TEMPLATES = window.__M0__;
 
+export function showWarningsAndContinue(warnings, target) {
+  // Non-blocking safety warnings were computed server-side and dropped: the
+  // page used to navigate away immediately, so the prescriber never saw a
+  // moderate interaction or a duplicate-therapy notice.
+  const box = document.createElement('div');
+  box.id = 'rxWarningsBox';
+  box.className = 'alert alert-warning';
+  const title = document.createElement('p');
+  title.className = 'fw-bold mb-2';
+  title.textContent = 'تم حفظ الوصفة مع التحذيرات التالية:';
+  box.appendChild(title);
+  const list = document.createElement('ul');
+  list.className = 'mb-2';
+  warnings.forEach(function (w) {
+    const li = document.createElement('li');
+    li.textContent = w;
+    list.appendChild(li);
+  });
+  box.appendChild(list);
+  const cont = document.createElement('button');
+  cont.type = 'button';
+  cont.className = 'btn btn-warning btn-sm';
+  cont.textContent = 'متابعة';
+  cont.addEventListener('click', function () { window.location.href = target; });
+  box.appendChild(cont);
+  const anchor = document.getElementById('prescriptionError');
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor);
+  else document.body.insertBefore(box, document.body.firstChild);
+}
+
+function afterSuccessfulSave(form, data) {
+  const target = form.getAttribute('data-success-url') || window.location.href;
+  if (Array.isArray(data.warnings) && data.warnings.length) {
+    showWarningsAndContinue(data.warnings, target);
+  } else {
+    window.location.href = target;
+  }
+}
+
 export function showSafetyModal(alerts, onOverride) {
   const existing = document.getElementById('safetyOverrideModal');
   if (existing) existing.remove();
@@ -175,7 +214,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return r.json();
       })
       .then(function(data) {
-        if (data.success) { window.location.href = form.getAttribute('data-success-url') || window.location.href; }
+        if (data.success) { afterSuccessfulSave(form, data); }
         else if (data.hard_stops && data.hard_stops.length) {
           showSafetyModal(data.hard_stops, function(note) {
             fd.append('overridden', '1');
@@ -186,7 +225,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return r2.json();
               })
               .then(function(d2) {
-                if (d2.success) { window.location.href = form.getAttribute('data-success-url') || window.location.href; }
+                if (d2.success) { afterSuccessfulSave(form, d2); }
                 else { showSafetyModal([{ severity: 'warning', message: d2.message || 'خطأ غير معروف' }], function(){}); }
               })
               .catch(function() {

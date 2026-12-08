@@ -9,70 +9,70 @@
   ]) }}
 
   <div class="card shadow mb-4">
-    <div class="card-header">{{ _(_('إضافة سجل')) }}</div>
+    <div class="card-header">{{ _('إضافة سجل') }}</div>
     <div class="card-body">
       <form method="POST" class="row g-3">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="col-md-2">
-          <label class="form-label">{{ _(_('كود التحليل')) }}</label>
+          <label class="form-label">{{ _('كود التحليل') }}</label>
           <input class="form-control" name="test_code" required>
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('اسم التحليل')) }}</label>
+          <label class="form-label">{{ _('اسم التحليل') }}</label>
           <input class="form-control" name="test_name">
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ _(_('المستوى')) }}</label>
+          <label class="form-label">{{ _('المستوى') }}</label>
           <select class="form-select" name="control_level">
-            <option value="LOW">{{ _(_('منخفض')) }}</option>
-            <option value="NORMAL" selected>{{ _(_('طبيعي')) }}</option>
-            <option value="HIGH">{{ _(_('مرتفع')) }}</option>
+            <option value="LOW">{{ _('منخفض') }}</option>
+            <option value="NORMAL" selected>{{ _('طبيعي') }}</option>
+            <option value="HIGH">{{ _('مرتفع') }}</option>
           </select>
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ _(_('القراءة')) }}</label>
+          <label class="form-label">{{ _('القراءة') }}</label>
           <input class="form-control" name="measured_value" required>
         </div>
         <div class="col-md-1">
-          <label class="form-label">{{ _(_('الوحدة')) }}</label>
+          <label class="form-label">{{ _('الوحدة') }}</label>
           <input class="form-control" name="unit">
         </div>
         <div class="col-md-2">
-          <label class="form-label">{{ _(_('المدى المتوقع')) }}</label>
+          <label class="form-label">{{ _('المدى المتوقع') }}</label>
           <input class="form-control" name="expected_range">
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('النتيجة')) }}</label>
+          <label class="form-label">{{ _('النتيجة') }}</label>
           <select class="form-select" name="status">
-            <option value="PASS" selected>{{ _(_('مطابق')) }}</option>
-            <option value="FAIL">{{ _(_('غير مطابق')) }}</option>
+            <option value="PASS" selected>{{ _('مطابق') }}</option>
+            <option value="FAIL">{{ _('غير مطابق') }}</option>
           </select>
         </div>
         <div class="col-md-9">
-          <label class="form-label">{{ _(_('ملاحظات')) }}</label>
+          <label class="form-label">{{ _('ملاحظات') }}</label>
           <input class="form-control" name="notes">
         </div>
         <div class="col-12 d-flex justify-content-end">
-          <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>{{ _(_('حفظ')) }}</button>
+          <button class="btn btn-primary" type="submit"><i class="fas fa-save me-1"></i>{{ _('حفظ') }}</button>
         </div>
       </form>
     </div>
   </div>
 
   <div class="card shadow">
-    <div class="card-header">{{ _(_('السجلات')) }} ({{ entries|length }})</div>
+    <div class="card-header">{{ _('السجلات') }} ({{ entries|length }})</div>
     <div class="card-body">
       <div class="table-responsive">
         <table class="table table-striped align-middle">
           <thead>
             <tr>
-              <th>{{ _(_('التاريخ')) }}</th>
-              <th>{{ _(_('الكود')) }}</th>
-              <th>{{ _(_('الاسم')) }}</th>
-              <th>{{ _(_('المستوى')) }}</th>
-              <th>{{ _(_('القراءة')) }}</th>
-              <th>{{ _(_('المدى')) }}</th>
-              <th>{{ _(_('الحالة')) }}</th>
+              <th>{{ _('التاريخ') }}</th>
+              <th>{{ _('الكود') }}</th>
+              <th>{{ _('الاسم') }}</th>
+              <th>{{ _('المستوى') }}</th>
+              <th>{{ _('القراءة') }}</th>
+              <th>{{ _('المدى') }}</th>
+              <th>{{ _('الحالة') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -93,7 +93,7 @@
                 </td>
               </tr>
             {% else %}
-              <tr><td colspan="7" class="text-center text-muted">{{ _(_('لا توجد سجلات')) }}</td></tr>
+              <tr><td colspan="7" class="text-center text-muted">{{ _('لا توجد سجلات') }}</td></tr>
             {% endfor %}
           </tbody>
         </table>

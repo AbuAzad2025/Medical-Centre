@@ -85,7 +85,7 @@ def app():
                 name='Test Tenant',
                 contact_email='test@test.local',
                 status='ACTIVE',
-                product_profile_code='multi_department_center',
+                product_profile_code='hospital',
             )
             db.session.add(tenant)
             db.session.commit()
@@ -379,9 +379,9 @@ class TestPrescriptionHardStops:
         assert isinstance(result, Prescription)
 
     def test_skip_safety_checks_allows_override(
-        self, app, rollback_db, test_patient, test_doctor, test_medications
+        self, app, rollback_db, test_patient, test_doctor, test_medications, monkeypatch
     ):
-        """Head physician skip_safety_checks=True must allow otherwise blocked prescription."""
+        """An authorised, documented override must allow an otherwise blocked prescription."""
         amox = test_medications['amoxicillin']
         allergy = PatientAllergy(
             patient_id=test_patient.id,
@@ -391,17 +391,74 @@ class TestPrescriptionHardStops:
         db.session.add(allergy)
         db.session.commit()
 
-        ok, result = PrescriptionService.create_prescription(
-            patient_id=test_patient.id,
-            doctor_id=test_doctor.id,
-            tenant_id=1,
-            items=[
-                {'medication_id': amox.id, 'dosage': '500mg', 'quantity': 1, 'duration_days': 7}
-            ],
-            skip_safety_checks=True,
-        )
-        assert ok, 'skip_safety_checks=True should allow prescription despite allergy'
+        class _Admin:
+            is_authenticated = True
+            role = 'admin'
+            id = 999
+
+        with app.test_request_context():
+            monkeypatch.setattr('flask_login.current_user', _Admin())
+            ok, result = PrescriptionService.create_prescription(
+                patient_id=test_patient.id,
+                doctor_id=test_doctor.id,
+                tenant_id=1,
+                items=[
+                    {'medication_id': amox.id, 'dosage': '500mg', 'quantity': 1, 'duration_days': 7}
+                ],
+                skip_safety_checks=True,
+                override_reason='Documented clinical justification: false allergy record',
+            )
+        assert ok, f'skip_safety_checks for an admin with a reason should pass, got: {result}'
         assert isinstance(result, Prescription)
+
+    def test_skip_safety_checks_requires_authorised_role(
+        self, app, rollback_db, test_patient, test_doctor, test_medications, monkeypatch
+    ):
+        amox = test_medications['amoxicillin']
+
+        class _Doctor:
+            is_authenticated = True
+            role = 'doctor'
+            id = 998
+
+        with app.test_request_context():
+            monkeypatch.setattr('flask_login.current_user', _Doctor())
+            ok, result = PrescriptionService.create_prescription(
+                patient_id=test_patient.id,
+                doctor_id=test_doctor.id,
+                tenant_id=1,
+                items=[
+                    {'medication_id': amox.id, 'dosage': '500mg', 'quantity': 1, 'duration_days': 7}
+                ],
+                skip_safety_checks=True,
+                override_reason='self-service bypass',
+            )
+        assert not ok
+        assert 'authorised role' in str(result)
+
+    def test_skip_safety_checks_requires_a_reason(
+        self, app, rollback_db, test_patient, test_doctor, test_medications, monkeypatch
+    ):
+        amox = test_medications['amoxicillin']
+
+        class _Admin:
+            is_authenticated = True
+            role = 'admin'
+            id = 997
+
+        with app.test_request_context():
+            monkeypatch.setattr('flask_login.current_user', _Admin())
+            ok, result = PrescriptionService.create_prescription(
+                patient_id=test_patient.id,
+                doctor_id=test_doctor.id,
+                tenant_id=1,
+                items=[
+                    {'medication_id': amox.id, 'dosage': '500mg', 'quantity': 1, 'duration_days': 7}
+                ],
+                skip_safety_checks=True,
+            )
+        assert not ok
+        assert 'documented reason' in str(result)
 
 
 if __name__ == '__main__':

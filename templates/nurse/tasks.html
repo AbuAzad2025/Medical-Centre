@@ -10,42 +10,42 @@
   <div class="row">
     <div class="col-12">
       <div class="card shadow mb-4">
-        <div class="card-header">{{ _(_('إضافة مهمة')) }}</div>
+        <div class="card-header">{{ _('إضافة مهمة') }}</div>
         <div class="card-body">
           <form method="POST" action="{{ url_for('nurse.create_task') }}" class="row g-3">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="col-md-5">
-              <label class="form-label">{{ _(_('العنوان')) }}</label>
+              <label class="form-label">{{ _('العنوان') }}</label>
               <input class="form-control" name="title" required>
             </div>
             <div class="col-md-3">
-              <label class="form-label">{{ _(_('الزيارة (اختياري)')) }}</label>
+              <label class="form-label">{{ _('الزيارة (اختياري)') }}</label>
               <select class="form-select" name="visit_id">
-                <option value="">{{ _(_('بدون')) }}</option>
+                <option value="">{{ _('بدون') }}</option>
                 {% for v in (active_visits or []) %}
                   <option value="{{ v.id }}">#{{ v.id }} — {{ v.patient.full_name if v.patient else v.patient_id }}</option>
                 {% endfor %}
               </select>
             </div>
             <div class="col-md-2">
-              <label class="form-label">{{ _(_('الأولوية')) }}</label>
+              <label class="form-label">{{ _('الأولوية') }}</label>
               <select class="form-select" name="priority">
-                <option value="low">{{ _(_('منخفضة')) }}</option>
-                <option value="medium" selected>{{ _(_('متوسطة')) }}</option>
-                <option value="high">{{ _(_('عالية')) }}</option>
-                <option value="urgent">{{ _(_('عاجلة')) }}</option>
+                <option value="low">{{ _('منخفضة') }}</option>
+                <option value="medium" selected>{{ _('متوسطة') }}</option>
+                <option value="high">{{ _('عالية') }}</option>
+                <option value="urgent">{{ _('عاجلة') }}</option>
               </select>
             </div>
             <div class="col-md-2">
-              <label class="form-label">{{ _(_('الاستحقاق')) }}</label>
+              <label class="form-label">{{ _('الاستحقاق') }}</label>
               <input class="form-control" type="datetime-local" name="due_date">
             </div>
             <div class="col-12">
-              <label class="form-label">{{ _(_('الوصف')) }}</label>
+              <label class="form-label">{{ _('الوصف') }}</label>
               <input class="form-control" name="description">
             </div>
             <div class="col-12 d-flex justify-content-end">
-              <button class="btn btn-primary" type="submit"><i class="fas fa-plus me-1"></i>{{ _(_('إضافة')) }}</button>
+              <button class="btn btn-primary" type="submit"><i class="fas fa-plus me-1"></i>{{ _('إضافة') }}</button>
             </div>
           </form>
         </div>
@@ -53,7 +53,7 @@
 
       <div class="card shadow">
         <div class="card-header d-flex justify-content-between align-items-center">
-          <span>{{ _(_('المهام الموكلة إليك')) }}</span>
+          <span>{{ _('المهام الموكلة إليك') }}</span>
           <span class="text-muted small">({{ (tasks or [])|length }})</span>
         </div>
         <div class="card-body">
@@ -84,13 +84,13 @@
               <table class="table table-striped align-middle mb-0">
                 <thead>
                   <tr>
-                    <th>{{ _(_('العنوان')) }}</th>
-                    <th>{{ _(_('النوع')) }}</th>
-                    <th>{{ _(_('الأولوية')) }}</th>
-                    <th>{{ _(_('الحالة')) }}</th>
-                    <th>{{ _(_('الاستحقاق')) }}</th>
-                    <th>{{ _(_('تاريخ الإنشاء')) }}</th>
-                    <th class="text-end">{{ _(_('إجراءات')) }}</th>
+                    <th>{{ _('العنوان') }}</th>
+                    <th>{{ _('النوع') }}</th>
+                    <th>{{ _('الأولوية') }}</th>
+                    <th>{{ _('الحالة') }}</th>
+                    <th>{{ _('الاستحقاق') }}</th>
+                    <th>{{ _('تاريخ الإنشاء') }}</th>
+                    <th class="text-end">{{ _('إجراءات') }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -147,14 +147,14 @@
                 <div class="text-muted small">{{ _('عرض') }} {{ total }} {{ _('مهمة') }}</div>
                 <div class="btn-group">
                     <a class="btn btn-outline-secondary {% if page <= 1 %}disabled{% endif %}"
-                       href="{{ url_for('nurse.tasks', page=page-1) }}">{{ _(_('السابق')) }}</a>
+                       href="{{ url_for('nurse.tasks', page=page-1) }}">{{ _('السابق') }}</a>
                     <span class="btn btn-outline-secondary">{{ _('صفحة') }} {{ page }} {{ _('من') }} {{ pages if pages > 0 else 1 }}</span>
                     <a class="btn btn-outline-secondary {% if page >= pages %}disabled{% endif %}"
-                       href="{{ url_for('nurse.tasks', page=page+1) }}">{{ _(_('التالي')) }}</a>
+                       href="{{ url_for('nurse.tasks', page=page+1) }}">{{ _('التالي') }}</a>
                 </div>
             </div>
           {% else %}
-            <div class="text-center py-5 text-muted">{{ _(_('لا توجد مهام مخصصة لك حالياً')) }}</div>
+            <div class="text-center py-5 text-muted">{{ _('لا توجد مهام مخصصة لك حالياً') }}</div>
           {% endif %}
         </div>
       </div>

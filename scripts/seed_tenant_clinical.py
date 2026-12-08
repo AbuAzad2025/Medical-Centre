@@ -1,6 +1,6 @@
 """Seed clinical demo data for any tenant id already in the DB (idempotent).
 
-Reuses the exact same seeders as seed_23_tenants.py so the data shape is
+Reuses the exact same seeders as seed_tenants.py so the data shape is
 identical. Used to fill the platform tenant (id 1), which the package seeder
 intentionally skips because it is the platform/admin tenant.
 
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import psycopg2
 
-from scripts import seed_23_tenants as s
+from scripts import seed_tenants as s
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
 LOG = logging.getLogger('seed_tenant_clinical')

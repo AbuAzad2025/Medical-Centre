@@ -1,4 +1,4 @@
-"""Read-only UI audit of all 23 package tenants against http://localhost:8010.
+"""Read-only UI audit of every package tenant against http://localhost:8010.
 
 Methodology (same as package 1):
   * real browser login as the tenant admin through /auth/login (tenant slug selected)
@@ -35,34 +35,6 @@ SHOTS = os.path.join(AUDIT_DIR, 'all_packages_ui')
 OUT = os.path.join(AUDIT_DIR, 'all_packages_ui_audit.json')
 LOG = os.path.join(AUDIT_DIR, 'all_packages_ui_run.log')
 os.makedirs(SHOTS, exist_ok=True)
-
-# Source: scripts/audit/provision_all_packages.py (PACKAGES list) — the profile
-# selected when each package tenant was created.
-PROFILE_BY_PACKAGE = {
-    'private_doctor_clinic': 'private_doctor_clinic',
-    'doctor_clinic_reception': 'private_doctor_clinic',
-    'doctor_clinic_full': 'private_doctor_clinic',
-    'small_clinic': 'small_clinic',
-    'clinic_with_lab': 'small_clinic',
-    'clinic_with_radiology': 'small_clinic',
-    'clinic_with_lab_radiology': 'small_clinic',
-    'standalone_lab': 'standalone_lab',
-    'lab_with_reception': 'standalone_lab',
-    'standalone_radiology': 'standalone_radiology',
-    'radiology_with_reception': 'standalone_radiology',
-    'standalone_pharmacy': 'standalone_pharmacy',
-    'standalone_emergency': 'multi_department_center',
-    'walkin_clinic': 'small_clinic',
-    'urgent_care': 'multi_department_center',
-    'diagnostic_center': 'standalone_lab',
-    'community_clinic': 'multi_department_center',
-    'nursing_home': 'multi_department_center',
-    'multi_department_center': 'multi_department_center',
-    'polyclinic': 'multi_department_center',
-    'hospital': 'multi_department_center',
-    'billing_only': 'custom',
-    'custom': 'custom',
-}
 
 # First URL segment -> product module (from MODULE_REGISTRY route_prefixes and
 # inventory.json).  Used to decide whether a visible control points at a module
@@ -126,7 +98,12 @@ def log(msg: str) -> None:
 
 
 def load_json(name: str):
-    with open(os.path.join(AUDIT_DIR, name), encoding='utf-8') as fh:
+    path = os.path.join(AUDIT_DIR, name)
+    if not os.path.isfile(path):
+        raise SystemExit(
+            f'missing audit input {path} - regenerate the PAGE_AUDIT inputs before running'
+        )
+    with open(path, encoding='utf-8') as fh:
         return json.load(fh)
 
 
@@ -329,7 +306,7 @@ def main():
                 'version_id': meta['version_id'],
                 'package_slug': pkg,
                 'tenant_slug': slug,
-                'product_profile_code': PROFILE_BY_PACKAGE.get(pkg),
+                'product_profile_code': pkg,
                 'admin_username': user,
                 'enabled_modules': sorted(enabled),
                 'login': {'ok': ok, 'url': login_url.replace(BASE, ''), 'detail': login_flash},
@@ -477,7 +454,7 @@ def main():
                 'docs/PAGE_AUDIT/package_tenants.json (tenant slugs)',
                 'docs/PAGE_AUDIT/package_verification.json (enabled modules)',
                 'docs/PAGE_AUDIT/inventory.json (route per module)',
-                'scripts/audit/provision_all_packages.py (product_profile_code)',
+                'package slug (the tenant profile code)',
             ],
             'read_only': True,
         },

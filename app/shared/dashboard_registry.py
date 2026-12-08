@@ -65,7 +65,7 @@ WIDGETS: dict[str, WidgetMeta] = {
         id='cash_summary',
         title_ar='ملخص الصندوق',
         roles=('reception',),
-        modules=('billing',),
+        modules=('reception', 'billing'),
         size='sm',
         priority=1,
         template='dashboards/widgets/_cash_summary.html',
@@ -326,7 +326,7 @@ ROLE_DASHBOARD_TITLES: dict[str, str] = {
 }
 
 ROLE_LAYOUTS: dict[str, list[str]] = {
-    'reception': ['queue_live', 'visits_today', 'appointments_pending'],
+    'reception': ['queue_live', 'visits_today', 'appointments_pending', 'cash_summary'],
     'doctor': [
         'my_queue',
         'patients_waiting',
@@ -369,13 +369,11 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
     'doctor': [
         ('doctor.patient_queue', 'fa-list-ol', 'طابور المرضى'),
         ('doctor.prescriptions', 'fa-prescription', 'الروشتات'),
-        ('doctor.lab_requests', 'fa-flask', 'المختبر'),
-        ('doctor.radiology_requests', 'fa-x-ray', 'الأشعة'),
         ('inbox.dashboard', 'fa-inbox', 'صندوق العمل'),
     ],
     'lab': [
         ('lab.worklist', 'fa-vial', 'قائمة العمل'),
-        ('lab.lab_requests', 'fa-flask', 'الطلبات'),
+        ('lab.requests', 'fa-flask', 'الطلبات'),
     ],
     'emergency': [
         ('emergency.queue', 'fa-ambulance', 'الحالات'),
@@ -438,11 +436,13 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
         ('report_builder.builder', 'fa-tools', 'مصمم التقارير'),
         ('report_builder.templates_list', 'fa-file-alt', 'قوالب التقارير'),
     ],
+    # Package admins stay on billing-backed finance paths and the active
+    # clinic modules; /manager is reporting-gated and 403s without it.
     'admin': [
-        ('manager.dashboard', 'fa-chart-line', 'لوحة الإدارة'),
+        ('reception.dashboard', 'fa-user-plus', 'لوحة الاستقبال'),
         ('accountant.trial_balance', 'fa-balance-scale', 'المالية'),
-        ('manager.staff', 'fa-users', 'الطاقم'),
-        ('manager.reports_center', 'fa-chart-bar', 'التقارير'),
+        ('payment.dashboard', 'fa-credit-card', 'المدفوعات'),
+        ('reception.cash_register', 'fa-cash-register', 'الصندوق'),
         ('inbox.dashboard', 'fa-inbox', 'صندوق العمل'),
     ],
     'super_admin': [
@@ -500,8 +500,9 @@ ROLE_QUICK_ACTIONS: dict[str, list[tuple[str, str, str]]] = {
 # links declare the module from package_matrix.json explicitly. The command
 # center hides the action whenever that module is not enabled for the tenant.
 QUICK_ACTION_MODULES: dict[str, str] = {
-    'doctor.lab_requests': 'lab',
-    'doctor.radiology_requests': 'radiology',
+    'medication.pos': 'pharmacy',
+    'medication.prescriptions': 'pharmacy',
+    'lab.requests': 'lab',
     'accountant.daily_audit_report': 'billing',
     'accountant.daily_summary': 'billing',
     'accountant.debt_tracking_report': 'billing',
@@ -517,6 +518,9 @@ QUICK_ACTION_MODULES: dict[str, str] = {
     'payment.dashboard': 'billing',
     'payment.payment_history': 'billing',
     'payment.payment_reports': 'billing',
+    'accountant.trial_balance': 'billing',
+    'accountant.accounts': 'billing',
+    'accountant.journals': 'billing',
     'data_warehouse.dashboard': 'reporting',
     'pop_health.dashboard': 'reporting',
     'pop_health.disease_registry': 'reporting',

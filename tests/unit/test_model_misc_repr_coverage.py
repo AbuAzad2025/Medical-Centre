@@ -137,33 +137,6 @@ class TestQueueManagement:
         assert repr(settings) == '<QueueSettings for Unknown>'
 
 
-class TestUnifiedMixins:
-    """models/unified_mixins.py"""
-
-    def test_declared_relationships_are_built(self):
-        import warnings
-
-        from models.unified_mixins import MedicalEntityMixin
-
-        # ``declared_attr`` evaluates the relationship factory when the mixin is
-        # applied to a model. Calling the factory directly is the same call the
-        # ORM makes, so it proves the mixin produces real relationships for
-        # Patient, Visit and User rather than plain attributes.
-        with warnings.catch_warnings():
-            warnings.simplefilter('ignore')
-            relationships = {
-                name: MedicalEntityMixin.__dict__[name].fget(MedicalEntityMixin)
-                for name in ('patient', 'visit', 'doctor')
-            }
-
-        assert relationships['patient'].lazy == 'selectin'
-        assert relationships['patient'].argument == 'Patient'
-        assert relationships['visit'].lazy == 'selectin'
-        assert relationships['visit'].argument == 'Visit'
-        assert relationships['doctor'].lazy == 'selectin'
-        assert relationships['doctor'].argument == 'User'
-
-
 class TestVisit:
     """models/visit.py"""
 

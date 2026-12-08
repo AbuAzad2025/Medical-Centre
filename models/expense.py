@@ -25,7 +25,7 @@ class Expense(TenantMixin, db.Model):
     expense_date = db.Column(db.Date, nullable=False, index=True, default=date.today)
     status = db.Column(db.String(20), default='RECORDED', nullable=False, index=True)
     approved_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
 
     created_at = db.Column(

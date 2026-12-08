@@ -158,6 +158,14 @@ class TestProcessPaymentGetCoverage:
         resp = client.get(f'/payment/process/{v.id}')
         assert resp.status_code == 200
 
+    def test_get_renders_for_reception(self, app, client, db, test_tenant):
+        _login(client, db, test_tenant, 'pr_ppgreception', 'reception')
+        p = _mk_patient(db, test_tenant.id, 'ppgr')
+        v = _mk_visit(db, test_tenant.id, p.id)
+        db.session.commit()
+        resp = client.get(f'/payment/process/{v.id}')
+        assert resp.status_code == 200
+
     def test_get_404_unknown_visit(self, app, client, db, test_tenant):
         _login(client, db, test_tenant, 'pr_ppg404', 'accountant')
         resp = client.get('/payment/process/999999', follow_redirects=False)
@@ -205,6 +213,20 @@ class TestProcessPaymentArchivedCoverage:
 # ---------------------------------------------------------------------------
 # process_payment POST - validation branches
 # ---------------------------------------------------------------------------
+
+
+class TestReceptionPaymentCollection:
+    def test_reception_can_post_cash_payment(self, app, client, db, test_tenant):
+        _login(client, db, test_tenant, 'pr_recp_collect', 'reception')
+        p = _mk_patient(db, test_tenant.id, 'recpcollect')
+        v = _mk_visit(db, test_tenant.id, p.id, total='100.00')
+        db.session.commit()
+        resp = client.post(
+            f'/payment/process/{v.id}',
+            data={'payment_method': 'cash', 'paid_amount': '40'},
+            follow_redirects=False,
+        )
+        assert resp.status_code in (302, 200)
 
 
 class TestProcessPaymentValidationCoverage:

@@ -21,12 +21,12 @@ class LegacyEntitlementAdapter:
 
     @classmethod
     def _bundle_for_tenant(cls, tenant):
-        """Prefer the purchased package; fall back to the canonical profile.
+        """Prefer the purchased package; fall back to the tenant's profile.
 
-        ``product_profile_code`` stores the canonical profile (a tenant bought
-        ``doctor_clinic_reception`` but its profile may be
-        ``private_doctor_clinic``), so resolving only from it gives the wrong
-        bundle to the legacy fallback and to dashboard routing.
+        ``product_profile_code`` stores the profile the tenant was provisioned
+        with (normally a bundle slug), and it need not match the package on the
+        active subscription, so resolving only from it gives the wrong bundle
+        to the legacy fallback and to dashboard routing.
         """
         from app.core.saas.models import Package, PackageVersion, SubscriptionLine
         from app.core.tenant.models import ProductBundle, get_bundle_for_profile
@@ -54,6 +54,14 @@ class LegacyEntitlementAdapter:
             if purchased:
                 return purchased
         return get_bundle_for_profile(getattr(tenant, 'product_profile_code', None) or '')
+
+    @classmethod
+    def bundle_slug_for_tenant(cls, tenant) -> str | None:
+        """Purchased bundle slug, falling back to the canonical profile code."""
+        bundle = cls._bundle_for_tenant(tenant)
+        if bundle is not None:
+            return bundle.slug
+        return getattr(tenant, 'product_profile_code', None) or None
 
     @classmethod
     def is_entitled(cls, tenant, capability_key: str) -> bool:

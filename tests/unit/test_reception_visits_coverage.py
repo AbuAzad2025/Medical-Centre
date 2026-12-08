@@ -65,14 +65,25 @@ def _cached_encryption(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _clear_view_cache():
+def _clear_view_cache(app):
     """The /patients list route uses flask-caching with a 60s TTL; drop the
-    SimpleCache before each test so no cached page leaks between tests."""
-    from utils.caching import cache
+    SimpleCache before each test so no cached page leaks between tests.
 
-    cache.clear()
+    Clears the backends registered on the session app rather than calling
+    ``utils.caching.cache.clear()``: that module-level Cache instance is shared
+    by every Flask app in the process, and a test file that built its own app
+    leaves it bound to that app - so the clear raised KeyError depending on
+    runner order.
+    """
+    backends = list((app.extensions.get('cache') or {}).values())
+
+    def _clear():
+        for backend in backends:
+            backend.clear()
+
+    _clear()
     yield
-    cache.clear()
+    _clear()
 
 
 @pytest.fixture

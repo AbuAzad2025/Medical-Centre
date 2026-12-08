@@ -163,8 +163,6 @@ class Payment(TenantMixin, db.Model):
         Index('idx_payment_patient_date', 'patient_id', 'payment_date'),
         Index('idx_payment_visit_date', 'visit_id', 'payment_date'),
         Index('idx_payment_invoice_created', 'invoice_id', 'created_at'),
-        Index('idx_payment_status', 'status'),
-        Index('idx_payment_method', 'method'),
         Index(
             'idx_payment_idempotency',
             'tenant_id',

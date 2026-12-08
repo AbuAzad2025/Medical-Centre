@@ -19,7 +19,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-primary text-uppercase mb-1">
-                                {{ _(_('اسم المؤسسة')) }}
+                                {{ _('اسم المؤسسة') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ branding.organization_name or _('غير محدد') }}</div>
                         </div>
@@ -37,7 +37,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">
-                                {{ _(_('اللون الأساسي')) }}
+                                {{ _('اللون الأساسي') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ branding.primary_color or '#4e73df' }}</div>
                         </div>
@@ -55,7 +55,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-info text-uppercase mb-1">
-                                {{ _(_('الشعار')) }}
+                                {{ _('الشعار') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ _('محدد') if branding.logo_url else _('غير محدد') }}</div>
                         </div>
@@ -73,7 +73,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-warning text-uppercase mb-1">
-                                {{ _(_('الثيم')) }}
+                                {{ _('الثيم') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ themes|length }} ثيم</div>
                         </div>
@@ -91,13 +91,13 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('استوديو العلامة التجارية')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('استوديو العلامة التجارية') }}</h6>
                     <ul class="nav nav-pills card-header-pills" id="brandingMainTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="tab-appearance" data-bs-toggle="pill" data-bs-target="#pane-appearance" type="button" role="tab">{{ _(_('المظهر')) }}</button>
+                            <button class="nav-link active" id="tab-appearance" data-bs-toggle="pill" data-bs-target="#pane-appearance" type="button" role="tab">{{ _('المظهر') }}</button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tab-documents" data-bs-toggle="pill" data-bs-target="#pane-documents" type="button" role="tab">{{ _(_('مستندات الطباعة')) }}</button>
+                            <button class="nav-link" id="tab-documents" data-bs-toggle="pill" data-bs-target="#pane-documents" type="button" role="tab">{{ _('مستندات الطباعة') }}</button>
                         </li>
                     </ul>
                 </div>
@@ -109,14 +109,14 @@
                         <!-- Organization Information -->
                         <div class="row mb-4">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('معلومات المؤسسة')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('معلومات المؤسسة') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="organization_name" class="form-label">{{ _(_('اسم المؤسسة (عربي)')) }}</label>
+                                    <label for="organization_name" class="form-label">{{ _('اسم المؤسسة (عربي)') }}</label>
                                     <input type="text" class="form-control" id="organization_name" name="organization_name" 
                                            value="{{ branding.organization_name or '' }}" placeholder="أدخل اسم المؤسسة">
                                 </div>
@@ -140,7 +140,7 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="organization_phone" class="form-label">{{ _(_('رقم الهاتف')) }}</label>
+                                    <label for="organization_phone" class="form-label">{{ _('رقم الهاتف') }}</label>
                                     <input type="tel" class="form-control" id="organization_phone" name="organization_phone" 
                                            value="{{ branding.organization_phone or '' }}" placeholder="أدخل رقم الهاتف">
                                 </div>
@@ -174,21 +174,21 @@
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="primary_color" class="form-label">{{ _(_('اللون الأساسي')) }}</label>
+                                    <label for="primary_color" class="form-label">{{ _('اللون الأساسي') }}</label>
                                     <input type="color" class="form-control" id="primary_color" name="primary_color" 
                                            value="{{ branding.primary_color or '#4e73df' }}">
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="secondary_color" class="form-label">{{ _(_('اللون الثانوي')) }}</label>
+                                    <label for="secondary_color" class="form-label">{{ _('اللون الثانوي') }}</label>
                                     <input type="color" class="form-control" id="secondary_color" name="secondary_color" 
                                            value="{{ branding.secondary_color or '#1cc88a' }}">
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="accent_color" class="form-label">{{ _(_('لون التمييز')) }}</label>
+                                    <label for="accent_color" class="form-label">{{ _('لون التمييز') }}</label>
                                     <input type="color" class="form-control" id="accent_color" name="accent_color" 
                                            value="{{ branding.accent_color or '#f6c23e' }}">
                                 </div>
@@ -198,27 +198,27 @@
                         <!-- Logo Upload -->
                         <div class="row mb-4">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('الشعار')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('الشعار') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="logo_file" class="form-label">{{ _(_('رفع شعار جديد')) }}</label>
+                                    <label for="logo_file" class="form-label">{{ _('رفع شعار جديد') }}</label>
                                     <input type="file" class="form-control" id="logo_file" name="logo_file" 
                                            accept="image/*">
-                                    <div class="form-text">{{ _(_('الصيغ المدعومة: JPG, PNG, SVG. الحد الأقصى: 2MB')) }}</div>
+                                    <div class="form-text">{{ _('الصيغ المدعومة: JPG, PNG, SVG. الحد الأقصى: 2MB') }}</div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label class="form-label">{{ _(_('الشعار الحالي')) }}</label>
+                                    <label class="form-label">{{ _('الشعار الحالي') }}</label>
                                     <div class="logo-preview">
                                         {% if branding.logo_url %}
                                             <img src="{{ branding.logo_url }}" alt="الشعار" class="img-thumbnail" style="max-height: 100px;">
                                         {% else %}
-                                            <div class="text-muted">{{ _(_('لا يوجد شعار')) }}</div>
+                                            <div class="text-muted">{{ _('لا يوجد شعار') }}</div>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -230,7 +230,7 @@
                         <!-- Theme Selection -->
                         <div class="row mb-4">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('اختيار الثيم')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('اختيار الثيم') }}</h6>
                             </div>
                         </div>
 
@@ -250,7 +250,7 @@
                                         <p class="text-muted">{{ theme.description or _('لا يوجد وصف') }}</p>
                                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectTheme('{{ theme.id }}')">
                                             <i class="fas fa-check me-1"></i>
-                                            {{ _(_('اختيار')) }}
+                                            {{ _('اختيار') }}
                                         </button>
                                     </div>
                                 </div>
@@ -265,74 +265,74 @@
                                     <ul class="nav nav-tabs mb-3" id="docTypeTabs" role="tablist">
                                         {% if module_active('billing') or not current_tenant %}
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link active" data-doc-type="invoice" type="button">{{ _(_('فاتورة')) }}</button>
+                                            <button class="nav-link active" data-doc-type="invoice" type="button">{{ _('فاتورة') }}</button>
                                         </li>
                                         {% endif %}
                                         {% if module_active('billing') or not current_tenant %}
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-doc-type="receipt" type="button">{{ _(_('إيصال')) }}</button>
+                                            <button class="nav-link" data-doc-type="receipt" type="button">{{ _('إيصال') }}</button>
                                         </li>
                                         {% endif %}
                                         {% if module_active('doctor') or module_active('pharmacy') or not current_tenant %}
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-doc-type="prescription" type="button">{{ _(_('روشتة')) }}</button>
+                                            <button class="nav-link" data-doc-type="prescription" type="button">{{ _('روشتة') }}</button>
                                         </li>
                                         {% endif %}
                                         <li class="nav-item" role="presentation">
-                                            <button class="nav-link" data-doc-type="report" type="button">{{ _(_('تقرير طبي')) }}</button>
+                                            <button class="nav-link" data-doc-type="report" type="button">{{ _('تقرير طبي') }}</button>
                                         </li>
                                     </ul>
                                     <iframe id="printPreviewFrame" title="معاينة الترويسة"
                                             src="{{ url_for('super_admin.branding_print_preview', doc_type='invoice') }}"
                                             style="width:100%;height:280px;border:1px solid #e2e8f0;border-radius:0.35rem;background:#fff;"></iframe>
-                                    <p class="form-text mt-2">{{ _(_('تُحدَّث المعاينة بعد الحفظ. الترويسة الفارغة تستخدم القالب الافتراضي.')) }}</p>
+                                    <p class="form-text mt-2">{{ _('تُحدَّث المعاينة بعد الحفظ. الترويسة الفارغة تستخدم القالب الافتراضي.') }}</p>
                                 </div>
                                 <div class="col-lg-5">
                                     <div class="doc-fields" data-doc="invoice">
-                                        <h6 class="text-primary mb-3">{{ _(_('فاتورة')) }}</h6>
+                                        <h6 class="text-primary mb-3">{{ _('فاتورة') }}</h6>
                                         <div class="mb-3">
-                                            <label for="tax_number" class="form-label">{{ _(_('الرقم الضريبي')) }}</label>
+                                            <label for="tax_number" class="form-label">{{ _('الرقم الضريبي') }}</label>
                                             <input type="text" class="form-control" id="tax_number" name="tax_number" value="{{ branding.tax_number or '' }}">
                                         </div>
                                         <div class="mb-3">
-                                            <label for="license_number" class="form-label">{{ _(_('رقم الترخيص')) }}</label>
+                                            <label for="license_number" class="form-label">{{ _('رقم الترخيص') }}</label>
                                             <input type="text" class="form-control" id="license_number" name="license_number" value="{{ branding.license_number or '' }}">
                                         </div>
                                         <div class="mb-3">
-                                            <label for="invoice_header_html" class="form-label">{{ _(_('ترويسة الفاتورة (HTML)')) }}</label>
+                                            <label for="invoice_header_html" class="form-label">{{ _('ترويسة الفاتورة (HTML)') }}</label>
                                             <textarea class="form-control" id="invoice_header_html" name="invoice_header_html" rows="3">{{ branding.invoice_header_html or '' }}</textarea>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="invoice_footer_html" class="form-label">{{ _(_('تذييل الفاتورة (HTML)')) }}</label>
+                                            <label for="invoice_footer_html" class="form-label">{{ _('تذييل الفاتورة (HTML)') }}</label>
                                             <textarea class="form-control" id="invoice_footer_html" name="invoice_footer_html" rows="3">{{ branding.invoice_footer_html or '' }}</textarea>
                                         </div>
                                     </div>
                                     <div class="doc-fields d-none" data-doc="receipt">
-                                        <h6 class="text-primary mb-3">{{ _(_('إيصال')) }}</h6>
+                                        <h6 class="text-primary mb-3">{{ _('إيصال') }}</h6>
                                         <div class="mb-3">
-                                            <label for="receipt_header_html" class="form-label">{{ _(_('ترويسة الإيصال (HTML)')) }}</label>
+                                            <label for="receipt_header_html" class="form-label">{{ _('ترويسة الإيصال (HTML)') }}</label>
                                             <textarea class="form-control" id="receipt_header_html" name="receipt_header_html" rows="4">{{ branding.receipt_header_html or '' }}</textarea>
                                         </div>
                                     </div>
                                     <div class="doc-fields d-none" data-doc="prescription">
-                                        <h6 class="text-primary mb-3">{{ _(_('روشتة')) }}</h6>
+                                        <h6 class="text-primary mb-3">{{ _('روشتة') }}</h6>
                                         <div class="mb-3">
-                                            <label for="prescription_header_html" class="form-label">{{ _(_('ترويسة الروشتة (HTML)')) }}</label>
+                                            <label for="prescription_header_html" class="form-label">{{ _('ترويسة الروشتة (HTML)') }}</label>
                                             <textarea class="form-control" id="prescription_header_html" name="prescription_header_html" rows="3">{{ branding.prescription_header_html or '' }}</textarea>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="prescription_footer_html" class="form-label">{{ _(_('تذييل الروشتة (HTML)')) }}</label>
+                                            <label for="prescription_footer_html" class="form-label">{{ _('تذييل الروشتة (HTML)') }}</label>
                                             <textarea class="form-control" id="prescription_footer_html" name="prescription_footer_html" rows="3">{{ branding.prescription_footer_html or '' }}</textarea>
                                         </div>
                                     </div>
                                     <div class="doc-fields d-none" data-doc="report">
-                                        <h6 class="text-primary mb-3">{{ _(_('تقرير طبي')) }}</h6>
+                                        <h6 class="text-primary mb-3">{{ _('تقرير طبي') }}</h6>
                                         <div class="mb-3">
-                                            <label for="report_header_html" class="form-label">{{ _(_('ترويسة التقارير (HTML)')) }}</label>
+                                            <label for="report_header_html" class="form-label">{{ _('ترويسة التقارير (HTML)') }}</label>
                                             <textarea class="form-control" id="report_header_html" name="report_header_html" rows="3">{{ branding.report_header_html or '' }}</textarea>
                                         </div>
                                         <div class="mb-3">
-                                            <label for="report_footer_html" class="form-label">{{ _(_('تذييل التقارير (HTML)')) }}</label>
+                                            <label for="report_footer_html" class="form-label">{{ _('تذييل التقارير (HTML)') }}</label>
                                             <textarea class="form-control" id="report_footer_html" name="report_footer_html" rows="3">{{ branding.report_footer_html or '' }}</textarea>
                                         </div>
                                     </div>
@@ -346,7 +346,7 @@
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">
                                     <i class="fas fa-save me-2"></i>
-                                    {{ _(_('حفظ إعدادات العلامة التجارية')) }}
+                                    {{ _('حفظ إعدادات العلامة التجارية') }}
                                 </button>
                             </div>
                         </div>
@@ -361,13 +361,13 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('معاينة التغييرات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('معاينة التغييرات') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
                             <div class="preview-item">
-                                <h6>{{ _(_('معاينة الألوان')) }}</h6>
+                                <h6>{{ _('معاينة الألوان') }}</h6>
                                 <div class="color-preview">
                                     <div class="color-box" id="primary-preview" style="background-color: {{ branding.primary_color or '#4e73df' }};"></div>
                                     <div class="color-box" id="secondary-preview" style="background-color: {{ branding.secondary_color or '#1cc88a' }};"></div>
@@ -377,12 +377,12 @@
                         </div>
                         <div class="col-md-6">
                             <div class="preview-item">
-                                <h6>{{ _(_('معاينة الشعار')) }}</h6>
+                                <h6>{{ _('معاينة الشعار') }}</h6>
                                 <div class="logo-preview-large">
                                     {% if branding.logo_url %}
                                         <img src="{{ branding.logo_url }}" alt="الشعار" class="img-fluid" style="max-height: 100px;">
                                     {% else %}
-                                        <div class="text-muted">{{ _(_('لا يوجد شعار')) }}</div>
+                                        <div class="text-muted">{{ _('لا يوجد شعار') }}</div>
                                     {% endif %}
                                 </div>
                             </div>

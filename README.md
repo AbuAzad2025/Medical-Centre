@@ -67,33 +67,21 @@
 
 ---
 
-## نظام الحزم (23 باقة في `product_bundles`)
+## نظام الحزم (11 باقة في `product_bundles`)
 
 | الحزمة | الوحدات النشطة | الوصف المختصر |
 |---------|----------------|---------------|
-| `private_doctor_clinic` | doctor, billing, appointments | طبيب منفرد بعيادة خاصة |
-| `doctor_clinic_reception` | reception, doctor, billing, appointments | طبيب باستقبال ومواعيد |
-| `small_clinic` | reception, doctor, billing, appointments | عيادة صغيرة |
-| `doctor_clinic_full` | reception, doctor, billing, lab, radiology, appointments, pharmacy, reporting | عيادة طبيب متكاملة |
-| `clinic_with_lab` | reception, doctor, lab, billing, appointments | عيادة مع مختبر |
-| `clinic_with_radiology` | reception, doctor, radiology, billing, appointments | عيادة مع أشعة |
-| `clinic_with_lab_radiology` | reception, doctor, lab, radiology, billing, appointments | عيادة مع مختبر وأشعة |
-| `standalone_lab` | lab, billing, reporting | مختبر مستقل |
-| `lab_with_reception` | reception, lab, billing, appointments, reporting | مختبر مع استقبال |
-| `standalone_radiology` | radiology, billing, reporting | مركز أشعة مستقل |
-| `radiology_with_reception` | reception, radiology, billing, appointments, reporting | أشعة مع استقبال |
+| `private_doctor_clinic` | doctor, billing, appointments | عيادة طبيب خاص |
+| `doctor_clinic_reception` | reception, doctor, billing, appointments | عيادة طبيب باستقبال |
+| `clinic_with_lab_radiology` | reception, doctor, lab, radiology, billing, appointments | عيادة شاملة تشخيصية (مختبر وأشعة) |
+| `doctor_clinic_full` | reception, doctor, lab, radiology, pharmacy, inventory, billing, appointments, reporting | عيادة متكاملة (مختبر وأشعة وصيدلية وتقارير) |
+| `standalone_lab` | reception, lab, billing, appointments, reporting | مختبر مستقل |
+| `standalone_radiology` | reception, radiology, billing, appointments, reporting | مركز أشعة مستقل |
 | `standalone_pharmacy` | pharmacy, inventory, billing | صيدلية مستقلة |
-| `standalone_emergency` | reception, emergency, doctor, nursing, billing | طوارئ مستقلة |
-| `walkin_clinic` | reception, doctor, billing, pharmacy | عيادة بدون مواعيد |
-| `urgent_care` | reception, doctor, emergency, nursing, billing, lab, radiology, pharmacy | مركز إسعاف وعناية عاجلة |
-| `diagnostic_center` | reception, lab, radiology, billing, reporting | مركز تشخيص (مختبر + أشعة) |
-| `community_clinic` | reception, doctor, nursing, billing, appointments, lab, pharmacy, reporting | مركز صحي مجتمعي |
-| `nursing_home` | reception, nursing, doctor, appointments, pharmacy, inventory | دار رعاية تمريضية |
-| `multi_department_center` | 11 وحدة (كل شيء ما عدا portal/ai_imaging/integration/intake) | مركز طبي متعدد الأقسام |
-| `polyclinic` | 12 وحدة (+ portal) | مجمع عيادات مع بوابة مرضى |
+| `standalone_diagnostics` | reception, lab, radiology, billing, appointments, reporting | التشخيصات المستقلة |
+| `polyclinic` | 12 وحدة | مجمع عيادات / مركز طبي |
 | `hospital` | 14 وحدة (شاملة ai_imaging, integration) | مستشفى كامل |
-| `billing_only` | billing, appointments | فوترة ومواعيد فقط |
-| `custom` | billing, reporting (قاعدة مضمّنة) | حسب الطلب |
+| `custom` | billing, reporting (قاعدة مضمّنة) | حزمة مخصصة — للمالك فقط |
 
 ---
 

@@ -170,7 +170,6 @@ class BackupLog(TenantMixin, db.Model):
         CheckConstraint(
             "log_type IN ('info', 'warning', 'error', 'success', 'debug')", name='chk_log_type'
         ),
-        Index('idx_backup_log_backup', 'backup_id'),
         Index('idx_backup_log_type', 'log_type'),
         Index('idx_backup_log_created', 'created_at'),
     )

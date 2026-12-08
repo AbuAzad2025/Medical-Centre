@@ -10,22 +10,22 @@
       <div class="row">
         <div class="col-md-3 text-center">
           <div class="h3">{{ snapshot.visits or 0 }}</div>
-          <div class="text-muted">{{ _(_('الزيارات')) }}</div>
+          <div class="text-muted">{{ _('الزيارات') }}</div>
         </div>
         <div class="col-md-3 text-center">
           <div class="h3">{{ snapshot.appointments or 0 }}</div>
-          <div class="text-muted">{{ _(_('المواعيد')) }}</div>
+          <div class="text-muted">{{ _('المواعيد') }}</div>
         </div>
         <div class="col-md-3 text-center">
           <div class="h3">{{ snapshot.payments_total or 0 }}</div>
-          <div class="text-muted">{{ _(_('الإيرادات')) }}</div>
+          <div class="text-muted">{{ _('الإيرادات') }}</div>
         </div>
         <div class="col-md-3 text-center">
           <div class="h3">{{ snapshot.new_patients or 0 }}</div>
-          <div class="text-muted">{{ _(_('مرضى جدد')) }}</div>
+          <div class="text-muted">{{ _('مرضى جدد') }}</div>
         </div>
       </div>
-      <a class="btn btn-outline-primary mt-3" href="{{ url_for('super_admin.data_warehouse_export') }}">{{ _(_('تصدير اللقطة')) }}</a>
+      <a class="btn btn-outline-primary mt-3" href="{{ url_for('super_admin.data_warehouse_export') }}">{{ _('تصدير اللقطة') }}</a>
     </div>
   </div>
 </div>

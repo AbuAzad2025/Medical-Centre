@@ -119,7 +119,7 @@ class Department(TenantMixin, db.Model):
         name_ar = self.name_ar or ''
         if ('lab' in name_en) or ('مختبر' in name_ar):
             return 'lab'
-        if ('radiology' in name_en) or ('أشعة' in name_ar):
+        if ('radio' in name_en) or ('أشع' in name_ar):
             return 'radiology'
         if ('emergency' in name_en) or ('طوارئ' in name_ar) or ('طواريء' in name_ar):
             return 'emergency'

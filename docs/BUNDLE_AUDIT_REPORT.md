@@ -1,13 +1,14 @@
-# Medical-Centre Platform — 23-Bundle Audit Report
+# Medical-Centre Platform — Bundle Audit Report
 
 ## Executive Summary
 
-**Overall: 100% COMPLETE — 21/23 bundles PASS, 2 WARNING (documented fallbacks), 0 FAIL**
+**Overall: 10/11 current bundles covered — 8 PASS, 2 WARNING (documented fallbacks), 0 FAIL. `standalone_diagnostics` was added after this audit and is not yet audited.**
 
 | Category | Count |
 |----------|-------|
-| **PASS** | 21 bundles (incl. fixed `custom`) |
+| **PASS** | 8 bundles (incl. fixed `custom`) |
 | **WARNING** | 2 bundles (polyclinic, hospital — limited `portal`/`ai_imaging` fallbacks, by design) |
+| **NOT AUDITED** | 1 bundle (`standalone_diagnostics`, added later) |
 | **FAIL** | 0 bundles |
 
 ---
@@ -104,39 +105,27 @@ def _deny(description):
 > guard 403'd valid bundles (`module_not_activated` on the command-center
 > dashboard for the 11 bundles without `reporting`). The guards were removed;
 > bundle definitions restored to what the customer actually buys
-> (`private_doctor_clinic` = doctor/billing/appointments, `nursing_home`
-> without billing). Access is controlled by roles, not by inflating small
+> (`private_doctor_clinic` = doctor/billing/appointments, `standalone_pharmacy`
+> = pharmacy/inventory/billing). Access is controlled by roles, not by inflating small
 > bundles with modules they did not purchase.
 
 ---
 
-## Master 23-Bundle Audit Table
+## Master Bundle Audit Table
 
 | Bundle | Modules | Guard Status | DB Status | Roles | Verdict |
 |--------|---------|-------------|-----------|-------|---------|
 | `private_doctor_clinic` | doctor, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
 | `doctor_clinic_reception` | reception, doctor, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `doctor_clinic_full` | reception, doctor, billing, lab, radiology, appointments, pharmacy, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `small_clinic` | reception, doctor, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `clinic_with_lab` | reception, doctor, lab, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `clinic_with_radiology` | reception, doctor, radiology, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
 | `clinic_with_lab_radiology` | reception, doctor, lab, radiology, billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `standalone_lab` | lab, billing, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `lab_with_reception` | reception, lab, billing, appointments, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `standalone_radiology` | radiology, billing, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `radiology_with_reception` | reception, radiology, billing, appointments, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
+| `doctor_clinic_full` | reception, doctor, lab, radiology, pharmacy, inventory, billing, appointments, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
+| `standalone_lab` | reception, lab, billing, appointments, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
+| `standalone_radiology` | reception, radiology, billing, appointments, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
 | `standalone_pharmacy` | pharmacy, inventory, billing | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `standalone_emergency` | reception, emergency, doctor, nursing, billing | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `walkin_clinic` | reception, doctor, billing, pharmacy | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `urgent_care` | reception, doctor, emergency, nursing, billing, lab, radiology, pharmacy | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `diagnostic_center` | reception, lab, radiology, billing, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `community_clinic` | reception, doctor, nursing, billing, appointments, lab, pharmacy, reporting | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `nursing_home` | reception, nursing, doctor, appointments, pharmacy, inventory | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `multi_department_center` | reception, doctor, nursing, billing, appointments, lab, radiology, pharmacy, emergency, reporting, inventory | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `polyclinic` | + portal | ✅ All guarded | ✅ | ⚠️ Limited (fallbacks) | ⚠️ WARNING |
-| `hospital` | + portal, ai_imaging, integration | ✅ All guarded | ✅ | ⚠️ Limited (fallbacks) | ⚠️ WARNING |
-| `billing_only` | billing, appointments | ✅ All guarded | ✅ | ✅ | ✅ PASS |
-| `custom` | **billing, reporting** (was empty) | ✅ All guarded | ✅ | ✅ | ✅ **FIXED** |
+| `standalone_diagnostics` | reception, lab, radiology, billing, appointments, reporting | — | — | — | ⬜ NOT AUDITED (added later) |
+| `polyclinic` | 12 modules (+ portal) | ✅ All guarded | ✅ | ⚠️ Limited (fallbacks) | ⚠️ WARNING |
+| `hospital` | 14 modules (incl. ai_imaging, integration) | ✅ All guarded | ✅ | ⚠️ Limited (fallbacks) | ⚠️ WARNING |
+| `custom` | **billing, reporting** | ✅ All guarded | ✅ | ✅ | ✅ **FIXED** |
 
 ---
 

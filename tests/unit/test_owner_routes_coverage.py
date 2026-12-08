@@ -500,7 +500,7 @@ class TestUsersManagement:
             name='Second Tenant',
             contact_email=f'second_{_tag()}@test.local',
             status='ACTIVE',
-            product_profile_code='small_clinic',
+            product_profile_code='hospital',
         )
         db.session.add(second)
         db.session.commit()
@@ -1119,7 +1119,7 @@ class TestBundlesApi:
                 'api_calls_per_month': 10000,
                 'is_public': True,
                 'is_active': True,
-                'profile_code': 'small_clinic',
+                'profile_code': 'hospital',
             },
         )
         assert resp.status_code == 200
@@ -1128,7 +1128,7 @@ class TestBundlesApi:
         assert bundle is not None
         assert bundle.get_modules() == ['doctor']
         assert bundle.max_users == 5
-        assert bundle.profile_code == 'small_clinic'
+        assert bundle.profile_code == 'hospital'
 
     def test_create_bundle_invalid_price_returns_400(self, owner_client):
         resp = owner_client.post(
@@ -1236,7 +1236,7 @@ class TestApiProvision:
                 'slug': test_tenant.slug,
                 'name': 'Duplicate',
                 'email': 'dup@example.test',
-                'bundle_slug': 'multi_department_center',
+                'bundle_slug': 'hospital',
             },
         )
         assert resp.status_code == 400
@@ -1798,7 +1798,7 @@ class TestSubscriptions:
             name='No Base Line Tenant',
             contact_email=f'nobase_{_tag()}@example.test',
             status='ACTIVE',
-            product_profile_code='small_clinic',
+            product_profile_code='hospital',
         )
         db.session.add(fresh)
         db.session.commit()
@@ -2596,12 +2596,14 @@ class TestTenantProfileApi:
 
         resp = owner_client.post(
             f'/owner/api/tenants/{test_tenant.id}/profile',
-            json={'product_profile': 'small_clinic'},
+            json={'product_profile': 'private_doctor_clinic'},
         )
         assert resp.status_code == 200
-        assert resp.get_json()['profile'] == 'small_clinic'
+        assert resp.get_json()['profile'] == 'private_doctor_clinic'
         db.session.expire_all()
-        assert db.session.get(Tenant, test_tenant.id).product_profile_code == 'small_clinic'
+        assert (
+            db.session.get(Tenant, test_tenant.id).product_profile_code == 'private_doctor_clinic'
+        )
 
     def test_update_profile_invalid_value_400(self, owner_client, test_tenant):
         resp = owner_client.post(
@@ -2656,7 +2658,7 @@ def _make_tenant(
         name=slug,
         contact_email=f'{slug}@example.test',
         status=status,
-        product_profile_code='small_clinic',
+        product_profile_code='hospital',
         plan_id=plan.id if plan else None,
         subscription_type=subscription_type,
         subscription_end=subscription_end,
@@ -2877,7 +2879,7 @@ class TestSmallBranches:
                 api_calls_per_month=99999,
                 is_public=False,
                 is_active=True,
-                profile_code='multi_department_center',
+                profile_code='hospital',
             )
         )
         db.session.commit()
@@ -2888,7 +2890,7 @@ class TestSmallBranches:
     def test_edit_tenant_keep_same_profile_flashes_saved(self, owner_client, db, test_tenant):
         resp = owner_client.post(
             f'/owner/tenants/{test_tenant.id}/edit',
-            data={'name': test_tenant.name, 'product_profile_code': 'multi_department_center'},
+            data={'name': test_tenant.name, 'product_profile_code': 'hospital'},
         )
         assert resp.status_code == 302
 
@@ -2913,7 +2915,7 @@ class TestSmallBranches:
                 'name': test_tenant.name,
                 'plan_id': str(plan.id),
                 'storage_mode': 'LOCAL',
-                'product_profile_code': 'multi_department_center',
+                'product_profile_code': 'hospital',
             },
         )
         assert resp.status_code == 302
@@ -2946,9 +2948,10 @@ class TestSmallBranches:
         # bundle narrower than the profile: bundle sync must win
         from app.core.tenant.models import ProductBundle
 
+        wide_profile = f'wide-{_tag()}'
         db.session.add(
             ProductBundle(
-                slug=f'wide-{_tag()}',
+                slug=wide_profile,
                 name='wide',
                 name_ar='????',
                 monthly_price=1,
@@ -2958,14 +2961,14 @@ class TestSmallBranches:
                 modules=json.dumps(['pharmacy', 'inventory']),
                 is_public=False,
                 is_active=True,
-                profile_code='standalone_pharmacy',
+                profile_code=wide_profile,
             )
         )
         db.session.commit()
 
         resp = owner_client.post(
             f'/owner/tenants/{test_tenant.id}/edit',
-            data={'name': test_tenant.name, 'product_profile_code': 'standalone_pharmacy'},
+            data={'name': test_tenant.name, 'product_profile_code': wide_profile},
         )
         assert resp.status_code == 302
         db.session.expire_all()
@@ -3579,7 +3582,7 @@ class TestCommitFailureContracts:
         monkeypatch.setattr(owner_routes, 'safe_commit', _boom)
         resp = owner_client.post(
             f'/owner/api/tenants/{test_tenant.id}/profile',
-            json={'product_profile': 'small_clinic'},
+            json={'product_profile': 'private_doctor_clinic'},
         )
         assert resp.status_code == 400
         assert 'error' in resp.get_json()
@@ -3652,7 +3655,7 @@ class TestCommitFailureContracts:
                 api_calls_per_month=7777,
                 is_public=False,
                 is_active=True,
-                profile_code='multi_department_center',
+                profile_code='hospital',
             )
         )
         db.session.commit()

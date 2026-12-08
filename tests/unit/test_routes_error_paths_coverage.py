@@ -159,7 +159,11 @@ class TestKioskCheckIn:
         login_as(client, 'kiosk_unknown', 'reception')
         with patch(
             'routes.kiosk.perform_kiosk_checkin',
-            return_value={'success': False, 'message': 'لم يتم العثور على المريض'},
+            return_value={
+                'success': False,
+                'code': 'not_found',
+                'message': 'لا يوجد موعد اليوم لهذا الرقم — راجع الاستقبال',
+            },
         ):
             resp = client.post('/kiosk/api/check-in', json={'national_id': '000000000'})
 

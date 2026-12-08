@@ -35,6 +35,11 @@ from utils.decorators import role_required_json
 # إنشاء Blueprint للمصادقة
 auth_bp = Blueprint('auth', __name__)
 
+# Computed once: verifying a candidate password against this costs the same as
+# a real user's hash check, so a missing username and a wrong password take the
+# same time to reject.
+_DUMMY_PASSWORD_HASH = generate_password_hash('not-a-real-password')
+
 
 @auth_bp.context_processor
 def _inject_saas_enabled():
@@ -152,21 +157,57 @@ def login() -> ResponseReturnValue:
 
             # SaaS: bind tenant from slug before tenant-scoped User lookup
             tenant_slug = (data.get('tenant_slug') or '').strip()
+            lookup = select(User).filter_by(username=username)
             if current_app.config.get('ENABLE_SAAS_MODE', False):
                 from flask import g
 
                 from app.core.tenant.middleware import _get_tenant_by_slug, bind_g_tenant
 
-                if tenant_slug:
+                if login_mode == 'owner':
+                    tenant_slug = (
+                        (current_app.config.get('PLATFORM_TENANT_SLUG') or 'platform')
+                        .strip()
+                        .lower()
+                    )
+                    platform = _get_tenant_by_slug(tenant_slug)
+                    if platform is None:
+                        # Same deterministic resolution the rest of the platform
+                        # uses: the platform slug when it exists, else the
+                        # lowest-id tenant (fresh installs and test databases
+                        # have no tenant named 'platform').
+                        from seeds.production_baseline import platform_tenant_row
+
+                        platform = platform_tenant_row()
+                    if platform:
+                        bind_g_tenant(platform)
+                        lookup = lookup.where(
+                            User.tenant_id == platform.id,
+                            User.role.in_(('super_admin', 'owner', 'platform_owner')),
+                        )
+                    else:
+                        lookup = lookup.where(False)
+                elif tenant_slug:
                     _login_tenant = _get_tenant_by_slug(tenant_slug)
                     if _login_tenant:
                         bind_g_tenant(_login_tenant)
                 else:
-                    # Platform owner / super-admin may authenticate without a tenant slug
+                    # Platform owner / super-admin may authenticate without a
+                    # tenant slug. The platform tenant must be bound, not merely
+                    # ORM-bypassed: `users` is RLS-protected, so with no
+                    # `app.tenant_id` the policy matches zero rows and the login
+                    # is impossible for everyone (it only appeared to work while
+                    # the app connected as a superuser, which bypasses RLS).
+                    _platform = _get_tenant_by_slug(
+                        (current_app.config.get('PLATFORM_TENANT_SLUG') or 'platform')
+                        .strip()
+                        .lower()
+                    )
+                    if _platform:
+                        bind_g_tenant(_platform)
                     g._tenant_filter_bypass = True
 
             # البحث عن المستخدم
-            user = db.session.execute(select(User).filter_by(username=username)).scalars().first()
+            user = db.session.execute(lookup).scalars().first()
 
             try:
                 from models.audit_trail import AuditTrail, LoginAttempt
@@ -199,6 +240,12 @@ def login() -> ResponseReturnValue:
                         LoginAttempt.username == username,
                         ~LoginAttempt.success,
                         LoginAttempt.created_at >= window_start,
+                        # Lock the (username, source IP) pair, not the username
+                        # alone: an attacker could otherwise lock any known
+                        # account out of the clinic by failing five logins on
+                        # purpose (a denial of service against staff). The
+                        # per-IP rate limit above still throttles guessing.
+                        LoginAttempt.user_ip == request.remote_addr,
                     )
                 ).scalar()
 
@@ -206,7 +253,11 @@ def login() -> ResponseReturnValue:
                     last_failed = (
                         db.session.execute(
                             select(LoginAttempt)
-                            .filter(LoginAttempt.username == username, ~LoginAttempt.success)
+                            .filter(
+                                LoginAttempt.username == username,
+                                ~LoginAttempt.success,
+                                LoginAttempt.user_ip == request.remote_addr,
+                            )
                             .order_by(LoginAttempt.created_at.desc())
                         )
                         .scalars()
@@ -263,6 +314,39 @@ def login() -> ResponseReturnValue:
                             return jsonify({'success': False, 'message': msg}), 403
                         flash(msg, 'error')
                         return render_template('auth/login.html'), 403
+
+                    # Second factor: a correct password alone must not establish
+                    # a session for a user who enabled TOTP. The pending id is
+                    # kept server-side in the session; /mfa/verify completes the
+                    # login. Without this gate MFA was cosmetic - the password
+                    # was enough.
+                    from models.user_mfa import UserMFASettings as _MFASettings
+
+                    _mfa = (
+                        db.session.execute(select(_MFASettings).filter_by(user_id=user.id))
+                        .scalars()
+                        .first()
+                    )
+                    if _mfa and _mfa.totp_enabled:
+                        session['mfa_pending_user_id'] = user.id
+                        session['mfa_pending_tenant_slug'] = tenant_slug or getattr(
+                            _login_g, 'tenant_slug', None
+                        )
+                        session['mfa_pending_remember'] = str(
+                            data.get('remember') or ''
+                        ).lower() in {'1', 'true', 'on', 'yes'}
+                        session['mfa_pending_next'] = (
+                            data.get('next') or request.args.get('next') or ''
+                        )
+                        if is_ajax:
+                            return jsonify(
+                                {
+                                    'success': False,
+                                    'mfa_required': True,
+                                    'redirect_url': url_for('mfa.verify'),
+                                }
+                            )
+                        return redirect(url_for('mfa.verify'))
                     try:
                         from models.audit_trail import AuditTrail, LoginAttempt
 
@@ -354,6 +438,11 @@ def login() -> ResponseReturnValue:
                     from flask import get_flashed_messages
 
                     get_flashed_messages()
+                    # Session fixation defence: rotate the server-side session
+                    # id at the authentication boundary.
+                    _iface = current_app.session_interface
+                    if hasattr(_iface, 'regenerate'):
+                        _iface.regenerate(session)
                     login_user(user, remember=remember_flag)
 
                     from flask import g as _g
@@ -440,6 +529,10 @@ def login() -> ResponseReturnValue:
                     return jsonify({'success': False, 'message': 'حساب المستخدم غير مفعل'}), 403
                 flash('حساب المستخدم غير مفعل', 'error')
                 return render_template('auth/login.html')
+            if user is None:
+                # Same bcrypt/scrypt work as a real verification, so response
+                # time does not reveal whether the username exists.
+                check_password_hash(_DUMMY_PASSWORD_HASH, password)
             try:
                 from models.audit_trail import AuditTrail, LoginAttempt
 
@@ -738,7 +831,8 @@ def _verify_reset_token(user_id: int, token: str) -> bool:
     expires_str = user.preferences.get('password_reset_expires')
     if not stored_token or not expires_str:
         return False
-    if stored_token != token:
+    # Constant-time: a plain != leaks how many leading characters matched.
+    if not secrets.compare_digest(str(stored_token), str(token)):
         return False
     try:
         expires_at = datetime.fromisoformat(expires_str)

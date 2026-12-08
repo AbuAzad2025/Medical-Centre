@@ -13,7 +13,6 @@ from sqlalchemy import select
 
 from app.core.tenant.models import Tenant
 from app.extensions import db
-from app.shared.enums import ProductProfile
 from app_factory import db as _db
 from models.lab_test_catalog import LabTestCatalog, LabTestPanel
 from models.medication import Medication, MedicationPurchase, PharmacySale, Supplier
@@ -40,7 +39,7 @@ def tenant_a(app):
                 name='Tenant A',
                 contact_email='a@example.com',
                 status='ACTIVE',
-                product_profile_code=ProductProfile.STANDALONE_PHARMACY,
+                product_profile_code='standalone_pharmacy',
             )
             _db.session.add(t)
             _db.session.commit()
@@ -72,7 +71,7 @@ def tenant_b(app):
                 name='Tenant B',
                 contact_email='b@example.com',
                 status='ACTIVE',
-                product_profile_code=ProductProfile.STANDALONE_PHARMACY,
+                product_profile_code='standalone_pharmacy',
             )
             _db.session.add(t)
             _db.session.commit()

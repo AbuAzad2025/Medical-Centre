@@ -14,15 +14,15 @@
                         <div class="col-md-8">
                             <h1 class="mb-2 text-white">
                                 <i class="fas fa-users-cog me-3"></i>
-                                {{ _(_('إدارة المستخدمين والأدوار')) }}
+                                {{ _('إدارة المستخدمين والأدوار') }}
                             </h1>
-                            <p class="mb-0 text-white-50 fs-5">{{ _(_('إدارة شاملة للمستخدمين والأدوار والصلاحيات في النظام')) }}</p>
+                            <p class="mb-0 text-white-50 fs-5">{{ _('إدارة شاملة للمستخدمين والأدوار والصلاحيات في النظام') }}</p>
                         </div>
                         <div class="col-md-4 text-end">
                             <div class="d-flex gap-2">
                                 <a href="{{ url_for('super_admin.create_user') }}" class="btn btn-light btn-lg">
                                     <i class="fas fa-user-plus me-2"></i>
-                                    {{ _(_('إضافة مستخدم')) }}
+                                    {{ _('إضافة مستخدم') }}
                                 </a>
                                 <form method="POST" action="{{ url_for('super_admin.seed_users') }}" class="d-inline">
                                     {{ csrf() }}
@@ -30,12 +30,12 @@
                                     <input type="hidden" name="default_password" value="">
                                     <button type="submit" class="btn btn-warning btn-lg">
                                         <i class="fas fa-user-shield me-2"></i>
-                                        {{ _(_('إنشاء حسابات افتراضية')) }}
+                                        {{ _('إنشاء حسابات افتراضية') }}
                                     </button>
                                 </form>
                                 <a href="{{ url_for('super_admin.dashboard') }}" class="btn btn-secondary btn-lg">
                                     <i class="fas fa-home me-2"></i>
-                                    {{ _(_('الرئيسية')) }}
+                                    {{ _('الرئيسية') }}
                                 </a>
                             </div>
                         </div>
@@ -62,14 +62,14 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="username" class="form-label">{{ _(_('اسم المستخدم')) }}</label>
+                                    <label for="username" class="form-label">{{ _('اسم المستخدم') }}</label>
                                     <input type="text" class="form-control" id="username" name="username" 
                                            value="{{ user.username }}" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="email" class="form-label">{{ _(_('البريد الإلكتروني')) }}</label>
+                                    <label for="email" class="form-label">{{ _('البريد الإلكتروني') }}</label>
                                     <input type="email" class="form-control" id="email" name="email" 
                                            value="{{ user.email }}" required>
                                 </div>
@@ -78,14 +78,14 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="full_name" class="form-label">{{ _(_('الاسم الكامل')) }}</label>
+                                    <label for="full_name" class="form-label">{{ _('الاسم الكامل') }}</label>
                                     <input type="text" class="form-control" id="full_name" name="full_name" 
                                            value="{{ user.full_name }}" required>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="phone" class="form-label">{{ _(_('رقم الهاتف')) }}</label>
+                                    <label for="phone" class="form-label">{{ _('رقم الهاتف') }}</label>
                                     <input type="text" class="form-control" id="phone" name="phone" 
                                            value="{{ user.phone }}">
                                 </div>
@@ -94,7 +94,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="doctor_room" class="form-label">{{ _(_('غرفة الطبيب')) }}</label>
+                                    <label for="doctor_room" class="form-label">{{ _('غرفة الطبيب') }}</label>
                                     <input type="text" class="form-control" id="doctor_room" name="doctor_room" 
                                            value="{{ user.doctor_room }}">
                                 </div>
@@ -103,7 +103,7 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="role" class="form-label">{{ _(_('الدور')) }}</label>
+                                    <label for="role" class="form-label">{{ _('الدور') }}</label>
                                     <select class="form-select" id="role" name="role" required>
                                         {% for role_value, role_name in roles %}
                                         <option value="{{ role_value }}" {% if user.role == role_value %}selected{% endif %}>
@@ -115,9 +115,9 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="department_id" class="form-label">{{ _(_('القسم')) }}</label>
+                                    <label for="department_id" class="form-label">{{ _('القسم') }}</label>
                                     <select class="form-select" id="department_id" name="department_id">
-                                        <option value="">{{ _(_('اختر القسم')) }}</option>
+                                        <option value="">{{ _('اختر القسم') }}</option>
                                         {% for dept in departments %}
                                         <option value="{{ dept.id }}" {% if user.department_id == dept.id %}selected{% endif %}>
                                             {{ dept.name }}
@@ -130,7 +130,7 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="mb-3">
-                                    <label class="form-label">{{ _(_('صلاحيات إضافية على أقسام')) }}</label>
+                                    <label class="form-label">{{ _('صلاحيات إضافية على أقسام') }}</label>
                                     <select class="form-select" name="extra_department_ids" multiple size="6">
                                         {% for dept in departments %}
                                         <option value="{{ dept.id }}" {% if extra_department_ids and (dept.id in extra_department_ids) %}selected{% endif %}>
@@ -148,7 +148,7 @@
                                         <input class="form-check-input" type="checkbox" id="is_active" name="is_active" 
                                                {% if user.is_active %}checked{% endif %}>
                                         <label class="form-check-label" for="is_active">
-                                            {{ _(_('المستخدم نشط')) }}
+                                            {{ _('المستخدم نشط') }}
                                         </label>
                                     </div>
                                 </div>
@@ -157,11 +157,11 @@
                         <div class="d-flex gap-2">
                             <button type="submit" class="btn btn-warning">
                                 <i class="fas fa-save me-2"></i>
-                                {{ _(_('حفظ التغييرات')) }}
+                                {{ _('حفظ التغييرات') }}
                             </button>
                             <a href="{{ url_for('super_admin.users') }}" class="btn btn-secondary">
                                 <i class="fas fa-times me-2"></i>
-                                {{ _(_('إلغاء')) }}
+                                {{ _('إلغاء') }}
                             </a>
                         </div>
                     </form>
@@ -176,11 +176,11 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('قائمة المستخدمين')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('قائمة المستخدمين') }}</h6>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-primary" data-action="filter-users" data-value="all">{{ _(_('الكل')) }}</button>
-                        <button class="btn btn-sm btn-outline-success" data-action="filter-users" data-value="active">{{ _(_('النشطين')) }}</button>
-                        <button class="btn btn-sm btn-outline-warning" data-action="filter-users" data-value="inactive">{{ _(_('المعطلين')) }}</button>
+                        <button class="btn btn-sm btn-outline-primary" data-action="filter-users" data-value="all">{{ _('الكل') }}</button>
+                        <button class="btn btn-sm btn-outline-success" data-action="filter-users" data-value="active">{{ _('النشطين') }}</button>
+                        <button class="btn btn-sm btn-outline-warning" data-action="filter-users" data-value="inactive">{{ _('المعطلين') }}</button>
                     </div>
                 </div>
                 <div class="card-body">
@@ -188,15 +188,15 @@
                         <table class="table table-bordered" id="usersTable">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('الاسم')) }}</th>
-                                    <th>{{ _(_('اسم المستخدم')) }}</th>
-                                    <th>{{ _(_('البريد الإلكتروني')) }}</th>
-                                    <th>{{ _(_('الدور')) }}</th>
-                                    <th>{{ _(_('القسم')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th>{{ _(_('آخر دخول')) }}</th>
-                                    <th>{{ _(_('الإجراءات')) }}</th>
-                                    <th>{{ _(_('كلمة مرور مؤقتة')) }}</th>
+                                    <th>{{ _('الاسم') }}</th>
+                                    <th>{{ _('اسم المستخدم') }}</th>
+                                    <th>{{ _('البريد الإلكتروني') }}</th>
+                                    <th>{{ _('الدور') }}</th>
+                                    <th>{{ _('القسم') }}</th>
+                                    <th>{{ _('الحالة') }}</th>
+                                    <th>{{ _('آخر دخول') }}</th>
+                                    <th>{{ _('الإجراءات') }}</th>
+                                    <th>{{ _('كلمة مرور مؤقتة') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -217,13 +217,13 @@
                                     <td>{{ user.email or _('غير محدد') }}</td>
                                     <td>
                                         {% if user.role == 'super_admin' %}
-                                            <span class="badge bg-danger">{{ _(_('سوبر أدمن')) }}</span>
+                                            <span class="badge bg-danger">{{ _('سوبر أدمن') }}</span>
                                         {% elif user.role == 'manager' %}
-                                            <span class="badge bg-warning">{{ _(_('مدير')) }}</span>
+                                            <span class="badge bg-warning">{{ _('مدير') }}</span>
                                         {% elif user.role == 'doctor' %}
-                                            <span class="badge bg-info">{{ _(_('طبيب')) }}</span>
+                                            <span class="badge bg-info">{{ _('طبيب') }}</span>
                                         {% elif user.role == 'reception' %}
-                                            <span class="badge bg-success">{{ _(_('استقبال')) }}</span>
+                                            <span class="badge bg-success">{{ _('استقبال') }}</span>
                                         {% else %}
                                             <span class="badge bg-secondary">{{ user.role }}</span>
                                         {% endif %}
@@ -231,9 +231,9 @@
                                     <td>{{ user.department.name if user.department else _('غير محدد') }}</td>
                                     <td>
                                         {% if user.is_active %}
-                                            <span class="badge bg-success">{{ _(_('نشط')) }}</span>
+                                            <span class="badge bg-success">{{ _('نشط') }}</span>
                                         {% else %}
-                                            <span class="badge bg-danger">{{ _(_('معطل')) }}</span>
+                                            <span class="badge bg-danger">{{ _('معطل') }}</span>
                                         {% endif %}
                                     </td>
                                     <td>{{ user.last_login.strftime('%Y-%m-%d %H:%M') if user.last_login else _('لم يسجل دخول') }}</td>
@@ -318,20 +318,20 @@
                                             <h6 class="card-title">{{ role.display_name if role is mapping else (role.name_ar or role.name) }}</h6>
                                             <p class="card-text text-muted">{{ role.description if role is not mapping else _('دور نظام') }}</p>
                                             <span class="badge bg-success">
-                                                {{ _(_('نشط')) }}
+                                                {{ _('نشط') }}
                                             </span>
                                         </div>
                                         <div class="dropdown">
                                             <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                                <i class="fas fa-ellipsis-v"></i> <span class="btn-label">{{ _(_('المزيد')) }}</span>
+                                                <i class="fas fa-ellipsis-v"></i> <span class="btn-label">{{ _('المزيد') }}</span>
                                             </button>
                                             <ul class="dropdown-menu">
                                                 <li><a class="dropdown-item" href="{{ url_for('super_admin.roles') }}">
-                                                    <i class="fas fa-edit me-2"></i>{{ _(_('إدارة الأدوار')) }}
+                                                    <i class="fas fa-edit me-2"></i>{{ _('إدارة الأدوار') }}
                                                 </a></li>
                                                 {% if role is not mapping or not role.get('is_system_role', True) %}
                                                 <li><a class="dropdown-item text-danger" href="{{ url_for('super_admin.roles') }}">
-                                                    <i class="fas fa-trash me-2"></i>{{ _(_('حذف الدور')) }}
+                                                    <i class="fas fa-trash me-2"></i>{{ _('حذف الدور') }}
                                                 </a></li>
                                                 {% endif %}
                                             </ul>
@@ -352,7 +352,7 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header py-3">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('إدارة الصلاحيات')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('إدارة الصلاحيات') }}</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -367,14 +367,14 @@
                                         </div>
                                         <div class="dropdown">
                                             <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                                <i class="fas fa-ellipsis-v"></i> <span class="btn-label">{{ _(_('المزيد')) }}</span>
+                                                <i class="fas fa-ellipsis-v"></i> <span class="btn-label">{{ _('المزيد') }}</span>
                                             </button>
                                             <ul class="dropdown-menu">
                                                 <li><a class="dropdown-item" href="{{ url_for('super_admin.permissions') }}">
-                                                    <i class="fas fa-edit me-2"></i>{{ _(_('إدارة الصلاحيات')) }}
+                                                    <i class="fas fa-edit me-2"></i>{{ _('إدارة الصلاحيات') }}
                                                 </a></li>
                                                 <li><a class="dropdown-item text-danger" href="{{ url_for('super_admin.permissions') }}">
-                                                    <i class="fas fa-trash me-2"></i>{{ _(_('حذف الصلاحية')) }}
+                                                    <i class="fas fa-trash me-2"></i>{{ _('حذف الصلاحية') }}
                                                 </a></li>
                                             </ul>
                                         </div>

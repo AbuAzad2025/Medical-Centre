@@ -494,9 +494,10 @@ class TestJavaScriptValidation:
         assert '__wrapFetchEntitlement' in src
         assert 'X-CSRFToken' in src
 
-    def test_entitlement_lock_partial_exists(self):
-        partial = ROOT / 'templates' / 'partials' / '_entitlement_lock.html'
-        assert partial.is_file()
-        text = partial.read_text(encoding='utf-8')
-        assert 'entitlement-lock-screen' in text
-        assert 'capability_key' in text or 'capability' in text
+    def test_entitlement_lock_ui_exists(self):
+        # The lock screen is rendered by global-errors.js as a fetch wrapper
+        # overlay; the Jinja partial it used to live in was removed with the
+        # legacy templates, so the live implementation is what is asserted.
+        src = (_STATIC_JS / 'global-errors.js').read_text(encoding='utf-8')
+        assert 'entitlement-lock-screen' in src
+        assert 'data-capability' in src

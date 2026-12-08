@@ -1,9 +1,8 @@
-"""Doctor clinic with lab, with lab+radiology, and full clinic bundle audit.
+"""Doctor clinic bundle audit after catalog consolidation.
 
-Verifies all doctor-with-services bundles include billing and function correctly:
-- doctor_clinic_full: reception+doctor+billing+lab+radiology+appointments+pharmacy+reporting
+- doctor_clinic_full: reception+doctor+lab+radiology+pharmacy+inventory+billing
+  +appointments+reporting
 - clinic_with_lab_radiology: reception+doctor+lab+radiology+billing+appointments
-- clinic_with_lab and clinic_with_radiology also included
 """
 
 from sqlalchemy import func, select
@@ -28,13 +27,20 @@ class TestClinicBundleContents:
                 .first()
             )
             assert bundle is not None
-            modules = bundle.get_modules()
-            assert 'billing' in modules
-            assert 'doctor' in modules
-            assert 'reception' in modules
-            assert 'lab' in modules
-            assert 'radiology' in modules
-            assert 'pharmacy' in modules
+            assert bundle.get_modules() == [
+                'reception',
+                'doctor',
+                'lab',
+                'radiology',
+                'pharmacy',
+                'inventory',
+                'billing',
+                'appointments',
+                'reporting',
+            ]
+            assert float(bundle.monthly_price) == 1499.0
+            assert float(bundle.yearly_price) == 14999.0
+            assert float(bundle.setup_fee) == 1000.0
 
     def test_clinic_with_lab_radiology(self, app):
         _seed_bundles_if_empty()
@@ -47,69 +53,32 @@ class TestClinicBundleContents:
                 .first()
             )
             assert bundle is not None
-            modules = bundle.get_modules()
-            assert 'billing' in modules
-            assert 'doctor' in modules
-            assert 'reception' in modules
-            assert 'lab' in modules
-            assert 'radiology' in modules
-
-    def test_small_clinic(self, app):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            bundle = (
-                db.session.execute(select(ProductBundle).filter_by(slug='small_clinic'))
-                .scalars()
-                .first()
-            )
-            assert bundle is not None
-            assert 'billing' in bundle.get_modules()
-
-    def test_clinic_with_lab(self, app):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            bundle = (
-                db.session.execute(select(ProductBundle).filter_by(slug='clinic_with_lab'))
-                .scalars()
-                .first()
-            )
-            assert bundle is not None
-            assert 'billing' in bundle.get_modules()
-            assert 'lab' in bundle.get_modules()
-
-    def test_clinic_with_radiology(self, app):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            bundle = (
-                db.session.execute(select(ProductBundle).filter_by(slug='clinic_with_radiology'))
-                .scalars()
-                .first()
-            )
-            assert bundle is not None
-            assert 'billing' in bundle.get_modules()
-            assert 'radiology' in bundle.get_modules()
-
-    def test_all_billing_modules_coexist(self, app):
-        _seed_bundles_if_empty()
-        with app.app_context():
-            slugs = [
-                'doctor_clinic_full',
-                'clinic_with_lab_radiology',
-                'small_clinic',
-                'clinic_with_lab',
-                'clinic_with_radiology',
+            assert bundle.get_modules() == [
+                'reception',
+                'doctor',
+                'lab',
+                'radiology',
+                'billing',
+                'appointments',
             ]
-            existing = set(db.session.execute(select(ProductBundle.slug)).scalars().all())
-            for slug in slugs:
-                assert slug in existing, f'{slug} not seeded'
+            assert float(bundle.monthly_price) == 1199.0
+            assert float(bundle.yearly_price) == 11999.0
+            assert float(bundle.setup_fee) == 600.0
+
+    def test_all_clinic_bundles_include_billing(self, app):
+        _seed_bundles_if_empty()
+        with app.app_context():
+            for slug in ('doctor_clinic_full', 'clinic_with_lab_radiology'):
                 bundle = (
                     db.session.execute(select(ProductBundle).filter_by(slug=slug)).scalars().first()
                 )
+                assert bundle is not None, f'{slug} not seeded'
                 assert 'billing' in bundle.get_modules(), f'{slug} missing billing'
 
 
 class TestClinicBundleActivation:
     def test_modules_allowed(self, app):
+        _seed_bundles_if_empty()
         for slug in ('doctor_clinic_full', 'clinic_with_lab_radiology'):
             t_seed = (
                 db.session.execute(select(ProductBundle).filter_by(slug=slug)).scalars().first()

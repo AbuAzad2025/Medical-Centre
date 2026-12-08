@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from dimensions import Dimension, _enum_values
 
+from app.core.tenant.bundle_catalog import BUNDLE_CATALOG
+
 
 def _commented_values(module_path: str, class_name: str, column: str, members) -> tuple[str, ...]:
     """Read a documented value set out of a model's own column comment.
@@ -298,9 +300,10 @@ def build_advanced_dimensions() -> tuple[Dimension, ...]:
         Dimension(
             'product_profile',
             'enum',
-            _enum_values('app.shared.enums', 'ProductProfile'),
-            'Tenant.product_profile. The profile decides the seeded module set, so '
-            'it is the axis a new tenant is actually created on.',
+            tuple(BUNDLE_CATALOG),
+            'Tenant.product_profile. The profile is the slug of the bundle the '
+            'tenant was provisioned from, so it is the axis a new tenant is '
+            'actually created on.',
         ),
         Dimension(
             'storage_mode',

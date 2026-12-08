@@ -1005,6 +1005,47 @@ def remove_waitlist_entry(entry_id: int):
     return jsonify({'success': True})
 
 
+@reception_bp.route('/appointments/waitlist/<int:entry_id>/cancel', methods=['POST'])
+@login_required
+@role_required('reception', 'admin', 'manager')
+def cancel_waitlist_entry(entry_id: int):
+    tenant_id = getattr(g, 'tenant_id', None)
+    try:
+        entry = waitlist_service.cancel_waitlist_entry(entry_id, tenant_id)
+    except waitlist_service.WaitlistError as exc:
+        return _waitlist_error(exc)
+    return jsonify({'success': True, 'data': entry})
+
+
+@reception_bp.route('/appointments/waitlist/<int:entry_id>/notify', methods=['POST'])
+@login_required
+@role_required('reception', 'admin', 'manager')
+def notify_waitlist_entry(entry_id: int):
+    tenant_id = getattr(g, 'tenant_id', None)
+    try:
+        entry, queued = waitlist_service.notify_waitlist_entry(
+            entry_id, tenant_id, getattr(current_user, 'id', None)
+        )
+    except waitlist_service.WaitlistError as exc:
+        return _waitlist_error(exc)
+    return jsonify({'success': True, 'data': entry, 'sms_queued': queued})
+
+
+@reception_bp.route('/appointments/waitlist/<int:entry_id>/convert', methods=['POST'])
+@login_required
+@role_required('reception', 'admin', 'manager', 'doctor')
+def convert_waitlist_entry(entry_id: int):
+    tenant_id = getattr(g, 'tenant_id', None)
+    data = request.get_json(silent=True) or {}
+    try:
+        appointment, entry = waitlist_service.convert_waitlist_entry(
+            entry_id, tenant_id, data.get('starts_at'), getattr(current_user, 'id', None)
+        )
+    except waitlist_service.WaitlistError as exc:
+        return _waitlist_error(exc)
+    return jsonify({'success': True, 'appointment': appointment, 'data': entry}), 201
+
+
 @reception_bp.route('/appointments/reminders', methods=['GET', 'POST'])
 @reception_bp.route('/appointment-reminders', methods=['GET', 'POST'])
 @login_required

@@ -62,7 +62,19 @@ class TestMajorRoutes:
             resp = client.get(path)
             assert resp.status_code in (200, 302, 404), (path, resp.status_code)
 
-    def test_lab_routes(self, login_as, client, ctx):
+    def test_lab_routes(self, login_as, client, ctx, test_tenant, monkeypatch):
+        # /lab/dashboard is guarded by require_entitlement('lab_order'). A real
+        # tenant gets that grant from its subscription line; the harness
+        # activates modules directly and owns no subscription, so the gate is
+        # stubbed here - it has its own dedicated tests - and this test stays a
+        # smoke test of the lab pages themselves.
+        from app.core.saas.resolver import EntitlementResolver
+
+        monkeypatch.setattr(
+            EntitlementResolver,
+            'is_entitled',
+            classmethod(lambda cls, *a, **k: True),  # noqa: ARG005
+        )
         _make_role(login_as, client, ctx, 'lab')
         for path in [
             '/lab/',

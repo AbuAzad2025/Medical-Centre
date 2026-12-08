@@ -10,38 +10,38 @@
     <div class="row">
         <div class="col-md-4">
             <div class="card shadow">
-                <div class="card-header">{{ _(_('بيانات المريض')) }}</div>
+                <div class="card-header">{{ _('بيانات المريض') }}</div>
                 <div class="card-body">
-                    <div class="mb-2"><strong>{{ _(_('الاسم:')) }}</strong> {{ patient.full_name }}</div>
-                    <div class="mb-2"><strong>{{ _(_('الهاتف:')) }}</strong> {{ patient.phone or '-' }}</div>
-                    <div class="mb-2"><strong>{{ _(_('الهوية:')) }}</strong> {{ patient.national_id or '-' }}</div>
-                    <div class="mb-2"><strong>{{ _(_('الجنس:')) }}</strong> {{ _('ذكر') if patient.gender == 'M' else (_('أنثى') if patient.gender == 'F' else _('آخر')) }}</div>
-                    <div class="mb-2"><strong>{{ _(_('عدد الزيارات:')) }}</strong> {{ patient.visit_count }}</div>
-                    <div class="mb-2"><strong>{{ _(_('الحالة الاجتماعية:')) }}</strong>
+                    <div class="mb-2"><strong>{{ _('الاسم:') }}</strong> {{ patient.full_name }}</div>
+                    <div class="mb-2"><strong>{{ _('الهاتف:') }}</strong> {{ patient.phone or '-' }}</div>
+                    <div class="mb-2"><strong>{{ _('الهوية:') }}</strong> {{ patient.national_id or '-' }}</div>
+                    <div class="mb-2"><strong>{{ _('الجنس:') }}</strong> {{ _('ذكر') if patient.gender == 'M' else (_('أنثى') if patient.gender == 'F' else _('آخر')) }}</div>
+                    <div class="mb-2"><strong>{{ _('عدد الزيارات:') }}</strong> {{ patient.visit_count }}</div>
+                    <div class="mb-2"><strong>{{ _('الحالة الاجتماعية:') }}</strong>
                         {% if patient.marital_status == 'married' %}{{ _('متزوج/ة') }}{% elif patient.marital_status == 'single' %}{{ _('أعزب/غير متزوج') }}{% elif patient.marital_status == 'divorced' %}{{ _('مطلق/ة') }}{% elif patient.marital_status == 'widowed' %}{{ _('أرمل/ة') }}{% else %}-{% endif %}
                     </div>
                     <div class="mb-2"><strong>{{ _('العنوان:') }}</strong> {{ patient.address or '-' }}</div>
-                    <div class="mb-2"><strong>{{ _(_('جهة التأمين:')) }}</strong> {{ patient.insurance_company.name_ar if patient.insurance_company and patient.insurance_company.name_ar else (patient.insurance_company.name if patient.insurance_company else '-') }}</div>
-                    <div class="mb-2"><strong>{{ _(_('رقم التأمين:')) }}</strong> {{ patient.insurance_member_number or '-' }}</div>
-                    <div class="mb-2"><strong>{{ _(_('ملاحظات إدارية:')) }}</strong> <span class="text-pre-line">{{ patient.admin_notes or '-' }}</span></div>
+                    <div class="mb-2"><strong>{{ _('جهة التأمين:') }}</strong> {{ patient.insurance_company.name_ar if patient.insurance_company and patient.insurance_company.name_ar else (patient.insurance_company.name if patient.insurance_company else '-') }}</div>
+                    <div class="mb-2"><strong>{{ _('رقم التأمين:') }}</strong> {{ patient.insurance_member_number or '-' }}</div>
+                    <div class="mb-2"><strong>{{ _('ملاحظات إدارية:') }}</strong> <span class="text-pre-line">{{ patient.admin_notes or '-' }}</span></div>
                 </div>
             </div>
         </div>
         <div class="col-md-8">
             <div class="card shadow mb-4">
-                <div class="card-header">{{ _(_('آخر الزيارات')) }}</div>
+                <div class="card-header">{{ _('آخر الزيارات') }}</div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-striped">
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>{{ _(_('القسم')) }}</th>
-                                    <th>{{ _(_('الطبيب')) }}</th>
-                                    <th>{{ _(_('التاريخ')) }}</th>
-                                    <th>{{ _(_('التكلفة الإجمالية')) }}</th>
-                                    <th>{{ _(_('الضريبة')) }}</th>
-                                    <th>{{ _(_('ملاحظات')) }}</th>
+                                    <th>{{ _('القسم') }}</th>
+                                    <th>{{ _('الطبيب') }}</th>
+                                    <th>{{ _('التاريخ') }}</th>
+                                    <th>{{ _('التكلفة الإجمالية') }}</th>
+                                    <th>{{ _('الضريبة') }}</th>
+                                    <th>{{ _('ملاحظات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,7 +64,7 @@
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="7" class="text-center">{{ _(_('لا توجد زيارات')) }}</td>
+                                    <td colspan="7" class="text-center">{{ _('لا توجد زيارات') }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -76,15 +76,15 @@
             <div class="row mb-4">
                 <div class="col-md-6">
                     <div class="card shadow h-100">
-                        <div class="card-header bg-info text-white">{{ _(_('طلبات المختبر الأخيرة')) }}</div>
+                        <div class="card-header bg-info text-white">{{ _('طلبات المختبر الأخيرة') }}</div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>{{ _(_('التاريخ')) }}</th>
-                                            <th>{{ _(_('الحالة')) }}</th>
-                                            <th>{{ _(_('الملاحظات/الفحوصات')) }}</th>
+                                            <th>{{ _('التاريخ') }}</th>
+                                            <th>{{ _('الحالة') }}</th>
+                                            <th>{{ _('الملاحظات/الفحوصات') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -93,13 +93,13 @@
                                             <td>{{ req.created_at.strftime('%Y-%m-%d') if req.created_at else '-' }}</td>
                                             <td>
                                                 {% if req.status == 'REQUESTED' %}
-                                                    <span class="badge text-bg-warning">{{ _(_('مطلوب')) }}</span>
+                                                    <span class="badge text-bg-warning">{{ _('مطلوب') }}</span>
                                                 {% elif req.status == 'IN_PROGRESS' %}
-                                                    <span class="badge text-bg-info">{{ _(_('قيد التنفيذ')) }}</span>
+                                                    <span class="badge text-bg-info">{{ _('قيد التنفيذ') }}</span>
                                                 {% elif req.status == 'DONE' %}
-                                                    <span class="badge text-bg-success">{{ _(_('مكتمل')) }}</span>
+                                                    <span class="badge text-bg-success">{{ _('مكتمل') }}</span>
                                                 {% elif req.status == 'CANCELLED' %}
-                                                    <span class="badge text-bg-danger">{{ _(_('ملغي')) }}</span>
+                                                    <span class="badge text-bg-danger">{{ _('ملغي') }}</span>
                                                 {% else %}
                                                     <span class="badge text-bg-secondary">{{ req.status | enum_label('OrderState') }}</span>
                                                 {% endif %}
@@ -108,7 +108,7 @@
                                         </tr>
                                         {% else %}
                                         <tr>
-                                            <td colspan="3" class="text-center">{{ _(_('لا توجد طلبات مختبر')) }}</td>
+                                            <td colspan="3" class="text-center">{{ _('لا توجد طلبات مختبر') }}</td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
@@ -119,16 +119,16 @@
                 </div>
                 <div class="col-md-6">
                     <div class="card shadow h-100">
-                        <div class="card-header bg-warning text-dark">{{ _(_('طلبات الأشعة الأخيرة')) }}</div>
+                        <div class="card-header bg-warning text-dark">{{ _('طلبات الأشعة الأخيرة') }}</div>
                         <div class="card-body">
                             <div class="table-responsive">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>{{ _(_('التاريخ')) }}</th>
-                                            <th>{{ _(_('النوع')) }}</th>
-                                            <th>{{ _(_('العضو')) }}</th>
-                                            <th>{{ _(_('الحالة')) }}</th>
+                                            <th>{{ _('التاريخ') }}</th>
+                                            <th>{{ _('النوع') }}</th>
+                                            <th>{{ _('العضو') }}</th>
+                                            <th>{{ _('الحالة') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -139,13 +139,13 @@
                                             <td>{{ req.body_part or '-' }}</td>
                                             <td>
                                                 {% if req.status == 'REQUESTED' %}
-                                                    <span class="badge text-bg-warning">{{ _(_('مطلوب')) }}</span>
+                                                    <span class="badge text-bg-warning">{{ _('مطلوب') }}</span>
                                                 {% elif req.status == 'IN_PROGRESS' %}
-                                                    <span class="badge text-bg-info">{{ _(_('قيد التنفيذ')) }}</span>
+                                                    <span class="badge text-bg-info">{{ _('قيد التنفيذ') }}</span>
                                                 {% elif req.status == 'DONE' %}
-                                                    <span class="badge text-bg-success">{{ _(_('مكتمل')) }}</span>
+                                                    <span class="badge text-bg-success">{{ _('مكتمل') }}</span>
                                                 {% elif req.status == 'CANCELLED' %}
-                                                    <span class="badge text-bg-danger">{{ _(_('ملغي')) }}</span>
+                                                    <span class="badge text-bg-danger">{{ _('ملغي') }}</span>
                                                 {% else %}
                                                     <span class="badge text-bg-secondary">{{ req.status | enum_label('OrderState') }}</span>
                                                 {% endif %}
@@ -153,7 +153,7 @@
                                         </tr>
                                         {% else %}
                                         <tr>
-                                            <td colspan="4" class="text-center">{{ _(_('لا توجد طلبات أشعة')) }}</td>
+                                            <td colspan="4" class="text-center">{{ _('لا توجد طلبات أشعة') }}</td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
@@ -167,13 +167,13 @@
                 <div class="col-md-4">
                     <div class="card shadow h-100">
                         <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-allergies me-1"></i> {{ _(_('الحساسيات')) }}</span>
+                            <span><i class="fas fa-allergies me-1"></i> {{ _('الحساسيات') }}</span>
                             <button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addAllergyModal" title="{{ _('إضافة حساسية') }}" aria-label="{{ _('إضافة حساسية') }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-sm mb-0">
-                                    <thead><tr><th>{{ _(_('المادة')) }}</th><th>{{ _(_('الخطورة')) }}</th><th>{{ _(_('الوصف')) }}</th><th>{{ _(_('تاريخ')) }}</th></tr></thead>
+                                    <thead><tr><th>{{ _('المادة') }}</th><th>{{ _('الخطورة') }}</th><th>{{ _('الوصف') }}</th><th>{{ _('تاريخ') }}</th></tr></thead>
                                     <tbody>
                                         {% for a in allergies %}
                                         <tr>
@@ -183,7 +183,7 @@
                                             <td class="small">{{ a.created_at.strftime('%Y-%m-%d') if a.created_at else '-' }}</td>
                                         </tr>
                                         {% else %}
-                                        <tr><td colspan="4" class="text-center text-muted py-2">{{ _(_('لا توجد حساسيات')) }}</td></tr>
+                                        <tr><td colspan="4" class="text-center text-muted py-2">{{ _('لا توجد حساسيات') }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -194,13 +194,13 @@
                 <div class="col-md-4">
                     <div class="card shadow h-100">
                         <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-clipboard-list me-1"></i> {{ _(_('قائمة المشاكل')) }}</span>
+                            <span><i class="fas fa-clipboard-list me-1"></i> {{ _('قائمة المشاكل') }}</span>
                             <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#addProblemModal" title="{{ _('إضافة مشكلة / تشخيص') }}" aria-label="{{ _('إضافة مشكلة / تشخيص') }}"><i class="fas fa-plus" aria-hidden="true"></i></button>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-sm mb-0">
-                                    <thead><tr><th>{{ _(_('الوصف')) }}</th><th>{{ _(_('النوع')) }}</th><th>{{ _(_('الحالة')) }}</th><th>{{ _(_('إجراء')) }}</th></tr></thead>
+                                    <thead><tr><th>{{ _('الوصف') }}</th><th>{{ _('النوع') }}</th><th>{{ _('الحالة') }}</th><th>{{ _('إجراء') }}</th></tr></thead>
                                     <tbody>
                                         {% for p in problems %}
                                         <tr>
@@ -215,7 +215,7 @@
                                             </td>
                                         </tr>
                                         {% else %}
-                                        <tr><td colspan="4" class="text-center text-muted py-2">{{ _(_('لا توجد مشاكل')) }}</td></tr>
+                                        <tr><td colspan="4" class="text-center text-muted py-2">{{ _('لا توجد مشاكل') }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
@@ -225,11 +225,11 @@
                 </div>
                 <div class="col-md-4">
                     <div class="card shadow h-100">
-                        <div class="card-header bg-success text-white">{{ _(_('العلامات الحيوية الأخيرة')) }}</div>
+                        <div class="card-header bg-success text-white">{{ _('العلامات الحيوية الأخيرة') }}</div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
                                 <table class="table table-sm mb-0">
-                                    <thead><tr><th>{{ _(_('التاريخ')) }}</th><th>{{ _(_('ضغط')) }}</th><th>{{ _(_('نبض')) }}</th><th>{{ _(_('حرارة')) }}</th><th>{{ _(_('أكسجين')) }}</th></tr></thead>
+                                    <thead><tr><th>{{ _('التاريخ') }}</th><th>{{ _('ضغط') }}</th><th>{{ _('نبض') }}</th><th>{{ _('حرارة') }}</th><th>{{ _('أكسجين') }}</th></tr></thead>
                                     <tbody>
                                         {% for v in vitals %}
                                         <tr>
@@ -240,13 +240,13 @@
                                             <td>{{ v.oxygen_saturation or '-' }}%</td>
                                         </tr>
                                         {% else %}
-                                        <tr><td colspan="5" class="text-center text-muted py-2">{{ _(_('لا توجد قراءات')) }}</td></tr>
+                                        <tr><td colspan="5" class="text-center text-muted py-2">{{ _('لا توجد قراءات') }}</td></tr>
                                         {% endfor %}
                                     </tbody>
                                 </table>
                             </div>
                             <div class="p-2 text-center">
-                                <a href="{{ url_for('nurse.record_vital_signs', patient_id=patient.id) }}" class="btn btn-sm btn-outline-success"><i class="fas fa-heartbeat me-1"></i> {{ _(_('تسجيل علامات')) }}</a>
+                                <a href="{{ url_for('nurse.record_vital_signs', patient_id=patient.id) }}" class="btn btn-sm btn-outline-success"><i class="fas fa-heartbeat me-1"></i> {{ _('تسجيل علامات') }}</a>
                             </div>
                         </div>
                     </div>
@@ -254,16 +254,16 @@
             </div>
 
             <div class="card shadow">
-                <div class="card-header">{{ _(_('آخر المواعيد')) }}</div>
+                <div class="card-header">{{ _('آخر المواعيد') }}</div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-bordered">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('التاريخ')) }}</th>
-                                    <th>{{ _(_('القسم')) }}</th>
-                                    <th>{{ _(_('الطبيب')) }}</th>
-                                    <th>{{ _(_('ملاحظات')) }}</th>
+                                    <th>{{ _('التاريخ') }}</th>
+                                    <th>{{ _('القسم') }}</th>
+                                    <th>{{ _('الطبيب') }}</th>
+                                    <th>{{ _('ملاحظات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -276,7 +276,7 @@
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="4" class="text-center">{{ _(_('لا توجد مواعيد')) }}</td>
+                                    <td colspan="4" class="text-center">{{ _('لا توجد مواعيد') }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -292,15 +292,15 @@
 <div class="modal fade" id="addAllergyModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة حساسية')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
+      <div class="modal-header"><h5 class="modal-title">{{ _('إضافة حساسية') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
       <div class="modal-body">
-        <div class="mb-3"><label class="form-label">{{ _(_('المادة المسببة *')) }}</label><input id="allergy_allergen" class="form-control" placeholder="{{ _('مثال: بنسلين') }}"></div>
-        <div class="mb-3"><label class="form-label">{{ _(_('الخطورة')) }}</label>
-          <select id="allergy_severity" class="form-select"><option value="LOW">{{ _(_('خفيفة')) }}</option><option value="MODERATE">{{ _(_('متوسطة')) }}</option><option value="HIGH" selected>{{ _(_('شديدة')) }}</option><option value="LIFE_THREATENING">{{ _(_('مهددة للحياة')) }}</option></select>
+        <div class="mb-3"><label class="form-label">{{ _('المادة المسببة *') }}</label><input id="allergy_allergen" class="form-control" placeholder="{{ _('مثال: بنسلين') }}"></div>
+        <div class="mb-3"><label class="form-label">{{ _('الخطورة') }}</label>
+          <select id="allergy_severity" class="form-select"><option value="LOW">{{ _('خفيفة') }}</option><option value="MODERATE">{{ _('متوسطة') }}</option><option value="HIGH" selected>{{ _('شديدة') }}</option><option value="LIFE_THREATENING">{{ _('مهددة للحياة') }}</option></select>
         </div>
-        <div class="mb-3"><label class="form-label">{{ _(_('الوصف')) }}</label><textarea id="allergy_description" class="form-control" rows="2"></textarea></div>
+        <div class="mb-3"><label class="form-label">{{ _('الوصف') }}</label><textarea id="allergy_description" class="form-control" rows="2"></textarea></div>
       </div>
-      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button><button class="btn btn-danger" onclick="submitAllergy()">{{ _(_('حفظ')) }}</button></div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button><button class="btn btn-danger" onclick="submitAllergy()">{{ _('حفظ') }}</button></div>
     </div>
   </div>
 </div>
@@ -308,12 +308,12 @@
 <div class="modal fade" id="addProblemModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header"><h5 class="modal-title">{{ _(_('إضافة مشكلة / تشخيص')) }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
+      <div class="modal-header"><h5 class="modal-title">{{ _('إضافة مشكلة / تشخيص') }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button></div>
       <div class="modal-body">
-        <div class="mb-3"><label class="form-label">{{ _(_('الوصف *')) }}</label><textarea id="problem_desc" class="form-control" rows="2"></textarea></div>
-        <div class="row"><div class="col-6"><label class="form-label">{{ _(_('النوع')) }}</label><select id="problem_type" class="form-select"><option value="DIAGNOSIS">{{ _(_('تشخيص')) }}</option><option value="SYMPTOM">{{ _(_('عرض')) }}</option><option value="COMPLAINT">{{ _(_('شكوى')) }}</option></select></div><div class="col-6"><label class="form-label">{{ _(_('الخطورة')) }}</label><select id="problem_severity" class="form-select"><option value="MILD">{{ _(_('خفيفة')) }}</option><option value="MODERATE" selected>{{ _(_('متوسطة')) }}</option><option value="SEVERE">{{ _(_('شديدة')) }}</option></select></div></div>
+        <div class="mb-3"><label class="form-label">{{ _('الوصف *') }}</label><textarea id="problem_desc" class="form-control" rows="2"></textarea></div>
+        <div class="row"><div class="col-6"><label class="form-label">{{ _('النوع') }}</label><select id="problem_type" class="form-select"><option value="DIAGNOSIS">{{ _('تشخيص') }}</option><option value="SYMPTOM">{{ _('عرض') }}</option><option value="COMPLAINT">{{ _('شكوى') }}</option></select></div><div class="col-6"><label class="form-label">{{ _('الخطورة') }}</label><select id="problem_severity" class="form-select"><option value="MILD">{{ _('خفيفة') }}</option><option value="MODERATE" selected>{{ _('متوسطة') }}</option><option value="SEVERE">{{ _('شديدة') }}</option></select></div></div>
       </div>
-      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button><button class="btn btn-warning" onclick="submitProblem()">{{ _(_('حفظ')) }}</button></div>
+      <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button><button class="btn btn-warning" onclick="submitProblem()">{{ _('حفظ') }}</button></div>
     </div>
   </div>
 </div>

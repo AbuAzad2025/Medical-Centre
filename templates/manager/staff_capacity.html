@@ -14,9 +14,9 @@
     <div class="card-body">
       <form method="GET" class="row g-3 align-items-end">
         <div class="col-md-4">
-          <label class="form-label">{{ _(_('القسم')) }}</label>
+          <label class="form-label">{{ _('القسم') }}</label>
           <select class="form-select" name="department_id">
-            <option value="">{{ _(_('كل الأقسام')) }}</option>
+            <option value="">{{ _('كل الأقسام') }}</option>
             {% for d in departments %}
               <option value="{{ d.id }}" {% if selected_department_id == d.id %}selected{% endif %}>{{ d.name_ar or d.name }}</option>
             {% endfor %}
@@ -27,11 +27,11 @@
           <input class="form-control" type="date" name="start_date" value="{{ start_date.strftime('%Y-%m-%d') }}">
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('إلى')) }}</label>
+          <label class="form-label">{{ _('إلى') }}</label>
           <input class="form-control" type="date" name="end_date" value="{{ end_date.strftime('%Y-%m-%d') }}">
         </div>
         <div class="col-md-2">
-          <button class="btn btn-primary w-100" type="submit">{{ _(_('عرض')) }}</button>
+          <button class="btn btn-primary w-100" type="submit">{{ _('عرض') }}</button>
         </div>
       </form>
     </div>
@@ -49,12 +49,12 @@
           <table class="table table-bordered mb-0">
             <thead class="table-light">
               <tr>
-                <th>{{ _(_('القسم')) }}</th>
-                <th class="text-center">{{ _(_('الأطباء')) }}</th>
-                <th class="text-center">{{ _(_('غياب')) }}</th>
-                <th class="text-center">{{ _(_('فتحات مجدولة')) }}</th>
-                <th class="text-center">{{ _(_('فتحات متاحة')) }}</th>
-                <th class="text-center">{{ _(_('فقد')) }}</th>
+                <th>{{ _('القسم') }}</th>
+                <th class="text-center">{{ _('الأطباء') }}</th>
+                <th class="text-center">{{ _('غياب') }}</th>
+                <th class="text-center">{{ _('فتحات مجدولة') }}</th>
+                <th class="text-center">{{ _('فتحات متاحة') }}</th>
+                <th class="text-center">{{ _('فقد') }}</th>
               </tr>
             </thead>
             <tbody>

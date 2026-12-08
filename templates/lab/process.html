@@ -32,17 +32,17 @@
             <div class="card shadow">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-3"><strong>{{ _(_('الحالة:')) }}</strong> 
+                        <div class="col-md-3"><strong>{{ _('الحالة:') }}</strong> 
                             {% set st = (lab_request.status or '').upper() %}
                             {% if st == 'REQUESTED' %}{{ _('قيد الطلب') }}{% elif st == 'COLLECTED' %}{{ _('تم جمع العينة') }}{% elif st == 'RECEIVED' %}{{ _('تم الاستلام') }}{% elif st == 'ANALYZING' %}{{ _('قيد التحليل') }}{% elif st == 'REVIEWED' %}{{ _('قيد المراجعة') }}{% elif st == 'APPROVED' %}{{ _('قيد الاعتماد') }}{% elif st == 'IN_PROGRESS' %}{{ _('قيد التنفيذ') }}{% elif st == 'DONE' %}{{ _('مكتمل') }}{% else %}{{ st }}{% endif %}
                         </div>
                         <div class="col-md-3"><strong>{{ _('تاريخ الطلب:') }}</strong> {{ lab_request.created_at.strftime('%Y-%m-%d %H:%M') if lab_request.created_at else '-' }}</div>
-                        <div class="col-md-3"><strong>{{ _(_('الزيارة:')) }}</strong> {{ lab_request.visit_id }}</div>
-                        <div class="col-md-3"><strong>{{ _(_('الطبيب:')) }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('غير محدد') }}</div>
+                        <div class="col-md-3"><strong>{{ _('الزيارة:') }}</strong> {{ lab_request.visit_id }}</div>
+                        <div class="col-md-3"><strong>{{ _('الطبيب:') }}</strong> {{ lab_request.requester.full_name if lab_request.requester else _('غير محدد') }}</div>
                     </div>
                     <div class="row mt-2">
                         <div class="col-md-3">
-                            <strong>{{ _(_('الباركود:')) }}</strong>
+                            <strong>{{ _('الباركود:') }}</strong>
                             {% if lab_request.barcode_image %}
                                 <a href="{{ url_for('lab.barcode_print', request_id=lab_request.id) }}" target="_blank">
                                     <img src="data:image/png;base64,{{ lab_request.barcode_image }}" style="width:60px;height:60px;cursor:pointer" alt="QR">
@@ -51,13 +51,13 @@
                             {% if lab_request.barcode %}
                                 <br><code style="font-size:11px">{{ lab_request.barcode }}</code>
                             {% else %}
-                                <span class="text-muted">{{ _(_('غير متوفر')) }}</span>
+                                <span class="text-muted">{{ _('غير متوفر') }}</span>
                             {% endif %}
                         </div>
                     </div>
                     {% if lab_request.notes %}
                     <div class="mt-3">
-                        <strong>{{ _(_('ملاحظات:')) }}</strong>
+                        <strong>{{ _('ملاحظات:') }}</strong>
                         <div class="text-muted">{{ lab_request.notes }}</div>
                     </div>
                     {% endif %}
@@ -70,9 +70,9 @@
         <div class="col-12">
             <div class="card shadow">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 fw-bold text-primary">{{ _(_('النتائج')) }}</h6>
+                    <h6 class="m-0 fw-bold text-primary">{{ _('النتائج') }}</h6>
                     <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#catalogModal">
-                        <i class="fas fa-book me-1"></i>{{ _(_('إضافة من الكتالوج')) }}
+                        <i class="fas fa-book me-1"></i>{{ _('إضافة من الكتالوج') }}
                     </button>
                 </div>
                 <div class="card-body">
@@ -82,14 +82,14 @@
                             <table class="table table-bordered align-middle">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="w-110">{{ _(_('الكود')) }}</th>
-                                        <th>{{ _(_('اسم التحليل')) }}</th>
-                                        <th class="w-160">{{ _(_('النتيجة')) }}</th>
-                                        <th class="w-120">{{ _(_('الوحدة')) }}</th>
-                                        <th class="w-180">{{ _(_('المرجع')) }}</th>
-                                        <th class="w-110">{{ _(_('حرج')) }}</th>
-                                        <th class="w-130">{{ _(_('الحالة')) }}</th>
-                                        <th>{{ _(_('ملاحظات')) }}</th>
+                                        <th class="w-110">{{ _('الكود') }}</th>
+                                        <th>{{ _('اسم التحليل') }}</th>
+                                        <th class="w-160">{{ _('النتيجة') }}</th>
+                                        <th class="w-120">{{ _('الوحدة') }}</th>
+                                        <th class="w-180">{{ _('المرجع') }}</th>
+                                        <th class="w-110">{{ _('حرج') }}</th>
+                                        <th class="w-130">{{ _('الحالة') }}</th>
+                                        <th>{{ _('ملاحظات') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -120,9 +120,9 @@
                                             </td>
                                             <td>
                                                 <select class="form-control" name="status[]">
-                                                    <option value="PENDING" {% if (r.status or '').upper() == 'PENDING' %}selected{% endif %}>{{ _(_('معلق')) }}</option>
-                                                    <option value="READY" {% if (r.status or '').upper() == 'READY' %}selected{% endif %}>{{ _(_('جاهز')) }}</option>
-                                                    <option value="VALIDATED" {% if (r.status or '').upper() == 'VALIDATED' %}selected{% endif %}>{{ _(_('معتمد')) }}</option>
+                                                    <option value="PENDING" {% if (r.status or '').upper() == 'PENDING' %}selected{% endif %}>{{ _('معلق') }}</option>
+                                                    <option value="READY" {% if (r.status or '').upper() == 'READY' %}selected{% endif %}>{{ _('جاهز') }}</option>
+                                                    <option value="VALIDATED" {% if (r.status or '').upper() == 'VALIDATED' %}selected{% endif %}>{{ _('معتمد') }}</option>
                                                 </select>
                                             </td>
                                             <td>
@@ -148,9 +148,9 @@
                                             </td>
                                             <td>
                                                 <select class="form-control" name="status[]">
-                                                    <option value="PENDING">{{ _(_('معلق')) }}</option>
-                                                    <option value="READY">{{ _(_('جاهز')) }}</option>
-                                                    <option value="VALIDATED">{{ _(_('معتمد')) }}</option>
+                                                    <option value="PENDING">{{ _('معلق') }}</option>
+                                                    <option value="READY">{{ _('جاهز') }}</option>
+                                                    <option value="VALIDATED">{{ _('معتمد') }}</option>
                                                 </select>
                                             </td>
                                             <td><input type="text" class="form-control" name="notes[]" value=""></td>
@@ -165,40 +165,40 @@
                             {% if st == 'REQUESTED' %}
                                 <button type="submit" class="btn btn-outline-info" name="action" value="collect">
                                     <i class="fas fa-syringe me-1"></i>
-                                    {{ _(_('جمع عينة')) }}
+                                    {{ _('جمع عينة') }}
                                 </button>
                                 <button type="submit" class="btn btn-outline-warning" name="action" value="receive">
                                     <i class="fas fa-inbox me-1"></i>
-                                    {{ _(_('استلام')) }}
+                                    {{ _('استلام') }}
                                 </button>
                             {% elif st == 'COLLECTED' %}
                                 <button type="submit" class="btn btn-outline-warning" name="action" value="receive">
                                     <i class="fas fa-inbox me-1"></i>
-                                    {{ _(_('استلام')) }}
+                                    {{ _('استلام') }}
                                 </button>
                             {% elif st == 'RECEIVED' %}
                                 <button type="submit" class="btn btn-outline-primary" name="action" value="analyze">
                                     <i class="fas fa-flask me-1"></i>
-                                    {{ _(_('بدء التحليل')) }}
+                                    {{ _('بدء التحليل') }}
                                 </button>
                             {% elif st == 'ANALYZING' %}
                                 <button type="submit" class="btn btn-outline-secondary" name="action" value="review">
                                     <i class="fas fa-search me-1"></i>
-                                    {{ _(_('مراجعة')) }}
+                                    {{ _('مراجعة') }}
                                 </button>
                             {% elif st == 'REVIEWED' %}
                                 <button type="submit" class="btn btn-outline-success" name="action" value="approve">
                                     <i class="fas fa-check-circle me-1"></i>
-                                    {{ _(_('اعتماد')) }}
+                                    {{ _('اعتماد') }}
                                 </button>
                             {% endif %}
                             <button type="submit" class="btn btn-primary" name="action" value="save">
                                 <i class="fas fa-save me-1"></i>
-                                {{ _(_('حفظ')) }}
+                                {{ _('حفظ') }}
                             </button>
                             <button type="submit" class="btn btn-success" name="action" value="finalize">
                                 <i class="fas fa-check me-1"></i>
-                                {{ _(_('اعتماد وإكمال')) }}
+                                {{ _('اعتماد وإكمال') }}
                             </button>
                         </div>
                     </form>
@@ -211,7 +211,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="fas fa-book me-1"></i>{{ _(_('اختيار فحص من الكتالوج')) }}</h5>
+                    <h5 class="modal-title"><i class="fas fa-book me-1"></i>{{ _('اختيار فحص من الكتالوج') }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
                 </div>
                 <div class="modal-body">
@@ -220,10 +220,10 @@
                         <table class="table table-sm table-hover" id="catalogTable">
                             <thead>
                                 <tr>
-                                    <th>{{ _(_('الكود')) }}</th>
-                                    <th>{{ _(_('الاسم')) }}</th>
-                                    <th>{{ _(_('الوحدة')) }}</th>
-                                    <th>{{ _(_('المدى المرجعي')) }}</th>
+                                    <th>{{ _('الكود') }}</th>
+                                    <th>{{ _('الاسم') }}</th>
+                                    <th>{{ _('الوحدة') }}</th>
+                                    <th>{{ _('المدى المرجعي') }}</th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -232,7 +232,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
                 </div>
             </div>
         </div>
@@ -361,11 +361,11 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>{{ _(_('المريض')) }}</th>
-                                    <th>{{ _(_('الزيارة')) }}</th>
-                                    <th>{{ _(_('تاريخ الطلب')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th class="text-end">{{ _(_('إجراءات')) }}</th>
+                                    <th>{{ _('المريض') }}</th>
+                                    <th>{{ _('الزيارة') }}</th>
+                                    <th>{{ _('تاريخ الطلب') }}</th>
+                                    <th>{{ _('الحالة') }}</th>
+                                    <th class="text-end">{{ _('إجراءات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -387,18 +387,18 @@
                                                 {% if st == 'REQUESTED' %}
                                                 <form method="post" action="{{ url_for('lab.worklist_claim', request_id=r.id) }}">
                                                     {{ forms.csrf() }}
-                                                    <button type="submit" class="btn btn-sm btn-warning">{{ _(_('استلام')) }}</button>
+                                                    <button type="submit" class="btn btn-sm btn-warning">{{ _('استلام') }}</button>
                                                 </form>
                                                 {% endif %}
-                                                <a class="btn btn-sm btn-primary" href="{{ url_for('lab.worklist_request', request_id=r.id) }}">{{ _(_('إدخال النتائج')) }}</a>
-                                                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('lab.print_request', id=r.id) }}" target="_blank">{{ _(_('طباعة')) }}</a>
+                                                <a class="btn btn-sm btn-primary" href="{{ url_for('lab.worklist_request', request_id=r.id) }}">{{ _('إدخال النتائج') }}</a>
+                                                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('lab.print_request', id=r.id) }}" target="_blank">{{ _('طباعة') }}</a>
                                             </div>
                                         </td>
                                     </tr>
                                     {% endfor %}
                                 {% else %}
                                     <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">{{ _(_('لا توجد طلبات')) }}</td>
+                                        <td colspan="6" class="text-center text-muted py-4">{{ _('لا توجد طلبات') }}</td>
                                     </tr>
                                 {% endif %}
                             </tbody>

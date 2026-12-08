@@ -12,7 +12,7 @@
   ]) }}
 
   {% if not patient and not is_staff_view %}
-    <div class="alert alert-warning">{{ _(_('لا يوجد ربط بمريض. راجع الإدارة.')) }}</div>
+    <div class="alert alert-warning">{{ _('لا يوجد ربط بمريض. راجع الإدارة.') }}</div>
   {% endif %}
 
   <div class="card border-0 shadow-sm">
@@ -21,13 +21,13 @@
         <table class="table table-striped align-middle mb-0">
           <thead>
             <tr>
-              <th>{{ _(_('المرجع')) }}</th>
-              {% if is_staff_view %}<th>{{ _(_('المريض')) }}</th>{% endif %}
-              <th>{{ _(_('القسم')) }}</th>
-              <th>{{ _(_('الطبيب')) }}</th>
-              <th>{{ _(_('التاريخ')) }}</th>
-              <th>{{ _(_('الوقت')) }}</th>
-              <th>{{ _(_('الحالة')) }}</th>
+              <th>{{ _('المرجع') }}</th>
+              {% if is_staff_view %}<th>{{ _('المريض') }}</th>{% endif %}
+              <th>{{ _('القسم') }}</th>
+              <th>{{ _('الطبيب') }}</th>
+              <th>{{ _('التاريخ') }}</th>
+              <th>{{ _('الوقت') }}</th>
+              <th>{{ _('الحالة') }}</th>
               <th><span class="visually-hidden">{{ _('إجراءات') }}</span></th>
             </tr>
           </thead>
@@ -42,7 +42,7 @@
                 <td>{{ b.appointment_time.strftime('%H:%M') if b.appointment_time else '-' }}</td>
                 <td>
                   <span class="badge bg-{{ b.get_status_color() }}">{{ b.get_status_display() }}</span>
-                  <span class="badge bg-{{ 'success' if not b.is_guest else 'secondary' }}" title="{{ b.reason or '' }}">{{ _(_('مسجّل')) if not b.is_guest else _(_('ضيف')) }}</span>
+                  <span class="badge bg-{{ 'success' if not b.is_guest else 'secondary' }}" title="{{ b.reason or '' }}">{{ _('مسجّل') if not b.is_guest else _('ضيف') }}</span>
                 </td>
                 <td class="text-end">
                   {% if is_staff_view and (b.status or '')|lower in ['pending', 'confirmed'] %}
@@ -61,7 +61,7 @@
               </tr>
             {% else %}
               <tr>
-                <td colspan="{{ 8 if is_staff_view else 7 }}" class="text-center text-muted py-4">{{ _(_('لا توجد حجوزات')) }}</td>
+                <td colspan="{{ 8 if is_staff_view else 7 }}" class="text-center text-muted py-4">{{ _('لا توجد حجوزات') }}</td>
               </tr>
             {% endfor %}
           </tbody>

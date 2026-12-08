@@ -20,7 +20,7 @@
                         
                         <div class="alert alert-info">
                             <i class="fas fa-info-circle me-2"></i>
-                            {{ _(_('اختر الصلاحيات التي تريد منحها لهذا الدور')) }}
+                            {{ _('اختر الصلاحيات التي تريد منحها لهذا الدور') }}
                         </div>
                         
                         <div class="row">
@@ -47,7 +47,7 @@
                                 {% endfor %}
                             {% else %}
                                 <div class="col-12">
-                                    <p class="text-center text-muted">{{ _(_('لا توجد صلاحيات متاحة')) }}</p>
+                                    <p class="text-center text-muted">{{ _('لا توجد صلاحيات متاحة') }}</p>
                                 </div>
                             {% endif %}
                         </div>
@@ -57,11 +57,11 @@
                                 <div class="d-flex gap-2">
                                     <button type="submit" class="btn btn-primary btn-lg">
                                         <i class="fas fa-save me-2"></i>
-                                        {{ _(_('حفظ الصلاحيات')) }}
+                                        {{ _('حفظ الصلاحيات') }}
                                     </button>
                                     <a href="{{ url_for('super_admin.roles') }}" class="btn btn-secondary btn-lg">
                                         <i class="fas fa-times me-2"></i>
-                                        {{ _(_('إلغاء')) }}
+                                        {{ _('إلغاء') }}
                                     </a>
                                 </div>
                             </div>

@@ -37,7 +37,9 @@ class PatientConsent(TenantMixin, db.Model):
 
     # Versioning
     version = db.Column(db.Integer, nullable=False, default=1)
-    previous_version_id = db.Column(db.Integer, db.ForeignKey('patient_consents.id'), nullable=True)
+    previous_version_id = db.Column(
+        db.Integer, db.ForeignKey('patient_consents.id'), nullable=True, index=True
+    )
 
     # Effective dates
     granted_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
@@ -55,7 +57,9 @@ class PatientConsent(TenantMixin, db.Model):
     # How consent was captured
     capture_method = db.Column(db.String(50), nullable=False, default='written')
     # written, digital_signature, verbal, video, biometric
-    capture_document_id = db.Column(db.Integer, db.ForeignKey('file_uploads.id'), nullable=True)
+    capture_document_id = db.Column(
+        db.Integer, db.ForeignKey('file_uploads.id'), nullable=True, index=True
+    )
     # Link to scanned consent form or digital signature record
 
     # Who recorded the consent

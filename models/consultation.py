@@ -36,7 +36,9 @@ class Consultation(TenantMixin, db.Model):
 
     notes = db.Column(db.Text, nullable=True)
 
-    created_by_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'))
+    created_by_id = db.Column(
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), index=True
+    )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(
         db.DateTime,

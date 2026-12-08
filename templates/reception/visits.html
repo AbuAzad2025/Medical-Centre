@@ -14,13 +14,13 @@
     {# Shared by the detail panel and the list table below. #}
     {% macro visit_status_badge(visit) %}
     {% if visit.status == 'OPEN' %}
-    <span class="badge bg-primary">{{ _(_('مفتوحة')) }}</span>
+    <span class="badge bg-primary">{{ _('مفتوحة') }}</span>
     {% elif visit.status == 'IN_PROGRESS' %}
-    <span class="badge bg-warning">{{ _(_('قيد التنفيذ')) }}</span>
+    <span class="badge bg-warning">{{ _('قيد التنفيذ') }}</span>
     {% elif visit.status == 'COMPLETED' %}
-    <span class="badge bg-success">{{ _(_('مكتملة')) }}</span>
+    <span class="badge bg-success">{{ _('مكتملة') }}</span>
     {% elif visit.status == 'ARCHIVED' %}
-    <span class="badge bg-secondary">{{ _(_('مؤرشفة')) }}</span>
+    <span class="badge bg-secondary">{{ _('مؤرشفة') }}</span>
     {% else %}
     <span class="badge bg-light text-dark">{{ visit.status | enum_label('VisitState') }}</span>
     {% endif %}
@@ -61,29 +61,29 @@
                             <div class="text-muted">{{ visit.patient.phone }}</div>
                         </div>
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('القسم')) }}</div>
+                            <div class="fw-bold">{{ _('القسم') }}</div>
                             <div>{{ visit.department.name_ar if visit.department else _('غير محدد') }}</div>
                         </div>
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('الطبيب')) }}</div>
+                            <div class="fw-bold">{{ _('الطبيب') }}</div>
                             <div>{{ visit.doctor.full_name if visit.doctor else _('غير محدد') }}</div>
                         </div>
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('نوع الزيارة')) }}</div>
+                            <div class="fw-bold">{{ _('نوع الزيارة') }}</div>
                             <div>
                                 {% if visit.visit_type == 'EMERGENCY' %}
-                                <span class="badge bg-danger">{{ _(_('طوارئ')) }}</span>
+                                <span class="badge bg-danger">{{ _('طوارئ') }}</span>
                                 {% elif visit.visit_type == 'FOLLOW_UP' %}
-                                <span class="badge bg-warning">{{ _(_('مراجعة')) }}</span>
+                                <span class="badge bg-warning">{{ _('مراجعة') }}</span>
                                 {% elif visit.visit_type == 'CONSULTATION' %}
-                                <span class="badge bg-info">{{ _(_('استشارة')) }}</span>
+                                <span class="badge bg-info">{{ _('استشارة') }}</span>
                                 {% else %}
-                                <span class="badge bg-secondary">{{ _(_('عادية')) }}</span>
+                                <span class="badge bg-secondary">{{ _('عادية') }}</span>
                                 {% endif %}
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('التاريخ')) }}</div>
+                            <div class="fw-bold">{{ _('التاريخ') }}</div>
                             <div>{{ visit.created_at|format_date }}</div>
                             <div class="text-muted">{{ visit.created_at|format_time }}</div>
                             {% if visit.created_by %}
@@ -94,18 +94,18 @@
                         </div>
                         {% if module_active('billing') %}
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('المبلغ الإجمالي')) }}</div>
+                            <div class="fw-bold">{{ _('المبلغ الإجمالي') }}</div>
                             <div><strong>{{ "%.2f"|format(visit.total_amount) }} ₪</strong></div>
                         </div>
                         {% endif %}
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('حالة الدفع')) }}</div>
+                            <div class="fw-bold">{{ _('حالة الدفع') }}</div>
                             <div>
                                 {{ payment_status_badge(visit) }}
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <div class="fw-bold">{{ _(_('حالة الزيارة')) }}</div>
+                            <div class="fw-bold">{{ _('حالة الزيارة') }}</div>
                             <div>
                                 {{ visit_status_badge(visit) }}
                             </div>
@@ -119,8 +119,13 @@
                                 <i class="fas fa-share-square me-1"></i> {{ _('إرسال للمحاسبة') }}
                             </button>
                         </form>
+                        {% if visit.payment_status == 'PENDING' %}
+                        <a href="{{ url_for('payment.process_payment', visit_id=visit.id) }}" class="btn btn-outline-primary">
+                            <i class="fas fa-cash-register me-1"></i> {{ _('تحصيل الدفع') }}
+                        </a>
+                        {% endif %}
                         <a href="{{ url_for('reception.print_receipt', visit_id=visit.id) }}" class="btn btn-outline-primary" target="_blank">
-                            <i class="fas fa-print me-1"></i> {{ _(_('طباعة الوصل')) }}
+                            <i class="fas fa-print me-1"></i> {{ _('طباعة الوصل') }}
                         </a>
                     </div>
                     {% endif %}
@@ -135,21 +140,21 @@
             <div class="card">
                 <div class="card-header">
                     <h6 class="text-primary mb-0">
-                        <i class="fas fa-filter"></i> {{ _(_('فلاتر البحث')) }}
+                        <i class="fas fa-filter"></i> {{ _('فلاتر البحث') }}
                     </h6>
                 </div>
                 <div class="card-body">
                     <form method="GET" class="row g-3">
                         <input type="hidden" name="page" value="1">
                         <div class="col-md-4">
-                            <label for="search" class="form-label">{{ _(_('البحث')) }}</label>
+                            <label for="search" class="form-label">{{ _('البحث') }}</label>
                             <input type="text" class="form-control" id="search" name="search" 
                                    value="{{ search }}" placeholder="{{ _('اسم المريض، الهاتف، الهوية...') }}">
                         </div>
                         <div class="col-md-3">
-                            <label for="department_id" class="form-label">{{ _(_('القسم')) }}</label>
+                            <label for="department_id" class="form-label">{{ _('القسم') }}</label>
                             <select class="form-control" id="department_id" name="department_id">
-                                <option value="">{{ _(_('جميع الأقسام')) }}</option>
+                                <option value="">{{ _('جميع الأقسام') }}</option>
                                 {% for dept in departments %}
                                 <option value="{{ dept.id }}" {% if selected_department == dept.id %}selected{% endif %}>
                                     {{ dept.name_ar }}
@@ -158,17 +163,17 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label for="status" class="form-label">{{ _(_('الحالة')) }}</label>
+                            <label for="status" class="form-label">{{ _('الحالة') }}</label>
                             <select class="form-control" id="status" name="status">
-                                <option value="">{{ _(_('جميع الحالات')) }}</option>
-                                <option value="OPEN" {% if selected_status == 'OPEN' %}selected{% endif %}>{{ _(_('مفتوحة')) }}</option>
-                                <option value="IN_PROGRESS" {% if selected_status == 'IN_PROGRESS' %}selected{% endif %}>{{ _(_('قيد التنفيذ')) }}</option>
-                                <option value="COMPLETED" {% if selected_status == 'COMPLETED' %}selected{% endif %}>{{ _(_('مكتملة')) }}</option>
-                                <option value="ARCHIVED" {% if selected_status == 'ARCHIVED' %}selected{% endif %}>{{ _(_('مؤرشفة')) }}</option>
+                                <option value="">{{ _('جميع الحالات') }}</option>
+                                <option value="OPEN" {% if selected_status == 'OPEN' %}selected{% endif %}>{{ _('مفتوحة') }}</option>
+                                <option value="IN_PROGRESS" {% if selected_status == 'IN_PROGRESS' %}selected{% endif %}>{{ _('قيد التنفيذ') }}</option>
+                                <option value="COMPLETED" {% if selected_status == 'COMPLETED' %}selected{% endif %}>{{ _('مكتملة') }}</option>
+                                <option value="ARCHIVED" {% if selected_status == 'ARCHIVED' %}selected{% endif %}>{{ _('مؤرشفة') }}</option>
                             </select>
                         </div>
                         <div class="col-md-1">
-                            <label for="per_page" class="form-label">{{ _(_('لكل صفحة')) }}</label>
+                            <label for="per_page" class="form-label">{{ _('لكل صفحة') }}</label>
                             <select class="form-control" id="per_page" name="per_page" onchange="this.form.submit()">
                                 {% for n in [10, 25, 50, 100, 200] %}
                                 <option value="{{ n }}" {% if per_page == n %}selected{% endif %}>{{ n }}</option>
@@ -179,7 +184,7 @@
                             <label class="form-label">&nbsp;</label>
                             <div class="d-grid">
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="fas fa-search"></i> {{ _(_('بحث')) }}
+                                    <i class="fas fa-search"></i> {{ _('بحث') }}
                                 </button>
                             </div>
                         </div>
@@ -203,16 +208,16 @@
                         <table class="table table-bordered table-hover table-medical-responsive" id="visitsTable">
                             <thead class="table-light">
                                 <tr>
-                                    <th>{{ _(_('رقم الزيارة')) }}</th>
-                                    <th>{{ _(_('المريض')) }}</th>
-                                    <th>{{ _(_('القسم')) }}</th>
-                                    <th>{{ _(_('الطبيب')) }}</th>
-                                    <th>{{ _(_('نوع الزيارة')) }}</th>
-                                    <th>{{ _(_('التاريخ')) }}</th>
-                                    <th>{{ _(_('المبلغ')) }}</th>
-                                    <th>{{ _(_('حالة الدفع')) }}</th>
-                                    <th>{{ _(_('الحالة')) }}</th>
-                                    <th>{{ _(_('الإجراءات')) }}</th>
+                                    <th>{{ _('رقم الزيارة') }}</th>
+                                    <th>{{ _('المريض') }}</th>
+                                    <th>{{ _('القسم') }}</th>
+                                    <th>{{ _('الطبيب') }}</th>
+                                    <th>{{ _('نوع الزيارة') }}</th>
+                                    <th>{{ _('التاريخ') }}</th>
+                                    <th>{{ _('المبلغ') }}</th>
+                                    <th>{{ _('حالة الدفع') }}</th>
+                                    <th>{{ _('الحالة') }}</th>
+                                    <th>{{ _('الإجراءات') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -231,25 +236,25 @@
                                         {% if visit.department %}
                                         <span class="badge bg-info">{{ visit.department.name_ar }}</span>
                                         {% else %}
-                                        <span class="text-muted">{{ _(_('غير محدد')) }}</span>
+                                        <span class="text-muted">{{ _('غير محدد') }}</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if visit.doctor %}
                                         <span class="doctor-name" title="{{ visit.doctor.full_name }}">{{ visit.doctor.full_name }}</span>
                                         {% else %}
-                                        <span class="text-muted">{{ _(_('غير محدد')) }}</span>
+                                        <span class="text-muted">{{ _('غير محدد') }}</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if visit.visit_type == 'EMERGENCY' %}
-                                        <span class="badge bg-danger">{{ _(_('طوارئ')) }}</span>
+                                        <span class="badge bg-danger">{{ _('طوارئ') }}</span>
                                         {% elif visit.visit_type == 'FOLLOW_UP' %}
-                                        <span class="badge bg-warning">{{ _(_('مراجعة')) }}</span>
+                                        <span class="badge bg-warning">{{ _('مراجعة') }}</span>
                                         {% elif visit.visit_type == 'CONSULTATION' %}
-                                        <span class="badge bg-info">{{ _(_('استشارة')) }}</span>
+                                        <span class="badge bg-info">{{ _('استشارة') }}</span>
                                         {% else %}
-                                        <span class="badge bg-secondary">{{ _(_('عادية')) }}</span>
+                                        <span class="badge bg-secondary">{{ _('عادية') }}</span>
                                         {% endif %}
                                     </td>
                                     <td>
@@ -281,6 +286,7 @@
                                         <div class="table-actions visit-actions">
                                             <button type="button" class="btn btn-sm btn-outline-primary" data-action="viewVisit" data-visit-id="{{ visit.id }}" title="{{ _('عرض') }}" aria-label="{{ _('عرض') }}"><i class="fas fa-eye" aria-hidden="true"></i></button>
                                             {% if module_active('billing') and visit.payment_status == 'PENDING' %}
+                                            <a href="{{ url_for('payment.process_payment', visit_id=visit.id) }}" class="btn btn-sm btn-outline-success" title="{{ _('تحصيل الدفع') }}" aria-label="{{ _('تحصيل الدفع') }}"><i class="fas fa-cash-register" aria-hidden="true"></i></a>
                                             <form method="post" action="{{ url_for('reception.process_payment', visit_id=visit.id) }}" class="d-inline">
                                                 {{ forms.csrf() }}
                                                 <button type="submit" class="btn btn-sm btn-outline-success" title="{{ _('إرسال للمحاسبة') }}" aria-label="{{ _('إرسال للمحاسبة') }}" data-confirm="{{ _('هل أنت متأكد من إرسال الفاتورة للمحاسبة؟') }}"><i class="fas fa-share-square" aria-hidden="true"></i></button>
@@ -315,11 +321,11 @@
                         <nav aria-label="{{ _('تصفح الزيارات') }}" class="pagination-medical">
                             <a class="btn btn-outline-secondary btn-sm {% if page <= 1 %}disabled{% endif %}"
                                href="{{ url_for('reception.visits', search=search, department_id=selected_department, status=selected_status, per_page=per_page, page=page-1) }}">
-                                {{ _(_('السابق')) }}
+                                {{ _('السابق') }}
                             </a>
                             <a class="btn btn-outline-secondary btn-sm {% if page >= pages %}disabled{% endif %}"
                                href="{{ url_for('reception.visits', search=search, department_id=selected_department, status=selected_status, per_page=per_page, page=page+1) }}">
-                                {{ _(_('التالي')) }}
+                                {{ _('التالي') }}
                             </a>
                         </nav>
                     </div>
@@ -327,16 +333,16 @@
                     <div class="text-center py-5">
                         <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
                         {% if search or selected_department or selected_status %}
-                            <h5 class="text-muted">{{ _(_('لا توجد نتائج مطابقة')) }}</h5>
-                            <p class="text-muted">{{ _(_('جرّب تغيير الفلاتر أو مسح البحث')) }}</p>
-                            <a class="btn btn-outline-secondary" href="{{ url_for('reception.visits') }}">{{ _(_('مسح الفلاتر')) }}</a>
+                            <h5 class="text-muted">{{ _('لا توجد نتائج مطابقة') }}</h5>
+                            <p class="text-muted">{{ _('جرّب تغيير الفلاتر أو مسح البحث') }}</p>
+                            <a class="btn btn-outline-secondary" href="{{ url_for('reception.visits') }}">{{ _('مسح الفلاتر') }}</a>
                         {% else %}
-                            <h5 class="text-muted">{{ _(_('لا توجد زيارات')) }}</h5>
-                            <p class="text-muted">{{ _(_('ابدأ بإنشاء زيارة جديدة')) }}</p>
+                            <h5 class="text-muted">{{ _('لا توجد زيارات') }}</h5>
+                            <p class="text-muted">{{ _('ابدأ بإنشاء زيارة جديدة') }}</p>
                             {% if has_permission('patient_create') %}
                             <a href="{{ url_for('reception.create_visit') }}" class="btn btn-primary">
                                 <i class="fas fa-plus me-1"></i>
-                                {{ _(_('إنشاء زيارة جديدة')) }}
+                                {{ _('إنشاء زيارة جديدة') }}
                             </a>
                             {% endif %}
                         {% endif %}
@@ -353,33 +359,33 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">{{ _(_('تحويل الزيارة بين الأقسام')) }}</h5>
+        <h5 class="modal-title">{{ _('تحويل الزيارة بين الأقسام') }}</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('إغلاق') }}"></button>
       </div>
       <div class="modal-body">
         <form id="transferForm">
           <input type="hidden" id="transferVisitId">
           <div class="mb-3">
-            <label class="form-label" for="transferDepartment">{{ _(_('القسم الجديد')) }}</label>
+            <label class="form-label" for="transferDepartment">{{ _('القسم الجديد') }}</label>
             <select class="form-control" id="transferDepartment" required>
-              <option value="">{{ _(_('اختر القسم')) }}</option>
+              <option value="">{{ _('اختر القسم') }}</option>
               {% for dept in departments %}
               <option value="{{ dept.id }}">{{ dept.name_ar }}</option>
               {% endfor %}
             </select>
           </div>
           <div class="mb-3">
-            <label class="form-label" for="transferDoctor">{{ _(_('الطبيب')) }}</label>
+            <label class="form-label" for="transferDoctor">{{ _('الطبيب') }}</label>
             <select class="form-control" id="transferDoctor">
-              <option value="">{{ _(_('اختر الطبيب')) }}</option>
+              <option value="">{{ _('اختر الطبيب') }}</option>
             </select>
           </div>
         </form>
         <small id="transferStatus" class="text-muted"></small>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
-        <button type="button" class="btn btn-primary" id="confirmTransferBtn">{{ _(_('تحويل')) }}</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
+        <button type="button" class="btn btn-primary" id="confirmTransferBtn">{{ _('تحويل') }}</button>
       </div>
     </div>
   </div>

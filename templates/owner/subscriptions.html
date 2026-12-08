@@ -5,10 +5,10 @@
 {% block header_actions %}
 <div class="d-flex gap-2">
     <a href="{{ url_for('owner.owner_provision') }}" class="owner-btn owner-btn-success">
-        <i class="fas fa-plus"></i> {{ _(_('إنشاء عميل جديد')) }}
+        <i class="fas fa-plus"></i> {{ _('إنشاء عميل جديد') }}
     </a>
     <a href="{{ url_for('owner.owner_dashboard') }}" class="owner-btn owner-btn-outline">
-        <i class="fas fa-arrow-right"></i> {{ _(_('العودة')) }}
+        <i class="fas fa-arrow-right"></i> {{ _('العودة') }}
     </a>
 </div>
 {% endblock %}
@@ -17,19 +17,19 @@
 <!-- Subscriptions Overview Card -->
 <div class="owner-card animate-fadeInUp delay-1 mb-4 owner-card-glass">
     <div class="owner-card-header">
-        <h6 class="owner-card-title"><i class="fas fa-sync-alt text-primary"></i> {{ _(_('إدارة اشتراكات العملاء')) }}</h6>
-        <div class="small text-muted">{{ _(_('التحكم في الباقات الأساسية والإضافات')) }}</div>
+        <h6 class="owner-card-title"><i class="fas fa-sync-alt text-primary"></i> {{ _('إدارة اشتراكات العملاء') }}</h6>
+        <div class="small text-muted">{{ _('التحكم في الباقات الأساسية والإضافات') }}</div>
     </div>
     <div class="table-responsive">
         <table class="owner-table mb-0">
             <thead>
                 <tr>
-                    <th>{{ _(_('العميل')) }}</th>
-                    <th>{{ _(_('الاشتراك الأساسي')) }}</th>
-                    <th>{{ _(_('الإضافات (Add-ons)')) }}</th>
-                    <th>{{ _(_('الحالة')) }}</th>
-                    <th>{{ _(_('الفترة الحالية')) }}</th>
-                    <th class="text-end">{{ _(_('الإجراءات')) }}</th>
+                    <th>{{ _('العميل') }}</th>
+                    <th>{{ _('الاشتراك الأساسي') }}</th>
+                    <th>{{ _('الإضافات (Add-ons)') }}</th>
+                    <th>{{ _('الحالة') }}</th>
+                    <th>{{ _('الفترة الحالية') }}</th>
+                    <th class="text-end">{{ _('الإجراءات') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -49,7 +49,7 @@
                             <div class="fw-bold text-primary">{{ base_line.package_version.package.name }}</div>
                             <div class="x-small text-muted">v{{ base_line.package_version.version }} | {{ base_line.billing_type }}</div>
                         {% else %}
-                            <span class="text-muted italic small">{{ _(_('لا يوجد اشتراك أساسي')) }}</span>
+                            <span class="text-muted italic small">{{ _('لا يوجد اشتراك أساسي') }}</span>
                         {% endif %}
                     </td>
                     <td>
@@ -67,11 +67,11 @@
                     </td>
                     <td>
                         {% if status_key == 'active' %}
-                            <span class="owner-badge owner-badge-live">{{ _(_('نشط')) }}</span>
+                            <span class="owner-badge owner-badge-live">{{ _('نشط') }}</span>
                         {% elif status_key == 'trial' %}
-                            <span class="owner-badge owner-badge-trial">{{ _(_('تجريبي')) }}</span>
+                            <span class="owner-badge owner-badge-trial">{{ _('تجريبي') }}</span>
                         {% elif status_key == 'suspended' %}
-                            <span class="owner-badge owner-badge-suspended">{{ _(_('موقوف')) }}</span>
+                            <span class="owner-badge owner-badge-suspended">{{ _('موقوف') }}</span>
                         {% else %}
                             <span class="owner-badge owner-badge-expired">{{ status_key }}</span>
                         {% endif %}
@@ -153,23 +153,23 @@
                                     <div class="owner-form-group">
                                         <label class="owner-form-label">{{ _('اختر الباقة الجديدة (Package Version)') }}</label>
                                         <select name="package_version_id" class="owner-select" required>
-                                            <option value="" disabled selected>{{ _(_('اختر الإصدار...')) }}</option>
+                                            <option value="" disabled selected>{{ _('اختر الإصدار...') }}</option>
                                             {% for v in package_versions %}
                                                 <option value="{{ v.id }}">{{ v.package.name }} v{{ v.version }} ({{ v.package.category }})</option>
                                             {% endfor %}
                                         </select>
                                     </div>
                                     <div class="owner-form-group">
-                                        <label class="owner-form-label">{{ _(_('نوع الفوترة')) }}</label>
+                                        <label class="owner-form-label">{{ _('نوع الفوترة') }}</label>
                                         <select name="billing_type" class="owner-select">
-                                            <option value="monthly">{{ _(_('شهري (Monthly)')) }}</option>
-                                            <option value="yearly">{{ _(_('سنوي (Yearly)')) }}</option>
+                                            <option value="monthly">{{ _('شهري (Monthly)') }}</option>
+                                            <option value="yearly">{{ _('سنوي (Yearly)') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
-                                    <button type="submit" class="owner-btn owner-btn-primary">{{ _(_('تأكيد الترقية')) }}</button>
+                                    <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
+                                    <button type="submit" class="owner-btn owner-btn-primary">{{ _('تأكيد الترقية') }}</button>
                                 </div>
                             </form>
                         </div>
@@ -190,23 +190,23 @@
                                     <div class="owner-form-group">
                                         <label class="owner-form-label">{{ _('اختر الميزة (Add-on Package)') }}</label>
                                         <select name="package_version_id" class="owner-select" required>
-                                            <option value="" disabled selected>{{ _(_('اختر الميزة...')) }}</option>
+                                            <option value="" disabled selected>{{ _('اختر الميزة...') }}</option>
                                             {% for v in package_versions if v.package.category == 'addon' %}
                                                 <option value="{{ v.id }}">{{ v.package.name }} v{{ v.version }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
                                     <div class="owner-form-group">
-                                        <label class="owner-form-label">{{ _(_('نوع الفوترة')) }}</label>
+                                        <label class="owner-form-label">{{ _('نوع الفوترة') }}</label>
                                         <select name="billing_type" class="owner-select">
-                                            <option value="monthly">{{ _(_('شهري')) }}</option>
-                                            <option value="yearly">{{ _(_('سنوي')) }}</option>
+                                            <option value="monthly">{{ _('شهري') }}</option>
+                                            <option value="yearly">{{ _('سنوي') }}</option>
                                         </select>
                                     </div>
                                 </div>
                                 <div class="modal-footer">
-                                    <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
-                                    <button type="submit" class="owner-btn owner-btn-primary">{{ _(_('إضافة الميزة')) }}</button>
+                                    <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
+                                    <button type="submit" class="owner-btn owner-btn-primary">{{ _('إضافة الميزة') }}</button>
                                 </div>
                             </form>
                         </div>
@@ -219,18 +219,18 @@
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content">
                             <div class="modal-header bg-warning-light">
-                                <h5 class="modal-title text-warning"><i class="fas fa-exclamation-triangle me-2"></i>{{ _(_('تأكيد إيقاف الاشتراك')) }}</h5>
+                                <h5 class="modal-title text-warning"><i class="fas fa-exclamation-triangle me-2"></i>{{ _('تأكيد إيقاف الاشتراك') }}</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
                             <div class="modal-body">
-                                <p>{{ _(_('هل أنت متأكد من رغبتك في إيقاف اشتراك')) }} <strong>{{ t.name }}</strong>؟</p>
-                                <p class="small text-muted">{{ _(_('لن يتمكن العميل من الوصول إلى المنصة بعد هذه الخطوة.')) }}</p>
+                                <p>{{ _('هل أنت متأكد من رغبتك في إيقاف اشتراك') }} <strong>{{ t.name }}</strong>؟</p>
+                                <p class="small text-muted">{{ _('لن يتمكن العميل من الوصول إلى المنصة بعد هذه الخطوة.') }}</p>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _(_('إلغاء')) }}</button>
+                                <button type="button" class="owner-btn owner-btn-outline" data-bs-dismiss="modal">{{ _('إلغاء') }}</button>
                                 <form method="post" action="{{ url_for('owner.owner_suspend_tenant', tenant_id=t.id) }}">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="owner-btn owner-btn-danger">{{ _(_('تأكيد الإيقاف')) }}</button>
+                                    <button type="submit" class="owner-btn owner-btn-danger">{{ _('تأكيد الإيقاف') }}</button>
                                 </form>
                             </div>
                         </div>

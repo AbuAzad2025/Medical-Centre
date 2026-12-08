@@ -1,71 +1,128 @@
 {% extends "base_landing.html" %}
 
+{% macro copy(ar, en) -%}
+    {{- en if session.get('lang') == 'en' else ar -}}
+{%- endmacro %}
+
+{% set systems = [
+    ('appointments', 'fa-calendar-check', 'المواعيد', 'Appointments', 'احجز موعدك لدى إحدى المنشآت المتاحة.', 'Book an appointment at a participating facility.', 'booking.clinic_directory'),
+    ('records', 'fa-file-medical', 'ملفات المرضى', 'Patient records', 'السجل الطبي وتاريخ زيارات المرضى.', 'Medical records and patient visit history.', 'auth.login'),
+    ('diagnostics', 'fa-flask', 'المختبر والأشعة', 'Lab & radiology', 'إدارة الفحوصات والتصوير الطبي والنتائج.', 'Manage tests, imaging and results.', 'auth.login'),
+    ('pharmacy', 'fa-capsules', 'الصيدلية والمخزون', 'Pharmacy & inventory', 'متابعة صرف الأدوية والمخزون والصلاحية.', 'Track dispensing, stock and expiry dates.', 'auth.login'),
+    ('billing', 'fa-receipt', 'الفواتير', 'Billing', 'إدارة الفواتير والمدفوعات والتقارير المالية.', 'Manage invoices, payments and financial reports.', 'auth.login')
+] %}
+
 {% block content %}
-    <header class="lp-header">
-        <a href="/" class="brand">
-            <img src="{{ url_for('static', filename='img/medical_logo.png') }}" alt="AZAD Medical" class="brand-logo">
-            <div class="brand-name">
-                <small>{{ _(_('شركة أزاد للأنظمة الذكية')) }}</small>
+    <a class="skip-link" href="#main-content">{{ copy('انتقل إلى المحتوى', 'Skip to content') }}</a>
+    <header class="lp-header" id="top">
+        <div class="lp-container header-inner">
+            <a href="{{ url_for('main.index') }}" class="brand" aria-label="{{ copy('أزاد للأنظمة الذكية، الرئيسية', 'Azad Smart Systems home') }}">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span><strong lang="en" dir="ltr">AZAD</strong><small>{{ copy('للأنظمة الذكية', 'SMART SYSTEMS') }}</small></span>
+            </a>
+            <nav class="nav-links" aria-label="{{ copy('التنقل الرئيسي', 'Main navigation') }}">
+                <a href="#top" aria-current="page">{{ copy('الرئيسية', 'Home') }}</a>
+                <a href="#systems">{{ copy('الأنظمة', 'Systems') }}</a>
+                <a href="#why-azad">{{ copy('لماذا أزاد', 'Why Azad') }}</a>
+                <a href="#contact">{{ copy('تواصل معنا', 'Contact') }}</a>
+            </nav>
+            <div class="header-actions">
+                {% if session.get('lang') == 'en' %}
+                <a class="lang-toggle" href="{{ url_for('main.index', lang='ar') }}" lang="ar">العربية</a>
+                {% else %}
+                <a class="lang-toggle" href="{{ url_for('main.index', lang='en') }}" lang="en" aria-label="English">EN</a>
+                {% endif %}
+                <a class="lp-button primary" href="#contact">{{ copy('اطلب عرضاً', 'Request a demo') }}</a>
             </div>
-        </a>
-        <div class="nav-links">
-            <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=ar" aria-label="العربية">🇸🇦 العربية</a>
-            <a class="lang-toggle" href="{{ url_for('main.index') }}?lang=en" aria-label="English">🇬🇧 EN</a>
-            <a href="{{ url_for('booking.clinic_directory') }}">{{ _(_('حجز موعد')) }}</a>
-            <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
-            <a href="{{ url_for('main.technical_support') }}">{{ _(_('الدعم الفني')) }}</a>
-            <a href="{{ url_for('auth.login', mode='owner') }}"><i class="fas fa-crown"></i> {{ _(_('لوحة المالك')) }}</a>
-            <a href="{{ url_for('auth.login') }}" class="btn-login"><i class="fas fa-sign-in-alt"></i> <span>{{ _(_('تسجيل الدخول')) }}</span></a>
         </div>
     </header>
 
+    <main id="main-content">
     <section class="lp-hero">
-        <div class="hero-badge"><i class="fas fa-shield-alt"></i> {{ _(_('منصة سحابية متعددة المستأجرين')) }}</div>
-        <h1>{{ _('منصة أزاد الطبية') }}</h1>
-        <p>{{ _(_('نظام متكامل لإدارة المرافق الصحية — حلول ذكية وآمنة للعيادات والمستشفيات والمختبرات ومراكز الأشعة والصيدليات ومراكز الطوارئ.')) }}</p>
-        <svg class="hero-ecg" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 22 H110 L124 22 L136 6 L150 38 L164 22 H270 L284 22 L296 9 L310 35 L324 22 H440 L454 22 L466 5 L480 39 L494 22 H600" />
-        </svg>
-        <div class="hero-vitals" aria-hidden="true">
-            <span><i class="fas fa-heartbeat"></i> {{ _('رعاية حيوية') }}</span>
-            <span><i class="fas fa-stethoscope"></i> {{ _('كشف دقيق') }}</span>
-            <span><i class="fas fa-file-medical"></i> {{ _('سجل موثوق') }}</span>
-        </div>
-        <div class="hero-actions">
-            <a href="{{ url_for('booking.clinic_directory') }}" class="btn-primary"><i class="fas fa-calendar-check"></i> {{ _(_('حجز موعد')) }}</a>
-            <a href="{{ url_for('auth.login') }}" class="btn-secondary"><i class="fas fa-sign-in-alt"></i> {{ _(_('تسجيل الدخول للعيادة/الصيدلية')) }}</a>
-            <a href="{{ url_for('auth.register', mode='saas') }}" class="btn-secondary"><i class="fas fa-user-plus"></i> {{ _(_('طلب اشتراك/حساب جديد')) }}</a>
-            <a href="{{ url_for('auth.login', mode='owner') }}" class="btn-secondary"><i class="fas fa-crown"></i> {{ _(_('لوحة المالك/المشرف')) }}</a>
-        </div>
-
-        <div class="lp-search-tenant">
-            <div class="search-box">
-                <input type="text" id="tenantSearchInput" placeholder="{{ _('ابحث عن عيادتك/صيدليتك بالاسم أو الرمز...') }}" autocomplete="off" aria-label="{{ _('ابحث عن عيادتك') }}">
-                <button type="button" id="tenantSearchBtn"><i class="fas fa-search"></i> {{ _(_('ابحث عن عيادتك')) }}</button>
+        <div class="lp-container hero-grid">
+            <div class="hero-copy">
+                <p class="eyebrow">{{ copy('رام الله، فلسطين', 'Ramallah, Palestine') }}</p>
+                <h1>{{ copy('أزاد للأنظمة الذكية', 'Azad Smart Systems') }} <span>{{ copy('منظومة برمجية متكاملة', 'An integrated software suite') }}</span></h1>
+                <p class="hero-description">{{ copy('منصة طبية تجمع المواعيد والسجلات والفحوصات والصيدلية والفوترة في مكان واحد، لتسهيل العمل اليومي في منشأتك الصحية.', 'One medical platform for scheduling, records, diagnostics, pharmacy and billing, built for the day-to-day work of your healthcare facility.') }}</p>
+                <div class="hero-actions">
+                    <a href="#systems" class="lp-button primary">{{ copy('استكشف الأنظمة', 'Explore the systems') }}</a>
+                    <a href="{{ url_for('booking.clinic_directory') }}" class="lp-button secondary"><i class="fas fa-calendar-check" aria-hidden="true"></i> {{ _('حجز موعد') }}</a>
+                </div>
+                <dl class="hero-metrics">
+                    <div><dt dir="ltr">{{ systems | length }}</dt><dd>{{ copy('أنظمة متاحة', 'Available systems') }}</dd></div>
+                    <div><dt dir="ltr">3</dt><dd>{{ copy('قيد التطوير', 'In development') }}</dd></div>
+                    <div><dt dir="ltr">24/7</dt><dd>{{ copy('دعم مباشر', 'Live support') }}</dd></div>
+                </dl>
             </div>
-            <div id="tenantResults" class="tenant-results" aria-live="polite"></div>
-            <p class="text-center mt-2 text-white-50 small">{{ _(_('أدخل اسم العيادة أو الرمز المختصر للانتقال إلى بوابة الدخول الخاصة بها')) }}</p>
-        </div>
 
-        <div class="owner-link">
-            <a href="{{ url_for('auth.login', mode='owner') }}"><i class="fas fa-crown"></i> {{ _(_('أنت مالك المنصة؟ تسجيل الدخول للوحة التحكم')) }}</a>
+            <figure class="orbit" aria-labelledby="orbit-title">
+                <figcaption id="orbit-title">{{ copy('خريطة المنظومة', 'System map') }}</figcaption>
+                <div class="orbit-stage">
+                    <span class="orbit-ring ring-outer" aria-hidden="true"></span>
+                    <span class="orbit-ring ring-middle" aria-hidden="true"></span>
+                    <span class="orbit-ring ring-inner" aria-hidden="true"></span>
+                    <span class="orbit-hub"><span class="brand-mark" aria-hidden="true"></span><strong lang="en" dir="ltr">AZAD</strong></span>
+                    {% for system in systems %}
+                    {% set id, icon, ar, en = system[:4] %}
+                    <a class="orbit-node node-{{ id }}" href="#system-{{ id }}"><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ copy(ar, en) }}</span></a>
+                    {% endfor %}
+                </div>
+            </figure>
+        </div>
+        <div class="tatreez-band" aria-hidden="true"></div>
+    </section>
+
+    <section class="lp-section lp-container" id="systems">
+        <div class="section-heading" data-reveal>
+            <h2>{{ copy('منظوماتنا المتاحة الآن', 'Available systems') }}</h2>
+            <p>{{ copy('خمسة أنظمة تدعم العمل اليومي في منشأتك الصحية.', 'Five systems for everyday work across your healthcare facility.') }}</p>
+        </div>
+        <div class="system-grid">
+            {% for id, icon, ar, en, desc_ar, desc_en, endpoint in systems %}
+            <article class="system-card" id="system-{{ id }}" data-reveal>
+                <div class="card-top"><span class="cap-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><span class="status-badge">{{ copy('متاح الآن', 'Available') }}</span></div>
+                <h3>{{ copy(ar, en) }}</h3>
+                <p>{{ copy(desc_ar, desc_en) }}</p>
+                <a class="card-action" href="{{ url_for(endpoint) }}">{{ _('حجز موعد') if id == 'appointments' else _('تسجيل الدخول') }}</a>
+            </article>
+            {% endfor %}
+        </div>
+        <article class="upcoming-card" data-reveal>
+            <div><p class="eyebrow">{{ copy('قيد التطوير', 'In development') }}</p><h3>{{ copy('منظومات قادمة', 'Upcoming systems') }}</h3><p>{{ copy('ثلاثة أنظمة قيد التطوير. تواصل معنا لمعرفة المزيد.', 'Three systems are in development. Contact us to learn more.') }}</p></div>
+            <a class="lp-button secondary" href="#contact">{{ copy('استفسر عن الأنظمة القادمة', 'Ask about upcoming systems') }}</a>
+        </article>
+    </section>
+
+    <section class="tenant-section">
+        <div class="lp-container tenant-inner">
+            <div class="lp-search-tenant">
+                <h2>{{ copy('ابحث عن منشأتك', 'Find your facility') }}</h2>
+                <div class="search-box">
+                    <input type="search" id="tenantSearchInput" placeholder="{{ _('ابحث عن عيادتك/صيدليتك بالاسم أو الرمز...') }}" autocomplete="off" aria-label="{{ _('ابحث عن عيادتك') }}">
+                    <button type="button" id="tenantSearchBtn" class="lp-button primary"><i class="fas fa-search" aria-hidden="true"></i> {{ copy('بحث', 'Search') }}</button>
+                </div>
+                <div id="tenantResults" class="tenant-results" aria-live="polite"></div>
+            </div>
+            <div class="account-links">
+                <a href="{{ url_for('auth.login') }}">{{ _('تسجيل الدخول للعيادة/الصيدلية') }}</a>
+                <a href="{{ url_for('auth.register', mode='saas') }}">{{ _('طلب اشتراك/حساب جديد') }}</a>
+                <a href="{{ url_for('auth.login', mode='owner') }}">{{ _('لوحة المالك/المشرف') }}</a>
+            </div>
         </div>
     </section>
 
     {% set icons = {
-        'private_doctor_clinic': 'fa-user-md', 'doctor_clinic_reception': 'fa-user-tie', 'doctor_clinic_full': 'fa-stethoscope',
-        'small_clinic': 'fa-clinic-medical', 'clinic_with_lab': 'fa-flask', 'clinic_with_radiology': 'fa-x-ray',
-        'clinic_with_lab_radiology': 'fa-microscope', 'standalone_lab': 'fa-flask', 'lab_with_reception': 'fa-vial',
-        'standalone_radiology': 'fa-x-ray', 'radiology_with_reception': 'fa-x-ray', 'standalone_pharmacy': 'fa-capsules',
-        'standalone_emergency': 'fa-truck-medical', 'walkin_clinic': 'fa-door-open', 'urgent_care': 'fa-heartbeat',
-        'diagnostic_center': 'fa-stethoscope', 'community_clinic': 'fa-people-arrows', 'nursing_home': 'fa-hand-holding-heart',
-        'multi_department_center': 'fa-building', 'polyclinic': 'fa-hospital', 'hospital': 'fa-hospital',
-        'billing_only': 'fa-receipt', 'custom': 'fa-cog'
+        'private_doctor_clinic': 'fa-user-md', 'doctor_clinic_reception': 'fa-user-tie',
+        'clinic_with_lab_radiology': 'fa-microscope', 'doctor_clinic_full': 'fa-stethoscope',
+        'standalone_lab': 'fa-flask', 'standalone_radiology': 'fa-x-ray',
+        'standalone_pharmacy': 'fa-capsules', 'polyclinic': 'fa-hospital',
+        'hospital': 'fa-hospital', 'custom': 'fa-cog'
     } %}
 
-    <section class="lp-section">
-        <h2 class="lp-section-title">{{ _(_('باقات المنصة')) }}</h2>
-        <p class="lp-section-subtitle">{{ _(_('حلول مرنة تناسب مختلف أنواع المنشآت الصحية — من العيادة الصغيرة إلى المستشفى الكامل')) }}</p>
+    {% if grouped %}
+    <section class="lp-section lp-container">
+        <h2 class="lp-section-title">{{ _('باقات المنصة') }}</h2>
+        <p class="lp-section-subtitle">{{ _('حلول مرنة تناسب مختلف أنواع المنشآت الصحية — من العيادة الصغيرة إلى المستشفى الكامل') }}</p>
         <div class="cap-grid">
             {% for g in grouped %}
             {% for b in g.list %}
@@ -79,63 +136,69 @@
             {% endfor %}
         </div>
     </section>
+    {% endif %}
 
-    <section class="lp-section lp-overview">
-        <div class="overview-grid">
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-calendar-check"></i></div>
-                <h3>{{ _(_('إدارة المواعيد')) }}</h3>
-                <p>{{ _(_('جدولة وتنظيم مواعيد المرضى مع إشعارات تلقائية وتذكيرات ذكية')) }}</p>
+    <section class="lp-section lp-container" id="why-azad">
+        <div class="why-card" data-reveal>
+            <span class="cap-icon"><i class="fas fa-building" aria-hidden="true"></i></span>
+            <div>
+                <h2>{{ copy('لماذا أزاد؟', 'Why Azad?') }}</h2>
+                <p>{{ copy('لكل منشأة مساحة خاصة ببياناتها، ولوحات تحكم مخصصة لأدوار فريقها.', 'Every facility has its own data workspace and dashboards tailored to its team’s roles.') }}</p>
             </div>
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-file-medical"></i></div>
-                <h3>{{ _(_('ملفات المرضى')) }}</h3>
-                <p>{{ _(_('سجل طبي إلكتروني شامل مع إمكانية الوصول السريع للتاريخ المرضي')) }}</p>
-            </div>
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-flask"></i></div>
-                <h3>{{ _(_('المختبر والأشعة')) }}</h3>
-                <p>{{ _(_('إدارة الفحوصات المخبرية والصور الإشعاعية مع نتائج فورية')) }}</p>
-            </div>
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-receipt"></i></div>
-                <h3>{{ _(_('الفواتير والمحاسبة')) }}</h3>
-                <p>{{ _(_('فوترة دقيقة وتقارير مالية شاملة مع دعم طرق الدفع المتعددة')) }}</p>
-            </div>
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-capsules"></i></div>
-                <h3>{{ _(_('الصيدلية والمخزون')) }}</h3>
-                <p>{{ _(_('إدارة المخزون الدوائي وتتبع الصرف والصلاحية')) }}</p>
-            </div>
-            <div class="overview-item">
-                <div class="ov-icon"><i class="fas fa-building"></i></div>
-                <h3>{{ _(_('إدارة متعددة المستأجرين')) }}</h3>
-                <p>{{ _(_('عزل كامل للبيانات بين المنشآت مع لوحات تحكم مخصصة لكل دور')) }}</p>
-            </div>
+            <a class="lp-button secondary" href="{{ url_for('main.about_system') }}">{{ _('حول النظام') }}</a>
         </div>
     </section>
 
-    <section class="lp-contact">
-        <h2>{{ _(_('تواصل معنا لبدء استخدام المنصة')) }}</h2>
-        <p>{{ _(_('للحصول على عرض توضيحي أو للاستفسار عن الباقات، تواصل مع فريق المبيعات.')) }}</p>
-        <div class="contact-links">
-            <a href="https://wa.me/972562150193" target="_blank" rel="noopener" class="whatsapp"><i class="fab fa-whatsapp"></i> {{ _(_('واتساب: 0562150193')) }}</a>
-            <a href="tel:0562150193"><i class="fas fa-phone"></i> 0562150193</a>
+    <section class="lp-container lp-donation" aria-labelledby="donation-title">
+        <div class="donation-card">
+            <span class="donation-icon" aria-hidden="true"><i class="fas fa-heart"></i></span>
+            <div class="donation-copy">
+                <h2 id="donation-title">{{ copy('ادعم منصة أزاد للأنظمة الذكية', 'Support the Azad Smart Systems platform') }}</h2>
+                <p>{{ copy('ساهم في تطوير منصة أزاد وأنظمتها.', 'Help develop the Azad platform and its systems.') }}</p>
+            </div>
+            <a class="lp-button primary" href="{{ url_for('main.platform_support') }}">{{ copy('صفحة دعم المنصة', 'Support the platform') }}</a>
         </div>
     </section>
+
+    <section class="lp-contact" id="contact">
+        <div class="lp-container contact-inner">
+            <div><h2>{{ _('تواصل معنا لبدء استخدام المنصة') }}</h2><p>{{ _('للحصول على عرض توضيحي أو للاستفسار عن الباقات، تواصل مع فريق المبيعات.') }}</p></div>
+            <div class="contact-links">
+                <a href="https://wa.me/972562150193" target="_blank" rel="noopener" class="lp-button contact-primary"><i class="fab fa-whatsapp" aria-hidden="true"></i> {{ copy('راسلنا على واتساب', 'Message us on WhatsApp') }}</a>
+                <a href="tel:0562150193" class="lp-button contact-secondary"><i class="fas fa-phone" aria-hidden="true"></i> <bdi dir="ltr">0562150193</bdi></a>
+            </div>
+        </div>
+    </section>
+    </main>
 
     <footer class="lp-footer">
         <div class="links">
-            <a href="{{ url_for('main.about_system') }}">{{ _(_('حول النظام')) }}</a>
-            <a href="{{ url_for('main.privacy_policy') }}">{{ _(_('سياسة الخصوصية')) }}</a>
-            <a href="{{ url_for('main.terms_of_use') }}">{{ _(_('شروط الاستخدام')) }}</a>
-            <a href="https://wa.me/972562150193" target="_blank" rel="noopener">{{ _(_('الدعم الفني')) }}</a>
+            <a href="{{ url_for('main.about_system') }}">{{ _('حول النظام') }}</a>
+            <a href="{{ url_for('main.privacy_policy') }}">{{ _('سياسة الخصوصية') }}</a>
+            <a href="{{ url_for('main.terms_of_use') }}">{{ _('شروط الاستخدام') }}</a>
+            <a href="{{ url_for('main.technical_support') }}">{{ _('الدعم الفني') }}</a>
         </div>
-        <p>{{ _(_('تصميم وتطوير:')) }} <strong>{{ _(_('شركة أزاد للأنظمة الذكية')) }}</strong> {{ _(_('— رام الله، فلسطين &copy; 2026')) }}</p>
+        <p><strong>{{ _('شركة أزاد للأنظمة الذكية') }}</strong> · {{ copy('رام الله، فلسطين', 'Ramallah, Palestine') }} · © 2026</p>
     </footer>
 
 <script nonce="{{ g.csp_nonce if g.csp_nonce is defined else '' }}">
     (function() {
+        if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const observer = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                }
+            });
+            document.querySelectorAll('[data-reveal]').forEach((element) => {
+                if (element.getBoundingClientRect().top < window.innerHeight) return;
+                element.classList.add('reveal-ready');
+                observer.observe(element);
+            });
+        }
+
         const searchInput = document.getElementById('tenantSearchInput');
         const searchBtn = document.getElementById('tenantSearchBtn');
         
@@ -164,7 +227,7 @@
             if (!box) return;
             box.innerHTML = '';
             if (!tenants.length) {
-                setMessage('{{ _('لا توجد عيادة بهذا الاسم') }}');
+                setMessage({{ _('لا توجد عيادة بهذا الاسم') | tojson }});
                 return;
             }
             tenants.forEach(t => {
@@ -183,9 +246,10 @@
                 setMessage('');
                 return;
             }
-            setMessage('{{ _('جارٍ البحث...') }}');
+            setMessage({{ _('جارٍ البحث...') | tojson }});
             try {
-                const response = await fetch(`{{ url_for('main.api_search_tenants') }}?q=${encodeURIComponent(query)}`);
+                const endpoint = {{ url_for('main.api_search_tenants') | tojson }};
+                const response = await fetch(`${endpoint}?q=${encodeURIComponent(query)}`);
                 if (!response.ok) throw new Error('Search failed');
                 const data = await response.json();
                 if (query !== lastQuery) return; // a newer search superseded this one
@@ -197,7 +261,7 @@
             } catch (e) {
                 console.error('Tenant search error:', e);
                 if (query === lastQuery) {
-                    setMessage('{{ _('تعذّر البحث، حاول مرة أخرى') }}');
+                    setMessage({{ _('تعذّر البحث، حاول مرة أخرى') | tojson }});
                 }
             }
         }

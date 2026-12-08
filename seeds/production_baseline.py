@@ -155,7 +155,7 @@ def _resolve_platform_tenant():
         name=PLATFORM_TENANT_NAME,
         contact_email='platform@medical.system',
         status='ACTIVE',
-        product_profile_code='multi_department_center',
+        product_profile_code='hospital',
     )
     db.session.add(tenant)
     db.session.flush()

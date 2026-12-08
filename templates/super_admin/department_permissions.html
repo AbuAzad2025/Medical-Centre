@@ -18,20 +18,20 @@
         <table class="table table-bordered align-middle mb-0">
           <thead class="table-light">
             <tr>
-              <th class="min-w-240">{{ _(_('القسم')) }}</th>
-              <th class="text-center">{{ _(_('وصول')) }}</th>
-              <th class="text-center">{{ _(_('المرضى')) }}</th>
-              <th class="text-center">{{ _(_('الزيارات')) }}</th>
-              <th class="text-center">{{ _(_('المواعيد')) }}</th>
-              <th class="text-center">{{ _(_('الموظفين')) }}</th>
-              <th class="text-center">{{ _(_('تجاوز القيود')) }}</th>
-              <th class="text-center">{{ _(_('إعدادات القسم')) }}</th>
+              <th class="min-w-240">{{ _('القسم') }}</th>
+              <th class="text-center">{{ _('وصول') }}</th>
+              <th class="text-center">{{ _('المرضى') }}</th>
+              <th class="text-center">{{ _('الزيارات') }}</th>
+              <th class="text-center">{{ _('المواعيد') }}</th>
+              <th class="text-center">{{ _('الموظفين') }}</th>
+              <th class="text-center">{{ _('تجاوز القيود') }}</th>
+              <th class="text-center">{{ _('إعدادات القسم') }}</th>
             </tr>
           </thead>
           <tbody>
             {% set allp = perm_map.get(None) %}
             <tr class="table-secondary">
-              <td><strong>{{ _(_('جميع الأقسام')) }}</strong></td>
+              <td><strong>{{ _('جميع الأقسام') }}</strong></td>
               <td class="text-center"><input class="form-check-input" type="checkbox" name="dept_all_can_access" {% if allp and allp.can_access %}checked{% endif %}></td>
               <td class="text-center"><input class="form-check-input" type="checkbox" name="dept_all_can_manage_patients" {% if allp and allp.can_manage_patients %}checked{% endif %}></td>
               <td class="text-center"><input class="form-check-input" type="checkbox" name="dept_all_can_manage_visits" {% if allp and allp.can_manage_visits %}checked{% endif %}></td>
@@ -59,8 +59,8 @@
       </div>
 
       <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-primary">{{ _(_('حفظ')) }}</button>
-        <a href="{{ url_for('super_admin.roles') }}" class="btn btn-outline-secondary">{{ _(_('إلغاء')) }}</a>
+        <button type="submit" class="btn btn-primary">{{ _('حفظ') }}</button>
+        <a href="{{ url_for('super_admin.roles') }}" class="btn btn-outline-secondary">{{ _('إلغاء') }}</a>
       </div>
     </div>
   </form>

@@ -8,8 +8,9 @@ from decimal import Decimal
 
 from sqlalchemy import func, select
 
+from app.core.tenant.bundle_catalog import BUNDLE_CATALOG
 from app.extensions import db
-from app.shared.enums import ProductProfile, StorageMode, SubscriptionType, TenantStatus
+from app.shared.enums import StorageMode, SubscriptionType, TenantStatus
 from utils.db_safety import safe_commit
 
 
@@ -32,9 +33,9 @@ class Tenant(db.Model):
     storage_mode = db.Column(db.Enum(StorageMode), default=StorageMode.LOCAL, nullable=False)
 
     # Product Profile
-    # S0-000: Stored as a free-form profile code string so that the 21 seeded
-    # ProductBundle slugs can coexist with the 7 canonical ProductProfile enum
-    # categories. Runtime validation is against _PRODUCT_PROFILE_SEED keys.
+    # Free-form profile code string: normally the slug of the ProductBundle the
+    # tenant was provisioned from. Runtime validation is against
+    # _PRODUCT_PROFILE_SEED keys.
     product_profile_code = db.Column(db.String(40), nullable=True, default=None, index=True)
 
     # Subscription
@@ -44,7 +45,9 @@ class Tenant(db.Model):
     grace_period_end = db.Column(db.Date, nullable=True)
 
     # Plan link (optional, for SaaS billing)
-    plan_id = db.Column(db.Integer, db.ForeignKey('subscription_plans.id'), nullable=True)
+    plan_id = db.Column(
+        db.Integer, db.ForeignKey('subscription_plans.id'), nullable=True, index=True
+    )
 
     # Branding
     logo_url = db.Column(db.String(255), nullable=True)
@@ -52,6 +55,9 @@ class Tenant(db.Model):
 
     # Per-tenant settings (JSON)
     settings = db.Column(db.JSON, nullable=True, default=dict)
+
+    # تمكين الحجز العام من الهبوط (يتم تفعيله من قبل المالك لكل حزمة)
+    general_booking_enabled = db.Column(db.Boolean, default=False, nullable=False)
 
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(
@@ -79,58 +85,6 @@ class Tenant(db.Model):
 
     def __repr__(self):
         return f'<Tenant {self.slug}>'
-
-    @property
-    def product_profile(self):
-        """Return the canonical ProductProfile enum member if the stored code
-        matches one of the 7 canonical categories, otherwise None.
-        """
-        if not self.product_profile_code:
-            return None
-        try:
-            return ProductProfile(self.product_profile_code)
-        except ValueError:
-            return None
-
-    @staticmethod
-    def canonical_profile_for(profile_code: str | None) -> ProductProfile | None:
-        """Map any of the 21 seeded profile codes to one of the 7 canonical
-        ProductProfile categories. Returns None for unknown codes.
-        """
-        if not profile_code:
-            return None
-        mapping = {
-            # Doctor/clinic variants
-            'private_doctor_clinic': ProductProfile.PRIVATE_DOCTOR_CLINIC,
-            'doctor_clinic_reception': ProductProfile.PRIVATE_DOCTOR_CLINIC,
-            'doctor_clinic_full': ProductProfile.PRIVATE_DOCTOR_CLINIC,
-            'small_clinic': ProductProfile.SMALL_CLINIC,
-            'clinic_with_lab': ProductProfile.SMALL_CLINIC,
-            'clinic_with_radiology': ProductProfile.SMALL_CLINIC,
-            'clinic_with_lab_radiology': ProductProfile.SMALL_CLINIC,
-            'walkin_clinic': ProductProfile.SMALL_CLINIC,
-            # Lab variants
-            'standalone_lab': ProductProfile.STANDALONE_LAB,
-            'lab_with_reception': ProductProfile.STANDALONE_LAB,
-            'diagnostic_center': ProductProfile.STANDALONE_LAB,
-            # Radiology variants
-            'standalone_radiology': ProductProfile.STANDALONE_RADIOLOGY,
-            'radiology_with_reception': ProductProfile.STANDALONE_RADIOLOGY,
-            # Pharmacy variants
-            'standalone_pharmacy': ProductProfile.STANDALONE_PHARMACY,
-            # Emergency / urgent care / community / nursing home / hospital-like
-            'standalone_emergency': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'urgent_care': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'community_clinic': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'nursing_home': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'multi_department_center': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'polyclinic': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            'hospital': ProductProfile.MULTI_DEPARTMENT_CENTER,
-            # Billing only
-            'billing_only': ProductProfile.CUSTOM,
-            'custom': ProductProfile.CUSTOM,
-        }
-        return mapping.get(profile_code)
 
 
 class SubscriptionPlan(db.Model):
@@ -175,7 +129,7 @@ class TenantSubscriptionHistory(db.Model):
     old_plan_id = db.Column(db.Integer, nullable=True)
     new_plan_id = db.Column(db.Integer, nullable=True)
     amount_paid = db.Column(db.Numeric(12, 2), nullable=True)
-    performed_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    performed_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
     notes = db.Column(db.Text, nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
@@ -189,8 +143,8 @@ class SupportTicket(db.Model):
     tenant_id = db.Column(
         db.Integer, db.ForeignKey('tenants.id', ondelete='CASCADE'), nullable=True, index=True
     )
-    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    assigned_to = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    assigned_to = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
 
     title = db.Column(db.String(200), nullable=False)
     description = db.Column(db.Text, nullable=False)
@@ -222,7 +176,7 @@ class PlatformAuditLog(db.Model):
     __tablename__ = 'platform_audit_logs'
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
     tenant_id = db.Column(
         db.Integer, db.ForeignKey('tenants.id', ondelete='SET NULL'), nullable=True, index=True
     )
@@ -439,267 +393,20 @@ class TenantModuleSetting(db.Model):
 
 # ═══════════════════════════════════════════════════════════════
 # SEED DATA ONLY — used ONLY by seed_default_bundles() below.
-# All runtime lookups go through ProductBundle (DB table).
+# All runtime lookups go through ProductBundle (DB table). The catalog itself
+# lives in bundle_catalog.py so this profile seed and the ProductBundle rows
+# are derived from the same dict and cannot drift apart.
 # ═══════════════════════════════════════════════════════════════
 _PRODUCT_PROFILE_SEED: dict[str, dict] = {
-    'private_doctor_clinic': {
-        'modules': ['doctor', 'billing', 'appointments'],
-        'dashboard_route': '/doctor/dashboard',
-        'description_ar': 'طبيب منفرد بعيادة خاصة مع فوترة ذاتية',
-        'bundle_slug': 'private_doctor_clinic',
-        'max_users': 3,
-        'max_patients': 500,
-    },
-    'doctor_clinic_reception': {
-        'modules': ['reception', 'doctor', 'billing', 'appointments'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'طبيب باستقبال ومواعيد وفوترة',
-        'bundle_slug': 'doctor_clinic_reception',
-        'max_users': 5,
-        'max_patients': 1000,
-    },
-    'doctor_clinic_full': {
-        'modules': [
-            'reception',
-            'doctor',
-            'billing',
-            'lab',
-            'radiology',
-            'appointments',
-            'pharmacy',
-            'reporting',
-        ],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة طبيب متكاملة بكامل الخدمات',
-        'bundle_slug': 'doctor_clinic_full',
-        'max_users': 10,
-        'max_patients': 3000,
-    },
-    'small_clinic': {
-        'modules': ['reception', 'doctor', 'billing', 'appointments'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة صغيرة باستقبال وطبيب وفوترة',
-        'bundle_slug': 'small_clinic',
-        'max_users': 10,
-        'max_patients': 2000,
-    },
-    'clinic_with_lab': {
-        'modules': ['reception', 'doctor', 'lab', 'billing', 'appointments'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة مع مختبر',
-        'bundle_slug': 'clinic_with_lab',
-        'max_users': 12,
-        'max_patients': 3000,
-    },
-    'clinic_with_radiology': {
-        'modules': ['reception', 'doctor', 'radiology', 'billing', 'appointments'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة مع أشعة',
-        'bundle_slug': 'clinic_with_radiology',
-        'max_users': 12,
-        'max_patients': 3000,
-    },
-    'clinic_with_lab_radiology': {
-        'modules': ['reception', 'doctor', 'lab', 'radiology', 'billing', 'appointments'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة مع مختبر وأشعة',
-        'bundle_slug': 'clinic_with_lab_radiology',
-        'max_users': 15,
-        'max_patients': 5000,
-    },
-    'standalone_lab': {
-        'modules': ['lab', 'billing', 'reporting'],
-        'dashboard_route': '/lab/worklist',
-        'description_ar': 'مختبر مستقل',
-        'bundle_slug': 'standalone_lab',
-        'max_users': 5,
-        'max_patients': 1000,
-    },
-    'lab_with_reception': {
-        'modules': ['reception', 'lab', 'billing', 'appointments', 'reporting'],
-        'dashboard_route': '/lab/worklist',
-        'description_ar': 'مختبر مع استقبال ومواعيد',
-        'bundle_slug': 'lab_with_reception',
-        'max_users': 8,
-        'max_patients': 2000,
-    },
-    'standalone_radiology': {
-        'modules': ['radiology', 'billing', 'reporting'],
-        'dashboard_route': '/radiology/worklist',
-        'description_ar': 'مركز أشعة مستقل',
-        'bundle_slug': 'standalone_radiology',
-        'max_users': 5,
-        'max_patients': 1000,
-    },
-    'radiology_with_reception': {
-        'modules': ['reception', 'radiology', 'billing', 'appointments', 'reporting'],
-        'dashboard_route': '/radiology/worklist',
-        'description_ar': 'أشعة مع استقبال ومواعيد',
-        'bundle_slug': 'radiology_with_reception',
-        'max_users': 8,
-        'max_patients': 2000,
-    },
-    'standalone_pharmacy': {
-        'modules': ['pharmacy', 'inventory', 'billing'],
-        'dashboard_route': '/pharmacy/pos',
-        'description_ar': 'صيدلية مستقلة',
-        'bundle_slug': 'standalone_pharmacy',
-        'max_users': 5,
-        'max_patients': 1000,
-    },
-    'standalone_emergency': {
-        'modules': ['reception', 'emergency', 'doctor', 'nursing', 'billing'],
-        'dashboard_route': '/emergency/dashboard',
-        'description_ar': 'طوارئ مستقلة',
-        'bundle_slug': 'standalone_emergency',
-        'max_users': 15,
-        'max_patients': 3000,
-    },
-    'walkin_clinic': {
-        'modules': ['reception', 'doctor', 'billing', 'pharmacy'],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'عيادة بدون مواعيد',
-        'bundle_slug': 'walkin_clinic',
-        'max_users': 8,
-        'max_patients': 2000,
-    },
-    'urgent_care': {
-        'modules': [
-            'reception',
-            'doctor',
-            'emergency',
-            'nursing',
-            'billing',
-            'lab',
-            'radiology',
-            'pharmacy',
-        ],
-        'dashboard_route': '/emergency/dashboard',
-        'description_ar': 'مركز إسعاف وعناية عاجلة',
-        'bundle_slug': 'urgent_care',
-        'max_users': 25,
-        'max_patients': 5000,
-    },
-    'diagnostic_center': {
-        'modules': ['reception', 'lab', 'radiology', 'billing', 'reporting'],
-        'dashboard_route': '/lab/worklist',
-        'description_ar': 'مركز تشخيص (مختبر + أشعة)',
-        'bundle_slug': 'diagnostic_center',
-        'max_users': 10,
-        'max_patients': 3000,
-    },
-    'community_clinic': {
-        'modules': [
-            'reception',
-            'doctor',
-            'nursing',
-            'billing',
-            'appointments',
-            'lab',
-            'pharmacy',
-            'reporting',
-        ],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'مركز صحي مجتمعي',
-        'bundle_slug': 'community_clinic',
-        'max_users': 20,
-        'max_patients': 8000,
-    },
-    'nursing_home': {
-        'modules': [
-            'reception',
-            'nursing',
-            'doctor',
-            'appointments',
-            'pharmacy',
-            'inventory',
-        ],
-        'dashboard_route': '/nurse/dashboard',
-        'description_ar': 'دار رعاية تمريضية',
-        'bundle_slug': 'nursing_home',
-        'max_users': 15,
-        'max_patients': 500,
-    },
-    'multi_department_center': {
-        'modules': [
-            'reception',
-            'doctor',
-            'nursing',
-            'billing',
-            'appointments',
-            'lab',
-            'radiology',
-            'pharmacy',
-            'emergency',
-            'reporting',
-            'inventory',
-        ],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'مركز طبي متعدد الأقسام',
-        'bundle_slug': 'multi_department_center',
-        'max_users': 50,
-        'max_patients': 10000,
-    },
-    'polyclinic': {
-        'modules': [
-            'reception',
-            'doctor',
-            'nursing',
-            'billing',
-            'appointments',
-            'lab',
-            'radiology',
-            'pharmacy',
-            'emergency',
-            'reporting',
-            'inventory',
-            'portal',
-        ],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'مجمع عيادات متكامل مع بوابة مرضى',
-        'bundle_slug': 'polyclinic',
-        'max_users': 100,
-        'max_patients': 20000,
-    },
-    'hospital': {
-        'modules': [
-            'reception',
-            'doctor',
-            'nursing',
-            'billing',
-            'appointments',
-            'lab',
-            'radiology',
-            'pharmacy',
-            'emergency',
-            'reporting',
-            'inventory',
-            'portal',
-            'ai_imaging',
-            'integration',
-        ],
-        'dashboard_route': '/reception/dashboard',
-        'description_ar': 'مستشفى كامل بكل الموديولات',
-        'bundle_slug': 'hospital',
-        'max_users': 500,
-        'max_patients': 100000,
-    },
-    'billing_only': {
-        'modules': ['billing', 'appointments'],
-        'dashboard_route': '/finance/dashboard',
-        'description_ar': 'فوترة ومواعيد فقط',
-        'bundle_slug': 'billing_only',
-        'max_users': 3,
-        'max_patients': 500,
-    },
-    'custom': {
-        'modules': ['billing', 'reporting'],
-        'dashboard_route': '/finance/dashboard',
-        'description_ar': 'حسب الطلب - الطبقة الأساسية مدمجة (فوترة وتقارير)',
-        'bundle_slug': 'custom',
-        'max_users': None,
-        'max_patients': None,
-    },
+    slug: {
+        'modules': list(defn['modules']),
+        'dashboard_route': defn['dashboard_route'],
+        'description_ar': defn['description_ar'],
+        'bundle_slug': slug,
+        'max_users': defn['max_users'],
+        'max_patients': defn['max_patients'],
+    }
+    for slug, defn in BUNDLE_CATALOG.items()
 }
 
 
@@ -797,431 +504,43 @@ class ProductBundle(db.Model):
         return f'<ProductBundle {self.slug}>'
 
 
+def _apply_bundle_fields(bundle: ProductBundle, slug: str, defn: dict) -> None:
+    bundle.name = defn['name']
+    bundle.name_ar = defn['name_ar']
+    bundle.description_ar = defn['description_ar']
+    bundle.monthly_price = defn['monthly_price']
+    bundle.yearly_price = defn['yearly_price']
+    bundle.setup_fee = defn['setup_fee']
+    bundle.currency = 'SAR'
+    bundle.max_users = defn['max_users']
+    bundle.max_patients = defn['max_patients']
+    bundle.storage_gb = defn['storage_gb']
+    bundle.api_calls_per_month = defn['api_calls_per_month']
+    bundle.is_public = defn['is_public']
+    bundle.is_active = True
+    bundle.profile_code = slug
+    if slug == 'custom':
+        # The owner composes this bundle; only an empty row gets the core floor.
+        if not bundle.get_modules():
+            bundle.set_modules(list(defn['modules']))
+    else:
+        bundle.set_modules(list(defn['modules']))
+
+
 def seed_default_bundles() -> None:
-    """Create default ProductBundles from seed data."""
+    """Upsert the commercial catalog.
 
-    bundle_defs = {
-        # ── Solo / Small ──
-        'private_doctor_clinic': {
-            'name': 'Private Doctor Clinic',
-            'name_ar': 'عيادة طبيب خاص',
-            'description_ar': 'طبيب منفرد بمواعيد وفوترة ذاتية',
-            'monthly_price': 299.00,
-            'yearly_price': 2999.00,
-            'setup_fee': 0.00,
-            'modules': ['doctor', 'billing', 'appointments'],
-            'max_users': 3,
-            'max_patients': 500,
-            'storage_gb': 5,
-            'api_calls_per_month': 10000,
-        },
-        'doctor_clinic_reception': {
-            'name': 'Doctor Clinic with Reception',
-            'name_ar': 'عيادة طبيب باستقبال',
-            'description_ar': 'استقبال + طبيب + فوترة + مواعيد',
-            'monthly_price': 499.00,
-            'yearly_price': 4999.00,
-            'setup_fee': 200.00,
-            'modules': ['reception', 'doctor', 'billing', 'appointments'],
-            'max_users': 5,
-            'max_patients': 1000,
-            'storage_gb': 10,
-            'api_calls_per_month': 25000,
-        },
-        'doctor_clinic_full': {
-            'name': 'Doctor Clinic Full',
-            'name_ar': 'عيادة طبيب متكاملة',
-            'description_ar': 'استقبال + طبيب + فوترة + مختبر + أشعة + مواعيد + صيدلية + تقارير',
-            'monthly_price': 1499.00,
-            'yearly_price': 14999.00,
-            'setup_fee': 1000.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'billing',
-                'lab',
-                'radiology',
-                'appointments',
-                'pharmacy',
-                'reporting',
-            ],
-            'max_users': 10,
-            'max_patients': 3000,
-            'storage_gb': 30,
-            'api_calls_per_month': 75000,
-        },
-        # ── Small Clinic variants ──
-        'small_clinic': {
-            'name': 'Small Clinic',
-            'name_ar': 'عيادة صغيرة',
-            'description_ar': 'استقبال + طبيب + فوترة + مواعيد',
-            'monthly_price': 799.00,
-            'yearly_price': 7999.00,
-            'setup_fee': 500.00,
-            'modules': ['reception', 'doctor', 'billing', 'appointments'],
-            'max_users': 10,
-            'max_patients': 2000,
-            'storage_gb': 20,
-            'api_calls_per_month': 50000,
-        },
-        'clinic_with_lab': {
-            'name': 'Clinic with Lab',
-            'name_ar': 'عيادة مع مختبر',
-            'description_ar': 'استقبال + طبيب + مختبر + فوترة + مواعيد',
-            'monthly_price': 1199.00,
-            'yearly_price': 11999.00,
-            'setup_fee': 800.00,
-            'modules': ['reception', 'doctor', 'lab', 'billing', 'appointments'],
-            'max_users': 12,
-            'max_patients': 3000,
-            'storage_gb': 25,
-            'api_calls_per_month': 60000,
-        },
-        'clinic_with_radiology': {
-            'name': 'Clinic with Radiology',
-            'name_ar': 'عيادة مع أشعة',
-            'description_ar': 'استقبال + طبيب + أشعة + فوترة + مواعيد',
-            'monthly_price': 1299.00,
-            'yearly_price': 12999.00,
-            'setup_fee': 800.00,
-            'modules': ['reception', 'doctor', 'radiology', 'billing', 'appointments'],
-            'max_users': 12,
-            'max_patients': 3000,
-            'storage_gb': 60,
-            'api_calls_per_month': 60000,
-        },
-        'clinic_with_lab_radiology': {
-            'name': 'Clinic with Lab & Radiology',
-            'name_ar': 'عيادة مع مختبر وأشعة',
-            'description_ar': 'استقبال + طبيب + مختبر + أشعة + فوترة + مواعيد',
-            'monthly_price': 1799.00,
-            'yearly_price': 17999.00,
-            'setup_fee': 1200.00,
-            'modules': ['reception', 'doctor', 'lab', 'radiology', 'billing', 'appointments'],
-            'max_users': 15,
-            'max_patients': 5000,
-            'storage_gb': 70,
-            'api_calls_per_month': 100000,
-        },
-        # ── Standalone ──
-        'standalone_lab': {
-            'name': 'Standalone Lab',
-            'name_ar': 'مختبر مستقل',
-            'description_ar': 'تحاليل + فوترة + تقارير',
-            'monthly_price': 599.00,
-            'yearly_price': 5999.00,
-            'setup_fee': 300.00,
-            'modules': ['lab', 'billing', 'reporting'],
-            'max_users': 5,
-            'max_patients': 1000,
-            'storage_gb': 10,
-            'api_calls_per_month': 20000,
-        },
-        'lab_with_reception': {
-            'name': 'Lab with Reception',
-            'name_ar': 'مختبر مع استقبال',
-            'description_ar': 'استقبال + مختبر + فوترة + مواعيد + تقارير',
-            'monthly_price': 899.00,
-            'yearly_price': 8999.00,
-            'setup_fee': 500.00,
-            'modules': ['reception', 'lab', 'billing', 'appointments', 'reporting'],
-            'max_users': 8,
-            'max_patients': 2000,
-            'storage_gb': 15,
-            'api_calls_per_month': 30000,
-        },
-        'standalone_radiology': {
-            'name': 'Standalone Radiology',
-            'name_ar': 'أشعة مستقلة',
-            'description_ar': 'أشعة + فوترة + تقارير',
-            'monthly_price': 799.00,
-            'yearly_price': 7999.00,
-            'setup_fee': 500.00,
-            'modules': ['radiology', 'billing', 'reporting'],
-            'max_users': 5,
-            'max_patients': 1000,
-            'storage_gb': 50,
-            'api_calls_per_month': 20000,
-        },
-        'radiology_with_reception': {
-            'name': 'Radiology with Reception',
-            'name_ar': 'أشعة مع استقبال',
-            'description_ar': 'استقبال + أشعة + فوترة + مواعيد + تقارير',
-            'monthly_price': 1099.00,
-            'yearly_price': 10999.00,
-            'setup_fee': 700.00,
-            'modules': ['reception', 'radiology', 'billing', 'appointments', 'reporting'],
-            'max_users': 8,
-            'max_patients': 2000,
-            'storage_gb': 60,
-            'api_calls_per_month': 30000,
-        },
-        'standalone_pharmacy': {
-            'name': 'Standalone Pharmacy',
-            'name_ar': 'صيدلية مستقلة',
-            'description_ar': 'صيدلية + مخزون + فوترة',
-            'monthly_price': 499.00,
-            'yearly_price': 4999.00,
-            'setup_fee': 300.00,
-            'modules': ['pharmacy', 'inventory', 'billing'],
-            'max_users': 5,
-            'max_patients': 1000,
-            'storage_gb': 10,
-            'api_calls_per_month': 30000,
-        },
-        'standalone_emergency': {
-            'name': 'Standalone Emergency Center',
-            'name_ar': 'طوارئ مستقلة',
-            'description_ar': 'استقبال + طوارئ + طبيب + تمريض + فوترة',
-            'monthly_price': 1299.00,
-            'yearly_price': 12999.00,
-            'setup_fee': 1000.00,
-            'modules': ['reception', 'emergency', 'doctor', 'nursing', 'billing'],
-            'max_users': 15,
-            'max_patients': 3000,
-            'storage_gb': 20,
-            'api_calls_per_month': 50000,
-        },
-        # ── Mid-size ──
-        'walkin_clinic': {
-            'name': 'Walk-in Clinic',
-            'name_ar': 'عيادة بدون مواعيد',
-            'description_ar': 'استقبال + طبيب + فوترة + صيدلية (دخول مباشر)',
-            'monthly_price': 999.00,
-            'yearly_price': 9999.00,
-            'setup_fee': 600.00,
-            'modules': ['reception', 'doctor', 'billing', 'pharmacy'],
-            'max_users': 8,
-            'max_patients': 2000,
-            'storage_gb': 15,
-            'api_calls_per_month': 40000,
-        },
-        'urgent_care': {
-            'name': 'Urgent Care Center',
-            'name_ar': 'مركز إسعاف وعناية عاجلة',
-            'description_ar': 'استقبال + طوارئ + طبيب + تمريض + فوترة + مختبر + أشعة + صيدلية',
-            'monthly_price': 2499.00,
-            'yearly_price': 24999.00,
-            'setup_fee': 2000.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'emergency',
-                'nursing',
-                'billing',
-                'lab',
-                'radiology',
-                'pharmacy',
-            ],
-            'max_users': 25,
-            'max_patients': 5000,
-            'storage_gb': 50,
-            'api_calls_per_month': 150000,
-        },
-        'diagnostic_center': {
-            'name': 'Diagnostic Center',
-            'name_ar': 'مركز تشخيص',
-            'description_ar': 'استقبال + مختبر + أشعة + فوترة + تقارير',
-            'monthly_price': 1399.00,
-            'yearly_price': 13999.00,
-            'setup_fee': 800.00,
-            'modules': ['reception', 'lab', 'radiology', 'billing', 'reporting'],
-            'max_users': 10,
-            'max_patients': 3000,
-            'storage_gb': 100,
-            'api_calls_per_month': 50000,
-        },
-        'community_clinic': {
-            'name': 'Community Health Center',
-            'name_ar': 'مركز صحي مجتمعي',
-            'description_ar': 'استقبال + طبيب + تمريض + فوترة + مواعيد + مختبر + صيدلية + تقارير',
-            'monthly_price': 1999.00,
-            'yearly_price': 19999.00,
-            'setup_fee': 1500.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'nursing',
-                'billing',
-                'appointments',
-                'lab',
-                'pharmacy',
-                'reporting',
-            ],
-            'max_users': 20,
-            'max_patients': 8000,
-            'storage_gb': 40,
-            'api_calls_per_month': 100000,
-        },
-        'nursing_home': {
-            'name': 'Nursing Home',
-            'name_ar': 'دار رعاية تمريضية',
-            'description_ar': 'استقبال + تمريض + طبيب + مواعيد + صيدلية + مخزون',
-            'monthly_price': 1599.00,
-            'yearly_price': 15999.00,
-            'setup_fee': 1000.00,
-            'modules': ['reception', 'nursing', 'doctor', 'appointments', 'pharmacy', 'inventory'],
-            'max_users': 15,
-            'max_patients': 500,
-            'storage_gb': 20,
-            'api_calls_per_month': 40000,
-        },
-        # ── Large ──
-        'multi_department_center': {
-            'name': 'Multi-Department Medical Center',
-            'name_ar': 'مركز طبي متعدد الأقسام',
-            'description_ar': 'منصة طبية متكاملة بجميع الأقسام',
-            'monthly_price': 2499.00,
-            'yearly_price': 24999.00,
-            'setup_fee': 2000.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'nursing',
-                'billing',
-                'appointments',
-                'lab',
-                'radiology',
-                'pharmacy',
-                'emergency',
-                'reporting',
-                'inventory',
-            ],
-            'max_users': 50,
-            'max_patients': 10000,
-            'storage_gb': 100,
-            'api_calls_per_month': 200000,
-        },
-        'polyclinic': {
-            'name': 'Polyclinic',
-            'name_ar': 'مجمع عيادات',
-            'description_ar': 'مركز طبي متعدد الأقسام مع بوابة مرضى',
-            'monthly_price': 3499.00,
-            'yearly_price': 34999.00,
-            'setup_fee': 3000.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'nursing',
-                'billing',
-                'appointments',
-                'lab',
-                'radiology',
-                'pharmacy',
-                'emergency',
-                'reporting',
-                'inventory',
-                'portal',
-            ],
-            'max_users': 100,
-            'max_patients': 20000,
-            'storage_gb': 200,
-            'api_calls_per_month': 500000,
-        },
-        'hospital': {
-            'name': 'Hospital',
-            'name_ar': 'مستشفى كامل',
-            'description_ar': 'جميع الموديولات — تصوير ذكي + تكامل خارجي + بوابة مرضى',
-            'monthly_price': 5999.00,
-            'yearly_price': 59999.00,
-            'setup_fee': 5000.00,
-            'modules': [
-                'reception',
-                'doctor',
-                'nursing',
-                'billing',
-                'appointments',
-                'lab',
-                'radiology',
-                'pharmacy',
-                'emergency',
-                'reporting',
-                'inventory',
-                'portal',
-                'ai_imaging',
-                'integration',
-            ],
-            'max_users': 500,
-            'max_patients': 100000,
-            'storage_gb': 500,
-            'api_calls_per_month': 2000000,
-        },
-        # ── Special ──
-        'billing_only': {
-            'name': 'Billing & Appointments Only',
-            'name_ar': 'فوترة ومواعيد فقط',
-            'description_ar': 'فوترة ومواعيد — مناسب لصالونات ومراكز الخدمات',
-            'monthly_price': 199.00,
-            'yearly_price': 1999.00,
-            'setup_fee': 0.00,
-            'modules': ['billing', 'appointments'],
-            'max_users': 3,
-            'max_patients': 500,
-            'storage_gb': 5,
-            'api_calls_per_month': 5000,
-        },
-        'custom': {
-            'name': 'Custom Bundle',
-            'name_ar': 'حزمة مخصصة',
-            'description_ar': 'اختر الموديولز التي تناسبك - الطبقة الأساسية مدمجة',
-            'monthly_price': 0.00,
-            'yearly_price': 0.00,
-            'setup_fee': 0.00,
-            'modules': ['billing', 'reporting'],
-            'max_users': None,
-            'max_patients': None,
-            'storage_gb': None,
-            'api_calls_per_month': None,
-        },
-    }
-
-    _BILLING_PATCH_ORDERS = {
-        'private_doctor_clinic': ['doctor', 'billing', 'appointments'],
-        'doctor_clinic_reception': ['reception', 'doctor', 'billing', 'appointments'],
-    }
-    # Embedded Core backfill: legacy `custom` rows seeded with [] get the
-    # default core modules so existing deployments self-heal on re-seed.
-    _CUSTOM_CORE_MODULES = ['billing', 'reporting']
-    for slug, defn in bundle_defs.items():
+    Idempotent: a second run applies the same values.
+    """
+    for slug, defn in BUNDLE_CATALOG.items():
         existing = db.session.execute(select(ProductBundle).filter_by(slug=slug)).scalars().first()
-        if existing:
-            if slug in _BILLING_PATCH_ORDERS:
-                try:
-                    current = existing.get_modules()
-                except Exception:
-                    current = []
-                if 'billing' not in current:
-                    current.append('billing')
-                    order = _BILLING_PATCH_ORDERS[slug]
-                    current = sorted(current, key=lambda m: order.index(m) if m in order else 99)
-                    existing.modules = json.dumps(current)
-            if slug == 'custom':
-                try:
-                    current = existing.get_modules()
-                except Exception:
-                    current = []
-                if not current:
-                    existing.set_modules(list(_CUSTOM_CORE_MODULES))
+        if existing is not None:
+            _apply_bundle_fields(existing, slug, defn)
             continue
-        b = ProductBundle(
-            slug=slug,
-            name=defn['name'],
-            name_ar=defn['name_ar'],
-            description_ar=defn['description_ar'],
-            monthly_price=defn['monthly_price'],
-            yearly_price=defn['yearly_price'],
-            setup_fee=defn['setup_fee'],
-            currency='SAR',
-            modules=json.dumps(defn['modules']),
-            max_users=defn['max_users'],
-            max_patients=defn['max_patients'],
-            storage_gb=defn['storage_gb'],
-            api_calls_per_month=defn['api_calls_per_month'],
-            is_public=True,
-            is_active=True,
-            profile_code=slug,
-        )
-        db.session.add(b)
+        bundle = ProductBundle(slug=slug)
+        _apply_bundle_fields(bundle, slug, defn)
+        db.session.add(bundle)
+
     safe_commit(db.session, error_message='database commit failed', reraise=True)
 
 
@@ -1271,13 +590,17 @@ class PlatformTenantAssumption(db.Model):
     assumed_tenant_id = db.Column(
         db.Integer, db.ForeignKey('tenants.id', ondelete='CASCADE'), nullable=False, index=True
     )
-    assumed_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    assumed_by = db.Column(
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
+    )
     reason = db.Column(db.String(500), nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     expires_at = db.Column(db.DateTime, nullable=True)
     revoked_at = db.Column(db.DateTime, nullable=True)
-    revoked_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    revoked_by = db.Column(
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
+    )
     revoke_reason = db.Column(db.String(500), nullable=True)
 
     user = db.relationship('User', foreign_keys=[user_id], lazy='select')

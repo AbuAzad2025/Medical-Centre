@@ -331,6 +331,25 @@ describe('prescription.js submit branches', () => {
     expect(window.location.href).toBe('/rx/stay');
   });
 
+  it('success with warnings shows them instead of navigating away immediately', async () => {
+    seedRowWithId('99');
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: () => Promise.resolve({ success: true, warnings: ['تحذير: تداخل دوائي Amoxil ↔ Warfarin (moderate)'] }),
+    });
+    window.location = { href: '/rx/current' };
+    await loadModule('static/js/pages/doctor/prescription.js');
+    fireDomContentLoaded();
+    document.getElementById('prescriptionForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise(r => setTimeout(r, 40));
+    expect(window.location.href).toBe('/rx/current');
+    const box = document.getElementById('rxWarningsBox');
+    expect(box).toBeTruthy();
+    expect(box.textContent).toContain('تداخل دوائي');
+    box.querySelector('button').click();
+    expect(window.location.href).toBe('/rx/done');
+  });
+
   it('server failure without hard_stops shows the server message', async () => {
     seedRowWithId('99');
     global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ success: false, message: 'وزن غير واقعي' }) });

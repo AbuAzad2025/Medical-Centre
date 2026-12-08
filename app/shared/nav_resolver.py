@@ -18,7 +18,19 @@ _MODULE_ALIASES = {
 # Fallback when ModulePermission rows are missing (standalone / legacy DB)
 _ROLE_MODULE_FALLBACK: dict[str, set[str] | None] = {
     'super_admin': {'reporting', 'billing', 'appointments', 'inventory'},
-    'admin': {'reporting', 'billing', 'appointments', 'inventory'},
+    # Clinic admins also oversee the operational modules their package enables;
+    # the resolver intersects this with the tenant's active modules.
+    'admin': {
+        'reporting',
+        'billing',
+        'appointments',
+        'inventory',
+        'reception',
+        'doctor',
+        'lab',
+        'radiology',
+        'pharmacy',
+    },
     'manager': {'reporting', 'billing', 'appointments', 'inventory', 'reception'},
     'reception': {'reception', 'appointments'},
     'doctor': {'doctor'},
@@ -211,12 +223,39 @@ def resolve_nav_for_user(user) -> list[NavSection]:
         sections.append(modules)
 
     # The manager navigation lives on /manager, which the reporting guard
-    # protects. Showing it to an admin whose package has no reporting module
-    # produced a sidebar full of links that all answered 403.
-    if role in ('manager', 'admin') and 'reporting' in allowed and 'reporting' in enabled:
-        from app.shared.manager_nav_registry import resolve_manager_nav_sections
+    # protects. Show the full manager nav only when reporting is active;
+    # otherwise show a reduced section with finance + staff links that are
+    # valid in the tenant's bundle.
+    if role in ('manager', 'admin'):
+        if 'reporting' in allowed and 'reporting' in enabled:
+            from app.shared.manager_nav_registry import resolve_manager_nav_sections
 
-        sections.extend(resolve_manager_nav_sections())
+            sections.extend(resolve_manager_nav_sections())
+        else:
+            # Reduced manager nav for non-reporting bundles
+            reduced = NavSection(id='manager_reduced', title_ar='الإدارة')
+            if 'billing' in allowed and 'billing' in enabled:
+                reduced.items.append(
+                    NavItem(
+                        id='finance',
+                        label_ar='المالية',
+                        icon='fas fa-balance-scale',
+                        href=_tenant_path('/accountant/trial-balance'),
+                        active_prefix='/accountant',
+                        module='billing',
+                    )
+                )
+            reduced.items.append(
+                NavItem(
+                    id='staff',
+                    label_ar='الطاقم',
+                    icon='fas fa-users',
+                    href=_tenant_path('/manager/staff'),
+                    active_prefix='/manager/staff',
+                )
+            )
+            if reduced.items:
+                sections.append(reduced)
 
     if role in ('super_admin', 'admin'):
         admin = NavSection(id='admin', title_ar='الإدارة')

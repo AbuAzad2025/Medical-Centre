@@ -13,19 +13,19 @@
                         <div class="col-md-8">
                             <h2 class="mb-1 text-danger">
                                 <i class="fas fa-heartbeat me-2"></i>
-                                {{ _(_('طابور الطوارئ')) }}
+                                {{ _('طابور الطوارئ') }}
                             </h2>
-                            <p class="text-muted mb-0">{{ _(_('إدارة حالات الطوارئ حسب الأولوية')) }}</p>
+                            <p class="text-muted mb-0">{{ _('إدارة حالات الطوارئ حسب الأولوية') }}</p>
                         </div>
                         <div class="col-md-4 text-end">
                             <div class="d-flex gap-2">
                                 <a href="{{ url_for('emergency.dashboard') }}" class="btn btn-secondary">
                                     <i class="fas fa-arrow-left me-1"></i>
-                                    {{ _(_('العودة للوحة التحكم')) }}
+                                    {{ _('العودة للوحة التحكم') }}
                                 </a>
                                 <button class="btn btn-danger" data-action="refresh-queue">
                                     <i class="fas fa-sync me-1"></i>
-                                    {{ _(_('تحديث')) }}
+                                    {{ _('تحديث') }}
                                 </button>
                             </div>
                         </div>
@@ -39,20 +39,20 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="alert alert-danger">
-                <h6><i class="fas fa-exclamation-triangle me-2"></i>{{ _(_('الوظائف الطبية للطوارئ')) }}</h6>
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>{{ _('الوظائف الطبية للطوارئ') }}</h6>
                 <div class="row">
                     <div class="col-md-6">
                         <ul class="mb-0">
-                            <li><strong>{{ _(_('التقييم الطبي:')) }}</strong> {{ _(_('تقييم أولي للحالات الطارئة')) }}</li>
-                            <li><strong>{{ _(_('العلاج الفوري:')) }}</strong> {{ _(_('تقديم العلاج الطارئ حسب الأولوية')) }}</li>
-                            <li><strong>{{ _(_('الوصفات الطبية:')) }}</strong> {{ _(_('كتابة وصفات للحالات الطارئة')) }}</li>
+                            <li><strong>{{ _('التقييم الطبي:') }}</strong> {{ _('تقييم أولي للحالات الطارئة') }}</li>
+                            <li><strong>{{ _('العلاج الفوري:') }}</strong> {{ _('تقديم العلاج الطارئ حسب الأولوية') }}</li>
+                            <li><strong>{{ _('الوصفات الطبية:') }}</strong> {{ _('كتابة وصفات للحالات الطارئة') }}</li>
                         </ul>
                     </div>
                     <div class="col-md-6">
                         <ul class="mb-0">
-                            <li><strong>{{ _(_('الفحوصات العاجلة:')) }}</strong> {{ _(_('طلب فحوصات مختبر وأشعة عاجلة')) }}</li>
-                            <li><strong>{{ _(_('المراقبة:')) }}</strong> {{ _(_('مراقبة الحالات الحرجة')) }}</li>
-                            <li><strong>{{ _(_('التقارير:')) }}</strong> {{ _(_('طباعة تقارير الطوارئ')) }}</li>
+                            <li><strong>{{ _('الفحوصات العاجلة:') }}</strong> {{ _('طلب فحوصات مختبر وأشعة عاجلة') }}</li>
+                            <li><strong>{{ _('المراقبة:') }}</strong> {{ _('مراقبة الحالات الحرجة') }}</li>
+                            <li><strong>{{ _('التقارير:') }}</strong> {{ _('طباعة تقارير الطوارئ') }}</li>
                         </ul>
                     </div>
                 </div>
@@ -68,7 +68,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-danger text-uppercase mb-1">
-                                {{ _(_('إجمالي الحالات')) }}
+                                {{ _('إجمالي الحالات') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.total_cases or 0 }}</div>
                         </div>
@@ -86,7 +86,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-warning text-uppercase mb-1">
-                                {{ _(_('تحتاج تقييم')) }}
+                                {{ _('تحتاج تقييم') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.triage_cases or 0 }}</div>
                         </div>
@@ -104,7 +104,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-info text-uppercase mb-1">
-                                {{ _(_('قيد العلاج')) }}
+                                {{ _('قيد العلاج') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.treatment_cases or 0 }}</div>
                         </div>
@@ -122,7 +122,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-success text-uppercase mb-1">
-                                {{ _(_('تحت المراقبة')) }}
+                                {{ _('تحت المراقبة') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.observation_cases or 0 }}</div>
                         </div>
@@ -143,7 +143,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-danger text-uppercase mb-1">
-                                {{ _(_('حالات عاجلة')) }}
+                                {{ _('حالات عاجلة') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.urgent_cases or 0 }}</div>
                         </div>
@@ -161,7 +161,7 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col ms-2">
                             <div class="text-xs fw-bold text-dark text-uppercase mb-1">
-                                {{ _(_('حالات حرجة')) }}
+                                {{ _('حالات حرجة') }}
                             </div>
                             <div class="h5 mb-0 fw-bold text-gray-800">{{ queue_stats.critical_cases or 0 }}</div>
                         </div>
@@ -180,7 +180,7 @@
             <div class="card shadow">
                 <div class="card-header">
                     <h6 class="m-0 fw-bold text-danger">
-                        <i class="fas fa-list me-2"></i>{{ _(_('قائمة حالات الطوارئ')) }}
+                        <i class="fas fa-list me-2"></i>{{ _('قائمة حالات الطوارئ') }}
                     </h6>
                 </div>
                 <div class="card-body">
@@ -190,11 +190,11 @@
                                 <thead class="thead-light">
                                     <tr>
                                         <th>#</th>
-                                        <th>{{ _(_('المريض')) }}</th>
-                                        <th>{{ _(_('الأولوية')) }}</th>
-                                        <th>{{ _(_('الحالة')) }}</th>
-                                        <th>{{ _(_('الوقت')) }}</th>
-                                        <th>{{ _(_('الإجراءات')) }}</th>
+                                        <th>{{ _('المريض') }}</th>
+                                        <th>{{ _('الأولوية') }}</th>
+                                        <th>{{ _('الحالة') }}</th>
+                                        <th>{{ _('الوقت') }}</th>
+                                        <th>{{ _('الإجراءات') }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -214,22 +214,22 @@
                                         </td>
                                         <td>
                                             {% if emergency.priority == 'CRITICAL' %}
-                                                <span class="badge text-bg-danger">{{ _(_('حرجة')) }}</span>
+                                                <span class="badge text-bg-danger">{{ _('حرجة') }}</span>
                                             {% elif emergency.priority == 'URGENT' %}
-                                                <span class="badge text-bg-warning">{{ _(_('عاجلة')) }}</span>
+                                                <span class="badge text-bg-warning">{{ _('عاجلة') }}</span>
                                             {% elif emergency.priority == 'HIGH' %}
-                                                <span class="badge text-bg-info">{{ _(_('عالية')) }}</span>
+                                                <span class="badge text-bg-info">{{ _('عالية') }}</span>
                                             {% else %}
-                                                <span class="badge text-bg-secondary">{{ _(_('عادية')) }}</span>
+                                                <span class="badge text-bg-secondary">{{ _('عادية') }}</span>
                                             {% endif %}
                                         </td>
                                         <td>
                                             {% if emergency.status == 'TRIAGE' %}
-                                                <span class="badge text-bg-warning">{{ _(_('تحتاج تقييم')) }}</span>
+                                                <span class="badge text-bg-warning">{{ _('تحتاج تقييم') }}</span>
                                             {% elif emergency.status == 'TREATMENT' %}
-                                                <span class="badge text-bg-info">{{ _(_('قيد العلاج')) }}</span>
+                                                <span class="badge text-bg-info">{{ _('قيد العلاج') }}</span>
                                             {% elif emergency.status == 'OBSERVATION' %}
-                                                <span class="badge text-bg-success">{{ _(_('تحت المراقبة')) }}</span>
+                                                <span class="badge text-bg-success">{{ _('تحت المراقبة') }}</span>
                                             {% else %}
                                                 <span class="badge text-bg-secondary">{{ emergency.status | enum_label('EmergencyStatus') }}</span>
                                             {% endif %}
@@ -276,19 +276,19 @@
                             <div class="text-muted small">{{ _('عرض') }} {{ total }} {{ _('حالة') }}</div>
                             <div class="btn-group">
                                 <a class="btn btn-outline-secondary {% if page <= 1 %}disabled{% endif %}"
-                                   href="{{ url_for('emergency.patient_queue', page=page-1) }}">{{ _(_('السابق')) }}</a>
+                                   href="{{ url_for('emergency.patient_queue', page=page-1) }}">{{ _('السابق') }}</a>
                                 <span class="btn btn-outline-secondary disabled" aria-current="page">{{ _('صفحة') }} {{ page }} {{ _('من') }} {{ pages if pages > 0 else 1 }}</span>
                                 <a class="btn btn-outline-secondary {% if page >= pages %}disabled{% endif %}"
-                                   href="{{ url_for('emergency.patient_queue', page=page+1) }}">{{ _(_('التالي')) }}</a>
+                                   href="{{ url_for('emergency.patient_queue', page=page+1) }}">{{ _('التالي') }}</a>
                             </div>
                         </div>
                     {% else %}
                         <div class="text-center py-5">
                             <i class="fas fa-heartbeat fa-4x text-muted mb-4"></i>
-                            <h4 class="text-muted">{{ _(_('لا توجد حالات طوارئ')) }}</h4>
-                            <p class="text-muted">{{ _(_('جميع الحالات الطارئة قد تم علاجها أو لا توجد حالات جديدة')) }}</p>
+                            <h4 class="text-muted">{{ _('لا توجد حالات طوارئ') }}</h4>
+                            <p class="text-muted">{{ _('جميع الحالات الطارئة قد تم علاجها أو لا توجد حالات جديدة') }}</p>
                             <a href="{{ url_for('emergency.dashboard') }}" class="btn btn-danger">
-                                <i class="fas fa-arrow-left me-2"></i>{{ _(_('العودة للوحة التحكم')) }}
+                                <i class="fas fa-arrow-left me-2"></i>{{ _('العودة للوحة التحكم') }}
                             </a>
                         </div>
                     {% endif %}
@@ -303,29 +303,29 @@
             <div class="card shadow">
                 <div class="card-header">
                     <h6 class="m-0 fw-bold text-danger">
-                        <i class="fas fa-bolt me-2"></i>{{ _(_('إجراءات سريعة')) }}
+                        <i class="fas fa-bolt me-2"></i>{{ _('إجراءات سريعة') }}
                     </h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3 mb-2">
                             <a href="{{ url_for('emergency.dashboard') }}" class="btn btn-danger w-100">
-                                <i class="fas fa-tachometer-alt me-2"></i>{{ _(_('لوحة التحكم')) }}
+                                <i class="fas fa-tachometer-alt me-2"></i>{{ _('لوحة التحكم') }}
                             </a>
                         </div>
                         <div class="col-md-3 mb-2">
                             <button class="btn btn-warning w-100" data-action="refresh-queue">
-                                <i class="fas fa-sync me-2"></i>{{ _(_('تحديث الطابور')) }}
+                                <i class="fas fa-sync me-2"></i>{{ _('تحديث الطابور') }}
                             </button>
                         </div>
                         <div class="col-md-3 mb-2">
                             <a href="{{ url_for('emergency.medical_history', patient_id=0) }}" class="btn btn-info w-100">
-                                <i class="fas fa-history me-2"></i>{{ _(_('السجلات الطبية')) }}
+                                <i class="fas fa-history me-2"></i>{{ _('السجلات الطبية') }}
                             </a>
                         </div>
                         <div class="col-md-3 mb-2">
                             <a href="{{ url_for('emergency.prescriptions_history', patient_id=0) }}" class="btn btn-secondary w-100">
-                                <i class="fas fa-prescription me-2"></i>{{ _(_('تاريخ الوصفات')) }}
+                                <i class="fas fa-prescription me-2"></i>{{ _('تاريخ الوصفات') }}
                             </a>
                         </div>
                     </div>

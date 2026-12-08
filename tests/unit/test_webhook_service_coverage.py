@@ -1,7 +1,6 @@
 """Coverage tests for services/webhook_service.py"""
 
-import contextlib
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 
 class TestWebhookService:
@@ -59,12 +58,10 @@ class TestWebhookService:
         from services.webhook_service import _dispatch_single
 
         wh = {'url': 'http://example.com/hook', 'secret': 's'}
-        with patch('services.webhook_service.urlopen') as mock_urlopen:
-            mock_resp = MagicMock()
-            mock_resp.status = 200
-            mock_urlopen.return_value.__enter__ = MagicMock(return_value=mock_resp)
-            mock_urlopen.return_value.__exit__ = MagicMock(return_value=False)
-            _dispatch_single(wh, 'test.event', {'key': 'val'}, 0)
+        with patch('services.webhook_service._post_pinned', return_value=200) as mock_post:
+            ok = _dispatch_single(wh, 'test.event', {'key': 'val'}, 0)
+        assert ok is True
+        assert mock_post.called
 
     def test_dispatch_single_http_error(self):
         from urllib.error import HTTPError
@@ -73,7 +70,26 @@ class TestWebhookService:
 
         wh = {'url': 'http://example.com/hook', 'secret': 's'}
         with patch(
-            'services.webhook_service.urlopen', side_effect=HTTPError('url', 500, 'err', {}, None)
+            'services.webhook_service._post_pinned',
+            side_effect=HTTPError('url', 500, 'err', {}, None),
         ):
-            with contextlib.suppress(Exception):
-                _dispatch_single(wh, 'test.event', {'key': 'val'}, 0)
+            ok = _dispatch_single(wh, 'test.event', {'key': 'val'}, 0)
+        assert ok is False
+
+    def test_private_target_is_rejected_before_connecting(self):
+        """The guard must refuse loopback/private/metadata targets outright."""
+        from urllib.error import URLError
+
+        import pytest
+
+        from services.webhook_service import _post_pinned
+
+        for target in (
+            'http://127.0.0.1/hook',
+            'http://localhost/hook',
+            'http://169.254.169.254/latest/meta-data/',
+            'http://10.0.0.5/hook',
+            'http://[::1]/hook',
+        ):
+            with pytest.raises(URLError):
+                _post_pinned(target, b'{}', {})

@@ -313,6 +313,20 @@ class TestFhirCrudRoutes:
             },
         )
         pid = presp.get_json().get('id', '1') if presp.status_code == 201 else '1'
+        from models.medication import Medication
+
+        db.session.add(
+            Medication(
+                tenant_id=test_tenant.id,
+                trade_name='Amoxicillin',
+                scientific_name='Amoxicillin',
+                generic_name='Amoxicillin',
+                dosage_form='tablet',
+                strength='500mg',
+                price=1,
+            )
+        )
+        db.session.commit()
         resp = client.post(
             '/api/fhir/MedicationRequest',
             json={
@@ -325,6 +339,31 @@ class TestFhirCrudRoutes:
             },
         )
         assert resp.status_code == 201
+
+    def test_create_medication_request_unknown_medication_rejected(
+        self, app, client, db, test_tenant
+    ):
+        """A FHIR order for a drug outside the formulary must not create an
+        empty 'active' prescription with no safety check."""
+        self._login(client, db, test_tenant)
+        presp = client.post(
+            '/api/fhir/Patient',
+            json={'resourceType': 'Patient', 'name': [{'text': 'Jane Doe'}]},
+        )
+        pid = presp.get_json().get('id', '1') if presp.status_code == 201 else '1'
+        resp = client.post(
+            '/api/fhir/MedicationRequest',
+            json={
+                'resourceType': 'MedicationRequest',
+                'status': 'active',
+                'intent': 'order',
+                'medicationCodeableConcept': {'text': 'Not-A-Real-Drug-XYZ'},
+                'subject': {'reference': f'Patient/{pid}'},
+                'dosageInstruction': [{'text': '1 tablet'}],
+            },
+        )
+        assert resp.status_code == 400
+        assert resp.get_json()['resourceType'] == 'OperationOutcome'
 
     def test_fhir_validate_invalid(self, app, client, db, test_tenant):
         self._login(client, db, test_tenant)

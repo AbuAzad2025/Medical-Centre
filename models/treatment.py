@@ -70,8 +70,6 @@ class Treatment(TenantMixin, db.Model):
             name='chk_treatment_status',
         ),
         CheckConstraint('visit_id > 0', name='chk_treatment_visit_id'),
-        Index('idx_treatment_visit', 'visit_id'),
-        Index('idx_treatment_doctor', 'doctor_id'),
         Index('idx_treatment_status', 'status'),
         Index('idx_treatment_created', 'created_at'),
         Index('idx_treatment_visit_status', 'visit_id', 'status'),

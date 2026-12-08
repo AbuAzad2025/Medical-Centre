@@ -41,11 +41,11 @@ PLATFORM_ADMIN_TEMPLATES: tuple[Template, ...] = (
             ),
             'product_profile': (
                 'private_doctor_clinic',
-                'small_clinic',
+                'clinic_with_lab_radiology',
                 'standalone_lab',
                 'standalone_radiology',
                 'standalone_pharmacy',
-                'multi_department_center',
+                'hospital',
                 'custom',
             ),
         },
@@ -185,7 +185,7 @@ PLATFORM_ADMIN_TEMPLATES: tuple[Template, ...] = (
         axes=('subscription_type', 'bundle_kind'),
         observed={
             'subscription_type': ('PERPETUAL', 'MONTHLY', 'YEARLY'),
-            'bundle_kind': ('custom', 'polyclinic', 'hospital', 'urgent_care'),
+            'bundle_kind': ('custom', 'polyclinic', 'hospital', 'standalone_pharmacy'),
         },
         rule=(
             'A plan is sellable and a bundle is the module set inside it, and a '
@@ -400,11 +400,11 @@ PLATFORM_ADMIN_TEMPLATES: tuple[Template, ...] = (
         observed={
             'product_profile': (
                 'private_doctor_clinic',
-                'small_clinic',
+                'clinic_with_lab_radiology',
                 'standalone_lab',
                 'standalone_radiology',
                 'standalone_pharmacy',
-                'multi_department_center',
+                'hospital',
                 'custom',
             ),
             'tenant_status': (

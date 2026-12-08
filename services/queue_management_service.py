@@ -289,7 +289,11 @@ class QueueManagementService:
             old_department_id = visit.department_id
             old_doctor_id = visit.doctor_id
             visit.department_id = new_department_id
-            visit.doctor_id = new_doctor_id_int
+            # Preserve the ordering doctor's traceability when no explicit
+            # new doctor is supplied (e.g. transfer to lab/radiology): wiping
+            # doctor_id here orphaned the visit from its clinical owner.
+            if new_doctor_id_int is not None:
+                visit.doctor_id = new_doctor_id_int
             db.session.flush()
 
             if qm and qm.status == 'waiting':

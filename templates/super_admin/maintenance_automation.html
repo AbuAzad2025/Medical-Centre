@@ -9,29 +9,29 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('تنظيف تلقائي')) }}</label>
+          <label class="form-label">{{ _('تنظيف تلقائي') }}</label>
           <select id="auto_cleanup" class="form-select">
-            <option value="true" {% if settings.auto_cleanup %}selected{% endif %}>{{ _(_('مفعل')) }}</option>
-            <option value="false" {% if not settings.auto_cleanup %}selected{% endif %}>{{ _(_('معطل')) }}</option>
+            <option value="true" {% if settings.auto_cleanup %}selected{% endif %}>{{ _('مفعل') }}</option>
+            <option value="false" {% if not settings.auto_cleanup %}selected{% endif %}>{{ _('معطل') }}</option>
           </select>
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('أيام التنظيف')) }}</label>
+          <label class="form-label">{{ _('أيام التنظيف') }}</label>
           <input id="cleanup_days" type="number" class="form-control" value="{{ settings.cleanup_days or 30 }}">
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('احتفاظ السجلات')) }}</label>
+          <label class="form-label">{{ _('احتفاظ السجلات') }}</label>
           <input id="log_retention_days" type="number" class="form-control" value="{{ settings.log_retention_days or 90 }}">
         </div>
         <div class="col-md-3">
-          <label class="form-label">{{ _(_('نسخ احتياطي تلقائي')) }}</label>
+          <label class="form-label">{{ _('نسخ احتياطي تلقائي') }}</label>
           <select id="auto_backup" class="form-select">
-            <option value="true" {% if settings.auto_backup %}selected{% endif %}>{{ _(_('مفعل')) }}</option>
-            <option value="false" {% if not settings.auto_backup %}selected{% endif %}>{{ _(_('معطل')) }}</option>
+            <option value="true" {% if settings.auto_backup %}selected{% endif %}>{{ _('مفعل') }}</option>
+            <option value="false" {% if not settings.auto_backup %}selected{% endif %}>{{ _('معطل') }}</option>
           </select>
         </div>
       </div>
-      <button class="btn btn-primary mt-3" id="saveAutomation">{{ _(_('حفظ الإعدادات')) }}</button>
+      <button class="btn btn-primary mt-3" id="saveAutomation">{{ _('حفظ الإعدادات') }}</button>
     </div>
   </div>
 </div>

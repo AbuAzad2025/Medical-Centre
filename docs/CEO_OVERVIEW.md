@@ -18,7 +18,7 @@
 |--------|--------|--------|
 | **الوحدات الوظيفية** | **22** وحدة في `MODULE_REGISTRY` | `app/core/module/registry.py` |
 | **الأدوار القابلة للتعيين** | **17** دور (`ASSIGNABLE_ROLES`) | `app/shared/user_role_policy.py` |
-| **الباقات في الكتالوج** | **23** (22 قابلة للبيع + `custom`) | جدول `product_bundles` |
+| **الباقات في الكتالوج** | **11** (10 قابلة للبيع + `custom`) | جدول `product_bundles` |
 | **نماذج ORM** | **224** نموذج | `db.metadata` |
 | **جداول في قاعدة البيانات** | **227** جدول عام | PostgreSQL `pg_class` |
 | **جداول tenant-scoped تحت RLS** | **202** جدول (مفعّل + FORCE) | `audit_rls_coverage.py` |
@@ -32,7 +32,7 @@
 
 ---
 
-## كتالوج الباقات (23 باقة — متحققة من `product_bundles`)
+## كتالوج الباقات (11 باقة — متحققة من `product_bundles`)
 
 استعلام مباشر:
 
@@ -42,12 +42,12 @@ SELECT slug, name_ar, monthly_price FROM product_bundles WHERE is_active ORDER B
 
 | النطاق السعري (دولار/شهر) | الباقات (أمثلة) |
 |---------------------------|------------------|
-| **< 500** (منخفض) | `billing_only` (199) — فوترة ومواعيد فقط<br>`private_doctor_clinic` (299) — طبيب منفرد<br>`standalone_pharmacy` (499) — صيدلية مستقلة<br>`doctor_clinic_reception` (499) — طبيب باستقبال |
-| **500–1,500** (متوسط) | `standalone_lab` (599) — مختبر مستقل<br>`standalone_radiology` (799) — أشعة مستقلة<br>`small_clinic` (799) — عيادة صغيرة<br>`lab_with_reception` (899) — مختبر مع استقبال<br>`clinic_with_lab` (1,199) — عيادة مع مختبر<br>`clinic_with_radiology` (1,299) — عيادة مع أشعة |
-| **> 1,500** (عالي) | `doctor_clinic_full` (1,499) — عيادة طبيب متكاملة<br>`nursing_home` (1,599) — دار رعاية تمريضية<br>`clinic_with_lab_radiology` (1,799) — عيادة مع مختبر وأشعة<br>`community_clinic` (1,999) — مركز صحي مجتمعي<br>`multi_department_center` (2,499) — مركز طبي متعدد الأقسام<br>`polyclinic` (3,499) — مجمع عيادات مع بوابة مرضى<br>`hospital` (5,999) — مستشفى كامل |
+| **< 500** (منخفض) | `private_doctor_clinic` (299) — طبيب منفرد<br>`standalone_pharmacy` (499) — صيدلية مستقلة<br>`doctor_clinic_reception` (499) — طبيب باستقبال |
+| **500–1,500** (متوسط) | `standalone_lab` (699) — مختبر مستقل<br>`standalone_radiology` (899) — أشعة مستقلة<br>`standalone_diagnostics` (999) — التشخيصات المستقلة<br>`clinic_with_lab_radiology` (1,199) — عيادة شاملة تشخيصية<br>`doctor_clinic_full` (1,499) — عيادة طبيب متكاملة |
+| **> 1,500** (عالي) | `polyclinic` (3,499) — مجمع عيادات / مركز طبي<br>`hospital` (5,999) — مستشفى كامل |
 | **خاص** | `custom` (سعر 0) — تُعد يدوياً عبر لوحة المالك |
 
-> الأسعار أعلاه هي القيم الافتراضية في كود البذرة `app/core/tenant/models.py` — قابلة للتعديل عبر لوحة المالك (`/owner/bundles`).
+> الأسعار أعلاه هي القيم الافتراضية في كتالوج البذرة `app/core/tenant/bundle_catalog.py` — قابلة للتعديل عبر لوحة المالك (`/owner/bundles`).
 
 ---
 
@@ -59,7 +59,7 @@ SELECT slug, name_ar, monthly_price FROM product_bundles WHERE is_active ORDER B
 | **ما قبل التشغيل التجريبي** | ✅ مكتمل | `docs/reports/PRE_PILOT_VERIFICATION_REPORT.md` — v3.3 |
 | **CI/CD** | ✅ **23/23 وظيفة خضراء** | GitHub Actions على `e69c81c0` (تحقق API حقيقي) |
 | **RLS / العزل** | ✅ 202/202 جدول محمي | `scripts/ci/audit_rls_coverage.py` + 210 سياسة |
-| **الوحدات والحدود** | ✅ 22 وحدة، 23 باقة | `test_module_table_ownership.py` (10/10) + bundle isolation (155/155) |
+| **الوحدات والحدود** | ✅ 22 وحدة، 11 باقة | `test_module_table_ownership.py` (10/10) + bundle isolation (155/155) |
 | **الأدوار والصلاحيات** | ✅ 17 دور، هرمية كاملة | `test_role_functional_isolation.py` (54/54) |
 | **الأمان** | ✅ Bandit 0 high، mypy clean، pip-audit clean | CI `static-analysis-python` |
 | **نوعيات الكود** | ✅ ruff format/check، mypy strict | CI gates |
@@ -77,7 +77,6 @@ SELECT slug, name_ar, monthly_price FROM product_bundles WHERE is_active ORDER B
 | 5 | التحقق من RLS: `python scripts/ci/audit_rls_coverage.py` | ✅ | QA |
 | 6 | تشغيل `verify_migrations.py` على بيئة staging | ⬜ | QA |
 | 7 | اختبار تسجيل مستأجر جديد عبر `/api/saas/register` | ⬜ | QA |
-| 8 | التحقق من `er_doctor` → `/emergency/dashboard` في حزمة `standalone_emergency` | ✅ | QA |
 
 ---
 

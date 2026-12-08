@@ -841,3 +841,89 @@ class TestSystemExtraCoverage5:
             },
         )
         assert resp.status_code == 200
+
+
+class TestGeneralBookingToggle:
+    """The owner controls the booking flag per customer, atomically."""
+
+    def _setting(self, db, tenant_id):
+        from models.system_config import SystemConfig
+
+        return (
+            db.session.execute(
+                select(SystemConfig).filter_by(
+                    config_key='general_booking_enabled', tenant_id=tenant_id
+                )
+            )
+            .scalars()
+            .first()
+        )
+
+    def test_toggle_on_syncs_tenant_and_scoped_config(self, sa_client, db, test_tenant):
+        from app.core.tenant.models import Tenant
+
+        resp = sa_client.post(
+            '/super-admin/system-config',
+            json={
+                'general_booking_enabled': True,
+                'general_booking_tenant_id': test_tenant.id,
+            },
+        )
+        assert resp.status_code == 200
+        db.session.expire_all()
+        assert db.session.get(Tenant, test_tenant.id).general_booking_enabled is True
+        assert self._setting(db, test_tenant.id).config_value == 'true'
+
+    def test_toggle_off_syncs_tenant_and_scoped_config(self, sa_client, db, test_tenant):
+        from app.core.tenant.models import Tenant
+
+        resp = sa_client.post(
+            '/super-admin/system-config',
+            json={
+                'general_booking_enabled': False,
+                'general_booking_tenant_id': test_tenant.id,
+            },
+        )
+        assert resp.status_code == 200
+        db.session.expire_all()
+        assert db.session.get(Tenant, test_tenant.id).general_booking_enabled is False
+        assert self._setting(db, test_tenant.id).config_value == 'false'
+
+    def test_toggle_without_tenant_is_rejected(self, sa_client, db, test_tenant):
+        from app.core.tenant.models import Tenant
+
+        resp = sa_client.post('/super-admin/system-config', json={'general_booking_enabled': True})
+        assert resp.status_code == 400
+        db.session.expire_all()
+        assert db.session.get(Tenant, test_tenant.id).general_booking_enabled is False
+
+    def test_toggle_targets_another_tenant(self, sa_client, db, test_tenant):
+        """The owner is on the platform tenant; the write must still land."""
+        from app.core.tenant.models import Tenant
+
+        other = Tenant(
+            slug=_uniq('clinic'),
+            name='Other Clinic',
+            name_ar='عيادة أخرى',
+            status='ACTIVE',
+            contact_email=f'{_uniq("c")}@test.local',
+        )
+        db.session.add(other)
+        db.session.commit()
+
+        resp = sa_client.post(
+            '/super-admin/system-config',
+            json={'general_booking_enabled': True, 'general_booking_tenant_id': other.id},
+        )
+        assert resp.status_code == 200
+        db.session.expire_all()
+        assert db.session.get(Tenant, other.id).general_booking_enabled is True
+        assert self._setting(db, other.id).config_value == 'true'
+        # The caller's own tenant must not have been touched.
+        assert db.session.get(Tenant, test_tenant.id).general_booking_enabled is False
+
+    def test_load_reads_the_selected_tenant(self, sa_client, test_tenant):
+        resp = sa_client.get(f'/super-admin/system-config?action=load&tenant_id={test_tenant.id}')
+        settings = resp.get_json()['settings']
+        assert settings['general_booking_tenant_id'] == str(test_tenant.id)
+        assert settings['general_booking_enabled'] in ('true', 'false')

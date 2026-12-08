@@ -17,7 +17,7 @@
                 <div class="card-header py-3">
                     <h6 class="m-0 fw-bold text-primary">
                         <i class="fas fa-ambulance me-2"></i>
-                        {{ _(_('نموذج العلاج الإسعافي')) }}
+                        {{ _('نموذج العلاج الإسعافي') }}
                     </h6>
                 </div>
                 <div class="card-body">
@@ -27,28 +27,28 @@
                             <div class="col-md-6">
                                 <div class="card border-left-info">
                                     <div class="card-body">
-                                        <h6 class="text-info">{{ _(_('بيانات المريض')) }}</h6>
-                                        <p><strong>{{ _(_('الاسم:')) }}</strong> {{ visit.patient.full_name }}</p>
-                                        <p><strong>{{ _(_('العمر:')) }}</strong> {{ visit.patient.age or _('غير محدد') }} {{ _('سنة') }}</p>
-                                        <p><strong>{{ _(_('الجنس:')) }}</strong> {{ visit.patient.get_gender_display() }}</p>
-                                        <p><strong>{{ _(_('رقم الزيارة:')) }}</strong> {{ visit.visit_id_number or visit.id }}</p>
+                                        <h6 class="text-info">{{ _('بيانات المريض') }}</h6>
+                                        <p><strong>{{ _('الاسم:') }}</strong> {{ visit.patient.full_name }}</p>
+                                        <p><strong>{{ _('العمر:') }}</strong> {{ visit.patient.age or _('غير محدد') }} {{ _('سنة') }}</p>
+                                        <p><strong>{{ _('الجنس:') }}</strong> {{ visit.patient.get_gender_display() }}</p>
+                                        <p><strong>{{ _('رقم الزيارة:') }}</strong> {{ visit.visit_id_number or visit.id }}</p>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="card border-left-warning">
                                     <div class="card-body">
-                                        <h6 class="text-warning">{{ _(_('بيانات الطوارئ')) }}</h6>
-                                        <p><strong>{{ _(_('وقت الوصول:')) }}</strong> {{ visit.created_at.strftime('%H:%M') }}</p>
-                                        <p><strong>{{ _(_('الموظف:')) }}</strong> {{ current_user.full_name }}</p>
-                                        <p><strong>{{ _(_('التاريخ:')) }}</strong> {{ visit.visit_date.strftime('%Y-%m-%d') }}</p>
-                                        <p><strong>{{ _(_('مستوى الفرز:')) }}</strong> 
+                                        <h6 class="text-warning">{{ _('بيانات الطوارئ') }}</h6>
+                                        <p><strong>{{ _('وقت الوصول:') }}</strong> {{ visit.created_at.strftime('%H:%M') }}</p>
+                                        <p><strong>{{ _('الموظف:') }}</strong> {{ current_user.full_name }}</p>
+                                        <p><strong>{{ _('التاريخ:') }}</strong> {{ visit.visit_date.strftime('%Y-%m-%d') }}</p>
+                                        <p><strong>{{ _('مستوى الفرز:') }}</strong> 
                                             {% if visit.triage_level == 'RED' %}
-                                                <span class="badge bg-danger">{{ _(_('أحمر - حرج')) }}</span>
+                                                <span class="badge bg-danger">{{ _('أحمر - حرج') }}</span>
                                             {% elif visit.triage_level == 'YELLOW' %}
-                                                <span class="badge bg-warning">{{ _(_('أصفر - عاجل')) }}</span>
+                                                <span class="badge bg-warning">{{ _('أصفر - عاجل') }}</span>
                                             {% else %}
-                                                <span class="badge bg-success">{{ _(_('أخضر - عادي')) }}</span>
+                                                <span class="badge bg-success">{{ _('أخضر - عادي') }}</span>
                                             {% endif %}
                                         </p>
                                     </div>
@@ -59,14 +59,14 @@
                         <!-- Emergency Diagnosis -->
                         <div class="row">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('التشخيص الإسعافي')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('التشخيص الإسعافي') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="emergency_diagnosis">{{ _(_('التشخيص الأولي')) }}</label>
+                                    <label for="emergency_diagnosis">{{ _('التشخيص الأولي') }}</label>
                                     <textarea class="form-control" id="emergency_diagnosis" name="emergency_diagnosis" rows="3" 
                                               placeholder="{{ _('أدخل التشخيص الإسعافي الأولي') }}" required></textarea>
                                 </div>
@@ -76,14 +76,14 @@
                         <!-- Emergency Treatment -->
                         <div class="row">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('الإجراءات الإسعافية')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('الإجراءات الإسعافية') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="emergency_treatment">{{ _(_('الإجراءات المطبقة')) }}</label>
+                                    <label for="emergency_treatment">{{ _('الإجراءات المطبقة') }}</label>
                                     <textarea class="form-control" id="emergency_treatment" name="emergency_treatment" rows="4" 
                                               placeholder="{{ _('أدخل الإجراءات الإسعافية المطبقة') }}" required></textarea>
                                 </div>
@@ -93,14 +93,14 @@
                         <!-- Emergency Medications -->
                         <div class="row">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('الأدوية الإسعافية')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('الأدوية الإسعافية') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="emergency_medications">{{ _(_('الأدوية المعطاة')) }}</label>
+                                    <label for="emergency_medications">{{ _('الأدوية المعطاة') }}</label>
                                     <textarea class="form-control" id="emergency_medications" name="emergency_medications" rows="3" 
                                               placeholder="{{ _('أدخل الأدوية الإسعافية المعطاة') }}"></textarea>
                                 </div>
@@ -111,14 +111,14 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="treatment_start_time">{{ _(_('وقت بدء العلاج')) }}</label>
+                                    <label for="treatment_start_time">{{ _('وقت بدء العلاج') }}</label>
                                     <input type="time" class="form-control" id="treatment_start_time" name="treatment_start_time" 
                                            value="{{ moment().format('HH:mm') }}">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="treatment_duration">{{ _(_('مدة العلاج (دقائق)')) }}</label>
+                                    <label for="treatment_duration">{{ _('مدة العلاج (دقائق)') }}</label>
                                     <input type="number" class="form-control" id="treatment_duration" name="treatment_duration" 
                                            placeholder="30">
                                 </div>
@@ -128,37 +128,37 @@
                         <!-- Patient Response -->
                         <div class="row">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('استجابة المريض')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('استجابة المريض') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="patient_condition">{{ _(_('حالة المريض بعد العلاج')) }}</label>
+                                    <label for="patient_condition">{{ _('حالة المريض بعد العلاج') }}</label>
                                     <select class="form-control" id="patient_condition" name="patient_condition">
-                                        <option value="">{{ _(_('اختر الحالة')) }}</option>
-                                        <option value="stable">{{ _(_('مستقر')) }}</option>
-                                        <option value="improved">{{ _(_('تحسن')) }}</option>
-                                        <option value="critical">{{ _(_('حرج')) }}</option>
-                                        <option value="deteriorated">{{ _(_('تدهور')) }}</option>
+                                        <option value="">{{ _('اختر الحالة') }}</option>
+                                        <option value="stable">{{ _('مستقر') }}</option>
+                                        <option value="improved">{{ _('تحسن') }}</option>
+                                        <option value="critical">{{ _('حرج') }}</option>
+                                        <option value="deteriorated">{{ _('تدهور') }}</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="consciousness_level">{{ _(_('مستوى الوعي')) }}</label>
+                                    <label for="consciousness_level">{{ _('مستوى الوعي') }}</label>
                                     <select class="form-control" id="consciousness_level" name="consciousness_level">
-                                        <option value="">{{ _(_('اختر المستوى')) }}</option>
-                                        <option value="alert">{{ _(_('واعي')) }}</option>
-                                        <option value="drowsy">{{ _(_('نعسان')) }}</option>
-                                        <option value="unconscious">{{ _(_('فاقد الوعي')) }}</option>
+                                        <option value="">{{ _('اختر المستوى') }}</option>
+                                        <option value="alert">{{ _('واعي') }}</option>
+                                        <option value="drowsy">{{ _('نعسان') }}</option>
+                                        <option value="unconscious">{{ _('فاقد الوعي') }}</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="pain_level_after">{{ _(_('مستوى الألم بعد العلاج')) }}</label>
+                                    <label for="pain_level_after">{{ _('مستوى الألم بعد العلاج') }}</label>
                                     <input type="number" class="form-control" id="pain_level_after" name="pain_level_after" 
                                            min="1" max="10" placeholder="5">
                                 </div>
@@ -169,7 +169,7 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="emergency_notes">{{ _(_('ملاحظات إسعافية')) }}</label>
+                                    <label for="emergency_notes">{{ _('ملاحظات إسعافية') }}</label>
                                     <textarea class="form-control" id="emergency_notes" name="emergency_notes" rows="4" 
                                               placeholder="{{ _('أدخل الملاحظات الإسعافية الإضافية') }}"></textarea>
                                 </div>
@@ -179,14 +179,14 @@
                         <!-- Follow-up Recommendations -->
                         <div class="row">
                             <div class="col-12">
-                                <h6 class="text-primary mb-3">{{ _(_('التوصيات')) }}</h6>
+                                <h6 class="text-primary mb-3">{{ _('التوصيات') }}</h6>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="follow_up_recommendations">{{ _(_('توصيات المتابعة')) }}</label>
+                                    <label for="follow_up_recommendations">{{ _('توصيات المتابعة') }}</label>
                                     <textarea class="form-control" id="follow_up_recommendations" name="follow_up_recommendations" rows="3" 
                                               placeholder="{{ _('أدخل توصيات المتابعة') }}"></textarea>
                                 </div>
@@ -198,11 +198,11 @@
                             <div class="col-12 text-center">
                                 <button type="submit" class="btn btn-primary btn-lg">
                                     <i class="fas fa-save me-1"></i>
-                                    {{ _(_('حفظ العلاج الإسعافي')) }}
+                                    {{ _('حفظ العلاج الإسعافي') }}
                                 </button>
                                 <a href="{{ url_for('emergency.emergency_visits') }}" class="btn btn-secondary btn-lg me-2">
                                     <i class="fas fa-arrow-right me-1"></i>
-                                    {{ _(_('العودة للطوارئ')) }}
+                                    {{ _('العودة للطوارئ') }}
                                 </a>
                             </div>
                         </div>

@@ -11,7 +11,7 @@
         <div class="col-md-3 col-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <h6 class="text-muted small">{{ _(_('إجمالي المهام')) }}</h6>
+                    <h6 class="text-muted small">{{ _('إجمالي المهام') }}</h6>
                     <h3 class="fw-bold text-primary">{{ stats.total_tasks }}</h3>
                 </div>
             </div>
@@ -19,7 +19,7 @@
         <div class="col-md-3 col-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <h6 class="text-muted small">{{ _(_('مفتوحة/قيد التنفيذ')) }}</h6>
+                    <h6 class="text-muted small">{{ _('مفتوحة/قيد التنفيذ') }}</h6>
                     <h3 class="fw-bold text-warning">{{ stats.open_tasks }}</h3>
                 </div>
             </div>
@@ -27,7 +27,7 @@
         <div class="col-md-3 col-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <h6 class="text-muted small">{{ _(_('إجمالي المشاريع')) }}</h6>
+                    <h6 class="text-muted small">{{ _('إجمالي المشاريع') }}</h6>
                     <h3 class="fw-bold text-info">{{ stats.total_projects }}</h3>
                 </div>
             </div>
@@ -35,7 +35,7 @@
         <div class="col-md-3 col-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <h6 class="text-muted small">{{ _(_('مشاريع نشطة')) }}</h6>
+                    <h6 class="text-muted small">{{ _('مشاريع نشطة') }}</h6>
                     <h3 class="fw-bold text-success">{{ stats.active_projects }}</h3>
                 </div>
             </div>
@@ -46,12 +46,12 @@
         <div class="col-md-7">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white border-bottom">
-                    <h6 class="mb-0 fw-bold"><i class="fas fa-clipboard-list text-primary me-2"></i>{{ _(_('آخر المهام')) }}</h6>
+                    <h6 class="mb-0 fw-bold"><i class="fas fa-clipboard-list text-primary me-2"></i>{{ _('آخر المهام') }}</h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light"><tr><th>{{ _(_('المهمة')) }}</th><th>{{ _(_('الحالة')) }}</th><th>{{ _(_('الأولوية')) }}</th><th>{{ _(_('التاريخ')) }}</th></tr></thead>
+                            <thead class="table-light"><tr><th>{{ _('المهمة') }}</th><th>{{ _('الحالة') }}</th><th>{{ _('الأولوية') }}</th><th>{{ _('التاريخ') }}</th></tr></thead>
                             <tbody>
                                 {% for t in recent_tasks %}
                                 <tr>
@@ -61,7 +61,7 @@
                                     <td class="small text-muted">{{ t.created_at.strftime('%Y-%m-%d') if t.created_at else '-' }}</td>
                                 </tr>
                                 {% else %}
-                                <tr><td colspan="4" class="text-muted text-center py-4">{{ _(_('لا توجد مهام')) }}</td></tr>
+                                <tr><td colspan="4" class="text-muted text-center py-4">{{ _('لا توجد مهام') }}</td></tr>
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -72,7 +72,7 @@
         <div class="col-md-5">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white border-bottom">
-                    <h6 class="mb-0 fw-bold"><i class="fas fa-project-diagram text-success me-2"></i>{{ _(_('المشاريع')) }}</h6>
+                    <h6 class="mb-0 fw-bold"><i class="fas fa-project-diagram text-success me-2"></i>{{ _('المشاريع') }}</h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
@@ -85,7 +85,7 @@
                             <span class="badge bg-{{ 'success' if p.status == 'active' else 'secondary' }}">{{ p.status }}</span>
                         </div>
                         {% else %}
-                        <div class="text-muted text-center py-4">{{ _(_('لا توجد مشاريع')) }}</div>
+                        <div class="text-muted text-center py-4">{{ _('لا توجد مشاريع') }}</div>
                         {% endfor %}
                     </div>
                 </div>

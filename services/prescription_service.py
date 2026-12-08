@@ -18,6 +18,11 @@ from app.extensions import db
 from services.feature_gate_service import require_module
 from utils.db_safety import safe_commit
 
+# Roles that may override prescription safety checks (allergy/interaction hard
+# stops). The override is a documented, deliberate act; ordinary prescribers
+# escalate instead of bypassing their own hard stop.
+_SAFETY_OVERRIDE_ROLES = frozenset({'admin', 'manager', 'super_admin', 'owner'})
+
 
 class PrescriptionService:
     """Centralized prescription and medication business logic"""
@@ -138,6 +143,7 @@ class PrescriptionService:
         diagnosis: str | None = None,
         prescription_number: str | None = None,
         skip_safety_checks: bool = False,
+        override_reason: str | None = None,
     ) -> tuple[bool, Any | str]:
         """Create a Prescription with PrescriptionItems.
 
@@ -156,6 +162,31 @@ class PrescriptionService:
         from models.medication import Medication, Prescription, PrescriptionItem
 
         resolved_tenant_id = tenant_id if tenant_id is not None else getattr(g, 'tenant_id', None)
+        warning_alerts: list = []
+
+        if skip_safety_checks:
+            # The override is a deliberate, documented clinical act - not a
+            # parameter any caller may pass. It used to have no guard at all:
+            # the check simply vanished for whoever set the flag.
+            from flask import has_request_context
+            from flask_login import current_user
+
+            from app.shared.user_role_policy import normalize_role
+
+            actor_role = None
+            if has_request_context():
+                try:
+                    actor_role = normalize_role(getattr(current_user, 'role', None))
+                except Exception:
+                    actor_role = None
+            if actor_role not in _SAFETY_OVERRIDE_ROLES:
+                return (
+                    False,
+                    'Safety-check override requires an authorised role '
+                    '(admin/manager/super_admin) and a request context',
+                )
+            if not (override_reason or '').strip():
+                return False, 'Safety-check override requires a documented reason'
 
         from services.feature_gate_service import FeatureGateService
 
@@ -166,7 +197,11 @@ class PrescriptionService:
         ):
             return False, 'Prescriber (doctor_id) is required when the doctor module is enabled'
 
-        if not skip_safety_checks and items and doctor_id:
+        # Safety checks run whenever there are items to check, whether or not a
+        # prescriber id was supplied. They used to be skipped when doctor_id was
+        # None, which made a missing prescriber a way around the allergy hard
+        # stop entirely. `skip_safety_checks` remains the explicit override.
+        if not skip_safety_checks and items:
             from services.clinical_safety_service import ClinicalSafetyService
 
             med_ids = [it.get('medication_id') for it in items if it.get('medication_id')]
@@ -199,6 +234,11 @@ class PrescriptionService:
                     if blocking:
                         msgs = '; '.join(a.message for a in blocking)
                         return False, msgs
+                # Non-blocking alerts (moderate interaction, duplicate therapy,
+                # pregnancy caution) are attached to the saved prescription so
+                # the caller can show them. They used to be computed and thrown
+                # away whenever nothing was blocking.
+                warning_alerts = list(safety_alerts)
 
         if not isinstance(patient_id, int) or patient_id <= 0:
             return False, 'Invalid patient_id'
@@ -293,6 +333,13 @@ class PrescriptionService:
 
                 safe_rollback(db.session, error_message='Prescription write failed, rolling back')
                 return False, 'database_error'
+            if warning_alerts:
+                # A plain instance attribute, not a mapped column: the caller
+                # reads it right after the call to show the warnings.
+                import contextlib
+
+                with contextlib.suppress(Exception):
+                    prescription.safety_warnings = warning_alerts
             return True, prescription
         except Exception as e:
             logging.exception('Error creating prescription')

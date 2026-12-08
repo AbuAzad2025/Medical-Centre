@@ -12,24 +12,9 @@ reach:
 * ``GET /RelatedPerson?patient=...`` (found / not found)
 * role-based 403s for endpoints whose role list excludes the caller
 
-Bugs documented (not fixed here -- this module is test-only):
-
-1. ``/Communication?patient=<id>``, ``/CarePlan?patient=<id>`` and
-   ``/Goal?patient=<id>`` filter on ``Notification.patient_id``,
-   ``ClinicalPathway.patient_id`` and ``Treatment.patient_id`` respectively,
-   but none of those models has a ``patient_id`` column. The ``?patient=``
-   path therefore raises AttributeError and the endpoints answer 500 (or a
-   redirect for non-JSON Accept) instead of a filtered searchset. The tests
-   below accept 200 or 500 and say so in comments; tighten them to 200 once
-   the routes are fixed.
-2. ``GET /Practitioner/<unknown id>``: ``get_tenant_record`` raises
-   ``TenantContextError`` for a missing row instead of returning None, so the
-   ``abort(404)`` in the route is dead code and an unknown id surfaces as
-   500 (JSON Accept) / redirect (browser Accept) rather than 404.
-3. ``/CarePlan`` entries reference ``ClinicalPathway.patient_id`` and
-   ``/Goal`` entries reference ``Treatment.patient_id`` -- same missing
-   columns, masked only because ``getattr`` defaults kick in when no filter
-   is applied.
+The integration bugs these tests originally pinned are fixed: the
+``?patient=`` filters no longer touch non-existent columns, and an unknown
+Practitioner id answers 404.
 """
 
 from __future__ import annotations
@@ -122,12 +107,8 @@ class TestPractitionerRead:
         assert body['name'][0]['text']
 
     def test_read_unknown_practitioner(self, admin_client):
-        # get_tenant_record raises TenantContextError for a missing row, so the
-        # route's abort(404) is unreachable; handle_route_errors turns it into a
-        # 500 for JSON clients (302 redirect otherwise). Accept either, but do
-        # not crash with 200. See module docstring, bug 2.
         resp = _fhir_get(admin_client, '/Practitioner/999999999')
-        assert resp.status_code in (404, 500)
+        assert resp.status_code == 404
 
 
 # --- Role-based access control ------------------------------------------------
@@ -310,12 +291,10 @@ class TestPatientFilteredSearches:
         assert entry['resource']['payor'][0]['display'] == company.name
 
     def test_communication_filter_patient_param(self, app, admin_client, test_tenant):
-        # Notification has no patient_id column, so the filter raises
-        # AttributeError -> 500 (or redirect without JSON Accept). See module
-        # docstring, bug 1. Accept 200 as well so the test survives the fix.
+        # Notifications are not patient-scoped; the searchset stays 200.
         patient = _mk_patient(app, test_tenant)
         resp = _fhir_get(admin_client, f'/Communication?patient={patient.id}')
-        assert resp.status_code in (200, 500)
+        assert resp.status_code == 200
 
     def test_document_reference_filter_returns_seeded_row(self, app, admin_client, test_tenant):
         from models.medical_record import MedicalRecord
@@ -336,18 +315,16 @@ class TestPatientFilteredSearches:
         assert record.id in _bundle_ids(body)
 
     def test_care_plan_filter_patient_param(self, app, admin_client, test_tenant):
-        # ClinicalPathway has no patient_id column (PatientCarePlan does), so
-        # the filter raises AttributeError -> 500. See module docstring, bug 1.
+        # ClinicalPathway is a catalogue, not a patient record; the searchset stays 200.
         patient = _mk_patient(app, test_tenant)
         resp = _fhir_get(admin_client, f'/CarePlan?patient={patient.id}')
-        assert resp.status_code in (200, 500)
+        assert resp.status_code == 200
 
     def test_goal_filter_patient_param(self, app, admin_client, test_tenant):
-        # Treatment has no patient_id column, so the filter raises
-        # AttributeError -> 500. See module docstring, bug 1.
+        # Treatment links to the patient through its visit; the join filters it.
         patient = _mk_patient(app, test_tenant)
         resp = _fhir_get(admin_client, f'/Goal?patient={patient.id}')
-        assert resp.status_code in (200, 500)
+        assert resp.status_code == 200
 
     def test_specimen_filter_returns_seeded_row(self, app, admin_client, test_tenant):
         from models.lab_request import LabRequest
@@ -455,9 +432,7 @@ class TestGoalEntries:
         body = resp.get_json()
         assert treatment.id in _bundle_ids(body)
         entry = next(e for e in body['entry'] if int(e['resource']['id']) == treatment.id)
-        # Treatment has no patient_id column; the entry's subject/reference is
-        # therefore null rather than Patient/<id>. See module docstring, bug 3.
-        assert entry['resource']['subject'] is None
+        assert entry['resource']['subject']['reference'] == f'Patient/{patient.id}'
 
 
 # --- CarePlan entry rendering with a real ClinicalPathway row -------------------

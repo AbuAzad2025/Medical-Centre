@@ -7,16 +7,16 @@
 
 {% block doc_meta %}
 <span class="print-doc-meta__item"><strong>{{ _('رقم الفاتورة:') }}</strong> {{ invoice.invoice_number }}</span>
-<span class="print-doc-meta__item"><strong>{{ _(_('التاريخ:')) }}</strong> {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') if invoice.created_at else '—' }}</span>
-<span class="print-doc-meta__item"><strong>{{ _(_('الحالة:')) }}</strong> {{ (invoice.status or 'DRAFT') | enum_label('InvoiceStatus') }}</span>
+<span class="print-doc-meta__item"><strong>{{ _('التاريخ:') }}</strong> {{ invoice.created_at.strftime('%Y-%m-%d %H:%M') if invoice.created_at else '—' }}</span>
+<span class="print-doc-meta__item"><strong>{{ _('الحالة:') }}</strong> {{ (invoice.status or 'DRAFT') | enum_label('InvoiceStatus') }}</span>
 {% endblock %}
 
 {% block subject_strip %}
 <div class="print-subject-strip__grid">
-    <div class="print-subject-strip__item"><span>{{ _(_('المريض')) }}</span><span>{{ invoice.visit.patient.full_name if invoice.visit and invoice.visit.patient else '—' }}</span></div>
-    <div class="print-subject-strip__item"><span>{{ _(_('الهوية')) }}</span><span>{{ invoice.visit.patient.national_id if invoice.visit and invoice.visit.patient else '—' }}</span></div>
-    <div class="print-subject-strip__item"><span>{{ _(_('الهاتف')) }}</span><span>{{ invoice.visit.patient.phone if invoice.visit and invoice.visit.patient else '—' }}</span></div>
-    <div class="print-subject-strip__item"><span>{{ _(_('العنوان')) }}</span><span>{{ invoice.visit.patient.address if invoice.visit and invoice.visit.patient else '—' }}</span></div>
+    <div class="print-subject-strip__item"><span>{{ _('المريض') }}</span><span>{{ invoice.visit.patient.full_name if invoice.visit and invoice.visit.patient else '—' }}</span></div>
+    <div class="print-subject-strip__item"><span>{{ _('الهوية') }}</span><span>{{ invoice.visit.patient.national_id if invoice.visit and invoice.visit.patient else '—' }}</span></div>
+    <div class="print-subject-strip__item"><span>{{ _('الهاتف') }}</span><span>{{ invoice.visit.patient.phone if invoice.visit and invoice.visit.patient else '—' }}</span></div>
+    <div class="print-subject-strip__item"><span>{{ _('العنوان') }}</span><span>{{ invoice.visit.patient.address if invoice.visit and invoice.visit.patient else '—' }}</span></div>
 </div>
 {% endblock %}
 
@@ -24,11 +24,11 @@
 <table class="print-table">
     <thead>
         <tr>
-            <th>{{ _(_('الخدمة')) }}</th>
-            <th>{{ _(_('الوصف')) }}</th>
-            <th>{{ _(_('الكمية')) }}</th>
-            <th>{{ _(_('السعر')) }}</th>
-            <th>{{ _(_('المجموع')) }}</th>
+            <th>{{ _('الخدمة') }}</th>
+            <th>{{ _('الوصف') }}</th>
+            <th>{{ _('الكمية') }}</th>
+            <th>{{ _('السعر') }}</th>
+            <th>{{ _('المجموع') }}</th>
         </tr>
     </thead>
     <tbody>
@@ -41,7 +41,7 @@
             <td>{{ "%.2f"|format(service.total_price) }} {{ invoice.currency }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="5">{{ _(_('لا توجد بنود')) }}</td></tr>
+        <tr><td colspan="5">{{ _('لا توجد بنود') }}</td></tr>
         {% endfor %}
     </tbody>
 </table>
@@ -49,22 +49,22 @@
 
 {% block totals %}
 <div class="print-total-row print-total-row--final">
-    <span>{{ _(_('المجموع الكلي')) }}</span>
+    <span>{{ _('المجموع الكلي') }}</span>
     <span>{{ "%.2f"|format(invoice.total_amount) }} {{ invoice.currency }}</span>
 </div>
 <div class="print-total-row">
-    <span>{{ _(_('المدفوع')) }}</span>
+    <span>{{ _('المدفوع') }}</span>
     <span>{{ "%.2f"|format(invoice.paid_amount) }} {{ invoice.currency }}</span>
 </div>
 <div class="print-total-row">
-    <span>{{ _(_('المتبقي')) }}</span>
+    <span>{{ _('المتبقي') }}</span>
     <span>{{ "%.2f"|format(invoice.total_amount - invoice.paid_amount) }} {{ invoice.currency }}</span>
 </div>
 {% endblock %}
 
 {% block legal_footer %}
 <p><strong>{{ _('شكراً لثقتكم في') }} {{ branding.organization_name if branding else (ui.organization_name if ui else _('المركز')) }}</strong></p>
-<p>{{ _(_('هذه الفاتورة صالحة للاستخدام القانوني')) }}</p>
+<p>{{ _('هذه الفاتورة صالحة للاستخدام القانوني') }}</p>
 {% endblock %}
 
 {% block extra_print_js %}

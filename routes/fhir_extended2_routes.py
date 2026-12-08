@@ -103,9 +103,7 @@ def fhir_medications():
         ), 201
 
     meds = (
-        db.session.execute(tenant_filter(Medication).limit(100)).scalars().all()
-        if hasattr(Medication, '__tablename__')
-        else []
+        tenant_filter(Medication).limit(100).all() if hasattr(Medication, '__tablename__') else []
     )
     entries = [
         {
@@ -269,18 +267,31 @@ def fhir_vision_prescriptions():
 @handle_route_errors
 def fhir_invoices():
     from models.invoice import Invoice
+    from models.visit import Visit
 
     patient_id = request.args.get('patient', type=int)
     q = select(Invoice)
     if patient_id:
-        q = q.filter(Invoice.patient_id == patient_id)
+        q = q.filter(Invoice.visit_id.in_(select(Visit.id).where(Visit.patient_id == patient_id)))
     invoices = db.session.execute(q.limit(100)).scalars().all()
+    visit_ids = {i.visit_id for i in invoices if i.visit_id}
+    patient_by_visit = (
+        dict(
+            db.session.execute(
+                select(Visit.id, Visit.patient_id).where(Visit.id.in_(visit_ids))
+            ).all()
+        )
+        if visit_ids
+        else {}
+    )
     entries = [
         {
             'resourceType': 'Invoice',
             'id': str(i.id),
             'status': getattr(i, 'status', 'issued').lower(),
-            'subject': {'reference': f'Patient/{i.patient_id}'},
+            'subject': {'reference': f'Patient/{patient_by_visit[i.visit_id]}'}
+            if i.visit_id in patient_by_visit
+            else None,
             'date': i.created_at.isoformat() if getattr(i, 'created_at', None) else None,
             'totalNet': {'value': float(getattr(i, 'total_amount', 0) or 0), 'currency': 'USD'},
         }
@@ -297,19 +308,32 @@ def fhir_invoices():
 @handle_route_errors
 def fhir_claims():
     from models.invoice import Invoice
+    from models.visit import Visit
 
     patient_id = request.args.get('patient', type=int)
     q = select(Invoice)
     if patient_id:
-        q = q.filter(Invoice.patient_id == patient_id)
+        q = q.filter(Invoice.visit_id.in_(select(Visit.id).where(Visit.patient_id == patient_id)))
     claims = db.session.execute(q.limit(100)).scalars().all()
+    visit_ids = {c.visit_id for c in claims if c.visit_id}
+    patient_by_visit = (
+        dict(
+            db.session.execute(
+                select(Visit.id, Visit.patient_id).where(Visit.id.in_(visit_ids))
+            ).all()
+        )
+        if visit_ids
+        else {}
+    )
     entries = [
         {
             'resourceType': 'Claim',
             'id': str(c.id),
             'status': getattr(c, 'status', 'active').lower(),
             'type': {'text': 'professional'},
-            'patient': {'reference': f'Patient/{c.patient_id}'},
+            'patient': {'reference': f'Patient/{patient_by_visit[c.visit_id]}'}
+            if c.visit_id in patient_by_visit
+            else None,
             'created': c.created_at.isoformat() if getattr(c, 'created_at', None) else None,
         }
         for c in claims
@@ -625,11 +649,7 @@ def fhir_questionnaire_responses():
 def fhir_groups():
     from models.patient import Patient
 
-    patients = (
-        db.session.execute(tenant_filter(Patient).limit(500)).scalars().all()
-        if hasattr(Patient, '__tablename__')
-        else []
-    )
+    patients = tenant_filter(Patient).limit(500).all() if hasattr(Patient, '__tablename__') else []
     # Group patients by their assigned practitioner (doctor_id)
     groups_map: dict = {}
     for p in patients:

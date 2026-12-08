@@ -70,7 +70,6 @@ class Task(TenantMixin, db.Model):
         Index('idx_task_title', 'title'),
         Index('idx_task_status', 'status'),
         Index('idx_task_priority', 'priority'),
-        Index('idx_task_assigned', 'assigned_to'),
         Index('idx_task_entity', 'related_entity_type', 'related_entity_id'),
         Index('idx_task_due', 'due_date'),
         Index('idx_task_created', 'created_at'),
@@ -164,8 +163,6 @@ class TaskComment(TenantMixin, db.Model):
             "comment_type IN ('comment', 'update', 'status_change', 'priority_change')",
             name='chk_comment_type',
         ),
-        Index('idx_task_comment_task', 'task_id'),
-        Index('idx_task_comment_user', 'user_id'),
         Index('idx_task_comment_created', 'created_at'),
     )
 
@@ -211,11 +208,7 @@ class TaskAttachment(TenantMixin, db.Model):
     )
 
     # Constraints and Indexes
-    __table_args__ = (
-        Index('idx_task_attachment_task', 'task_id'),
-        Index('idx_task_attachment_file', 'file_id'),
-        Index('idx_task_attachment_user', 'attached_by'),
-    )
+    __table_args__ = ()
 
     # العلاقات
     task = db.relationship('Task', back_populates='attachments', lazy='selectin')
@@ -293,7 +286,6 @@ class Project(TenantMixin, db.Model):
         Index('idx_project_name', 'name'),
         Index('idx_project_status', 'status'),
         Index('idx_project_priority', 'priority'),
-        Index('idx_project_manager', 'project_manager'),
         Index('idx_project_created', 'created_at'),
     )
 
@@ -375,11 +367,7 @@ class ProjectTask(TenantMixin, db.Model):
     )
 
     # Constraints and Indexes
-    __table_args__ = (
-        Index('idx_project_task_project', 'project_id'),
-        Index('idx_project_task_task', 'task_id'),
-        Index('idx_project_task_user', 'added_by'),
-    )
+    __table_args__ = ()
 
     # العلاقات
     project = db.relationship('Project', back_populates='tasks', lazy='selectin')
@@ -432,8 +420,6 @@ class ProjectMember(TenantMixin, db.Model):
             "role IN ('member', 'contributor', 'reviewer', 'observer')",
             name='chk_project_member_role',
         ),
-        Index('idx_project_member_project', 'project_id'),
-        Index('idx_project_member_user', 'user_id'),
         Index('idx_project_member_role', 'role'),
     )
 

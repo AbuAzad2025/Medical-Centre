@@ -177,7 +177,7 @@ class TestDashboardCleanliness:
                 or 'emergency_waitlist' in widget_ids
             )
 
-    def test_reception_no_billing_widget(self, app):
+    def test_reception_cash_summary_requires_billing(self, app):
         enabled = {'reception', 'appointments', 'billing'}
         with app.test_request_context():
             from flask import g
@@ -185,9 +185,13 @@ class TestDashboardCleanliness:
             g.enabled_modules = enabled
             widgets = resolve_dashboard_widgets('reception', enabled, set())
             widget_ids = {w.id for w in widgets}
-            assert 'cash_summary' not in widget_ids, (
-                'reception should not see cash_summary (billing)'
+            assert 'cash_summary' in widget_ids, (
+                'reception command center should surface the cash summary with billing active'
             )
+
+            without_billing = {'reception', 'appointments'}
+            widgets = resolve_dashboard_widgets('reception', without_billing, set())
+            assert 'cash_summary' not in {w.id for w in widgets}
 
     def test_pharmacist_widgets_gated_by_pharmacy(self, app):
         # No modules enabled -> no pharmacy widgets

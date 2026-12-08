@@ -13,6 +13,19 @@ from models.user import User
 
 
 @pytest.fixture
+def booking_enabled(app, db, test_tenant):
+    """Public booking is opt-in, so these tests run with the flag on."""
+    previous = test_tenant.general_booking_enabled
+    test_tenant.general_booking_enabled = True
+    db.session.add(test_tenant)
+    db.session.commit()
+    yield test_tenant
+    test_tenant.general_booking_enabled = previous
+    db.session.add(test_tenant)
+    db.session.commit()
+
+
+@pytest.fixture
 def patient(app, test_tenant):
     suffix = datetime.now(UTC).strftime('%H%M%S%f')
     p = Patient(
@@ -100,11 +113,16 @@ class TestRegister:
 
 
 class TestBookingCreate:
-    def test_create_booking_get_renders(self, client, db, dept, doctor):
+    def test_create_booking_get_renders(self, client, db, dept, doctor, booking_enabled):
         resp = client.get('/booking/create')
         assert resp.status_code == 200
 
-    def test_create_booking_success(self, client, db, dept, doctor):
+    def test_create_booking_blocked_when_disabled(self, client, db, dept):
+        resp = client.get('/booking/create', follow_redirects=False)
+        assert resp.status_code == 302
+        assert '/booking/clinics' in resp.headers.get('Location', '')
+
+    def test_create_booking_success(self, client, db, dept, doctor, booking_enabled):
         dt = (datetime.now(UTC) + timedelta(days=2)).date().isoformat()
         resp = client.post(
             '/booking/create',
@@ -129,7 +147,7 @@ class TestBookingCreate:
         assert resp.status_code == 302
         assert '/confirmation' in resp.headers.get('Location', '')
 
-    def test_create_booking_missing_phone(self, client, db, dept):
+    def test_create_booking_missing_phone(self, client, db, dept, booking_enabled):
         dt = (datetime.now(UTC) + timedelta(days=2)).date().isoformat()
         resp = client.post(
             '/booking/create',
@@ -143,7 +161,7 @@ class TestBookingCreate:
         )
         assert resp.status_code == 200  # re-renders with error flash
 
-    def test_create_booking_missing_department(self, client, db):
+    def test_create_booking_missing_department(self, client, db, booking_enabled):
         dt = (datetime.now(UTC) + timedelta(days=2)).date().isoformat()
         resp = client.post(
             '/booking/create',
@@ -157,7 +175,7 @@ class TestBookingCreate:
         )
         assert resp.status_code == 200
 
-    def test_create_booking_missing_date(self, client, db, dept):
+    def test_create_booking_missing_date(self, client, db, dept, booking_enabled):
         resp = client.post(
             '/booking/create',
             data={
@@ -170,7 +188,7 @@ class TestBookingCreate:
         )
         assert resp.status_code == 200
 
-    def test_create_booking_missing_time(self, client, db, dept):
+    def test_create_booking_missing_time(self, client, db, dept, booking_enabled):
         dt = (datetime.now(UTC) + timedelta(days=2)).date().isoformat()
         resp = client.post(
             '/booking/create',
@@ -234,7 +252,7 @@ class TestWaitlistLifecycle:
     def test_waitlist_add_list_and_convert(self, login_as, client, db, patient, doctor):
         self._login_reception(login_as, client)
         resp = client.post(
-            '/booking/waitlist',
+            '/reception/appointments/waitlist',
             json={'patient_id': patient.id, 'doctor_id': doctor.id, 'preferred_time': 'morning'},
         )
         assert resp.status_code == 201
@@ -242,13 +260,13 @@ class TestWaitlistLifecycle:
         assert entry['status'] == 'WAITING'
         assert entry['doctor_id'] == doctor.id
 
-        resp = client.get('/booking/waitlist')
+        resp = client.get('/reception/appointments/waitlist')
         body = resp.get_json()
         assert body['success'] is True
         assert any(item['id'] == entry['id'] for item in body['waitlist'])
 
         resp = client.post(
-            f'/booking/waitlist/{entry["id"]}/convert',
+            f'/reception/appointments/waitlist/{entry["id"]}/convert',
             json={'starts_at': (datetime.now(UTC) + timedelta(days=3)).isoformat()},
         )
         assert resp.status_code == 201
@@ -259,27 +277,27 @@ class TestWaitlistLifecycle:
 
     def test_waitlist_duplicate_rejected(self, login_as, client, db, patient):
         self._login_reception(login_as, client)
-        first = client.post('/booking/waitlist', json={'patient_id': patient.id})
+        first = client.post('/reception/appointments/waitlist', json={'patient_id': patient.id})
         assert first.status_code == 201
-        dup = client.post('/booking/waitlist', json={'patient_id': patient.id})
+        dup = client.post('/reception/appointments/waitlist', json={'patient_id': patient.id})
         assert dup.status_code == 409
         assert dup.get_json()['success'] is False
 
     def test_waitlist_cancel(self, login_as, client, db, patient):
         self._login_reception(login_as, client)
-        created = client.post('/booking/waitlist', json={'patient_id': patient.id})
+        created = client.post('/reception/appointments/waitlist', json={'patient_id': patient.id})
         entry_id = created.get_json()['data']['id']
-        resp = client.post(f'/booking/waitlist/{entry_id}/cancel')
+        resp = client.post(f'/reception/appointments/waitlist/{entry_id}/cancel')
         assert resp.status_code == 200
         assert resp.get_json()['data']['status'] == 'CANCELLED'
-        active = client.get('/booking/waitlist').get_json()['waitlist']
+        active = client.get('/reception/appointments/waitlist').get_json()['waitlist']
         assert all(item['id'] != entry_id for item in active)
 
     def test_waitlist_notify_marks_entry(self, login_as, client, db, patient):
         self._login_reception(login_as, client)
-        created = client.post('/booking/waitlist', json={'patient_id': patient.id})
+        created = client.post('/reception/appointments/waitlist', json={'patient_id': patient.id})
         entry_id = created.get_json()['data']['id']
-        resp = client.post(f'/booking/waitlist/{entry_id}/notify')
+        resp = client.post(f'/reception/appointments/waitlist/{entry_id}/notify')
         assert resp.status_code == 200
         body = resp.get_json()
         assert body['success'] is True
@@ -288,12 +306,12 @@ class TestWaitlistLifecycle:
 
     def test_waitlist_add_missing_patient_id(self, login_as, client, db):
         self._login_reception(login_as, client)
-        resp = client.post('/booking/waitlist', json={})
+        resp = client.post('/reception/appointments/waitlist', json={})
         assert resp.status_code == 400
 
     def test_waitlist_add_unknown_patient(self, login_as, client, db):
         self._login_reception(login_as, client)
-        resp = client.post('/booking/waitlist', json={'patient_id': 99999999})
+        resp = client.post('/reception/appointments/waitlist', json={'patient_id': 99999999})
         assert resp.status_code == 404
 
     def test_waitlist_entry_of_other_tenant_hidden(
@@ -301,7 +319,7 @@ class TestWaitlistLifecycle:
     ):
         """The service refuses an entry whose tenant does not match the caller."""
         self._login_reception(login_as, client)
-        created = client.post('/booking/waitlist', json={'patient_id': patient.id})
+        created = client.post('/reception/appointments/waitlist', json={'patient_id': patient.id})
         entry_id = created.get_json()['data']['id']
         from services import waitlist_service
 
@@ -330,7 +348,7 @@ class TestBookingFallback:
         assert resp.status_code in (200, 302)
 
     def test_waitlist_get(self, client, db):
-        resp = client.get('/booking/waitlist')
+        resp = client.get('/reception/appointments/waitlist')
         assert resp.status_code in (200, 302)
 
     def test_reminders_get(self, client, db):
@@ -340,3 +358,26 @@ class TestBookingFallback:
     def test_no_shows_get(self, client, db):
         resp = client.get('/booking/no-shows')
         assert resp.status_code in (200, 302)
+
+
+class TestClinicDirectoryFlag:
+    """The public clinic list follows the tenant's general-booking flag."""
+
+    def test_directory_shows_disabled_notice(self, client, db, test_tenant):
+        test_tenant.general_booking_enabled = False
+        db.session.add(test_tenant)
+        db.session.commit()
+        html = client.get('/booking/clinics').get_data(as_text=True)
+        assert 'الحجز العام معطل' in html
+
+    def test_directory_shows_booking_button(self, client, db, test_tenant):
+        test_tenant.general_booking_enabled = True
+        db.session.add(test_tenant)
+        db.session.commit()
+        try:
+            html = client.get('/booking/clinics').get_data(as_text=True)
+            assert 'احجز في هذه العيادة' in html
+        finally:
+            test_tenant.general_booking_enabled = False
+            db.session.add(test_tenant)
+            db.session.commit()

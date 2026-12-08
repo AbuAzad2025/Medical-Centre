@@ -17,7 +17,10 @@ class SpecialtyForm(TenantMixin, db.Model):
     description = db.Column(db.Text, nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     latest_published_version_id = db.Column(
-        db.Integer, db.ForeignKey('specialty_form_versions.id', ondelete='SET NULL'), nullable=True
+        db.Integer,
+        db.ForeignKey('specialty_form_versions.id', ondelete='SET NULL'),
+        nullable=True,
+        index=True,
     )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(
@@ -27,7 +30,7 @@ class SpecialtyForm(TenantMixin, db.Model):
         nullable=False,
     )
     created_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
 
     versions = db.relationship(
@@ -52,13 +55,16 @@ class SpecialtyFormVersion(TenantMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     form_id = db.Column(
-        db.Integer, db.ForeignKey('specialty_forms.id', ondelete='CASCADE'), nullable=False
+        db.Integer,
+        db.ForeignKey('specialty_forms.id', ondelete='CASCADE'),
+        nullable=False,
+        index=True,
     )
     version_number = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20), default='draft', nullable=False)  # draft, published, archived
     published_at = db.Column(db.DateTime, nullable=True)
     published_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
 
@@ -84,7 +90,10 @@ class SpecialtyFormField(TenantMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     version_id = db.Column(
-        db.Integer, db.ForeignKey('specialty_form_versions.id', ondelete='CASCADE'), nullable=False
+        db.Integer,
+        db.ForeignKey('specialty_form_versions.id', ondelete='CASCADE'),
+        nullable=False,
+        index=True,
     )
     name = db.Column(db.String(120), nullable=False)
     label = db.Column(db.String(200), nullable=False)
@@ -111,15 +120,20 @@ class SpecialtyFormSubmission(TenantMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     version_id = db.Column(
-        db.Integer, db.ForeignKey('specialty_form_versions.id', ondelete='RESTRICT'), nullable=False
+        db.Integer,
+        db.ForeignKey('specialty_form_versions.id', ondelete='RESTRICT'),
+        nullable=False,
+        index=True,
     )
     patient_id = db.Column(
-        db.Integer, db.ForeignKey('patients.id', ondelete='CASCADE'), nullable=False
+        db.Integer, db.ForeignKey('patients.id', ondelete='CASCADE'), nullable=False, index=True
     )
-    visit_id = db.Column(db.Integer, db.ForeignKey('visits.id', ondelete='SET NULL'), nullable=True)
+    visit_id = db.Column(
+        db.Integer, db.ForeignKey('visits.id', ondelete='SET NULL'), nullable=True, index=True
+    )
     answers = db.Column(db.JSON, nullable=False)  # {field_name: value}
     submitted_by = db.Column(
-        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True
+        db.Integer, db.ForeignKey('users.id', ondelete='SET NULL'), nullable=True, index=True
     )
     submitted_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
 

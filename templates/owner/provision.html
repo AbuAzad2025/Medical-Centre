@@ -42,7 +42,7 @@
                     <select name="product_profile_code" class="form-select">
                         <option value="">{{ _('— لا شيء —') }}</option>
                         {% for p in profiles %}
-                        <option value="{{ p.value }}">{{ p.value.replace('_', ' ').title() }}</option>
+                        <option value="{{ p }}">{{ p.replace('_', ' ').title() }}</option>
                         {% endfor %}
                     </select>
                 </div>

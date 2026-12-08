@@ -6,11 +6,10 @@ from unittest.mock import patch
 import pytest
 from flask import g
 
-from app.modules.workflows.visit import VisitWorkflowService
-from app.shared.enums import VisitArchiveStatus, VisitState, VisitWorkflowStatus
+from app.shared.enums import VisitArchiveStatus, VisitState
 from models.patient import Patient
 from models.visit import Visit
-from services.visit_state_machine_service import VisitStateMachineService, set_vsm_authorized
+from services.visit_state_machine_service import set_vsm_authorized
 from services.workflow_orchestrator import WorkflowOrchestrator
 from tests.tenant_context import ensure_default_test_tenant
 
@@ -85,30 +84,3 @@ class TestWorkflowOrchestrator:
 
     def test_valid_transitions_from_open(self):
         assert VisitState.CHECKED_IN in WorkflowOrchestrator.valid_transitions(VisitState.OPEN)
-
-
-class TestVisitWorkflowService:
-    def test_transition_to_in_progress(self, wf_visit):
-        VisitWorkflowService.transition(wf_visit, VisitWorkflowStatus.IN_PROGRESS)
-        assert wf_visit.status == VisitState.IN_PROGRESS
-
-    def test_archive_via_gatekeeper(self, wf_visit):
-        _complete_visit(wf_visit)
-        wf_visit.payment_status = 'PAID'
-        with patch(
-            'services.gatekeeper_service.GatekeeperService.archive_visit', return_value=(True, 'ok')
-        ) as arch:
-            VisitWorkflowService.transition(wf_visit, VisitWorkflowStatus.ARCHIVED, performed_by=1)
-        arch.assert_called_once_with(wf_visit.id, 1)
-
-    def test_assign_to_doctor(self, wf_visit):
-        VisitWorkflowService.assign_to_doctor(wf_visit, doctor_id=99)
-        assert wf_visit.doctor_id == 99
-        assert wf_visit.status == VisitState.IN_PROGRESS
-
-    def test_invalid_transition_raises(self, wf_visit):
-        with pytest.raises(ValueError):
-            VisitWorkflowService.transition(wf_visit, VisitWorkflowStatus.COMPLETED)
-
-    def test_vsm_try_transition_helper(self, wf_visit):
-        assert VisitStateMachineService.try_transition(wf_visit, VisitState.CHECKED_IN) is True

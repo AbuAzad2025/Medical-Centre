@@ -9,12 +9,12 @@
 
   <form class="row g-3 mb-3">
     <div class="col-md-3">
-      <label class="form-label">{{ _(_('النوع')) }}</label>
+      <label class="form-label">{{ _('النوع') }}</label>
       <select class="form-select" name="type">
-        <option value="patients" {% if report_type == 'patients' %}selected{% endif %}>{{ _(_('المرضى')) }}</option>
-        <option value="visits" {% if report_type == 'visits' %}selected{% endif %}>{{ _(_('الزيارات')) }}</option>
-        {% if module_active('billing') %}<option value="financial" {% if report_type == 'financial' %}selected{% endif %}>{{ _(_('المالية')) }}</option>{% endif %}
-        <option value="departments" {% if report_type == 'departments' %}selected{% endif %}>{{ _(_('الأقسام')) }}</option>
+        <option value="patients" {% if report_type == 'patients' %}selected{% endif %}>{{ _('المرضى') }}</option>
+        <option value="visits" {% if report_type == 'visits' %}selected{% endif %}>{{ _('الزيارات') }}</option>
+        {% if module_active('billing') %}<option value="financial" {% if report_type == 'financial' %}selected{% endif %}>{{ _('المالية') }}</option>{% endif %}
+        <option value="departments" {% if report_type == 'departments' %}selected{% endif %}>{{ _('الأقسام') }}</option>
       </select>
     </div>
     <div class="col-md-3">
@@ -22,11 +22,11 @@
       <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
     </div>
     <div class="col-md-3">
-      <label class="form-label">{{ _(_('إلى')) }}</label>
+      <label class="form-label">{{ _('إلى') }}</label>
       <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
     </div>
     <div class="col-md-3 d-flex align-items-end">
-      <button class="btn btn-primary w-100" type="submit">{{ _(_('عرض')) }}</button>
+      <button class="btn btn-primary w-100" type="submit">{{ _('عرض') }}</button>
     </div>
   </form>
 

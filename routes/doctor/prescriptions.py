@@ -397,6 +397,11 @@ def prescription(visit_id):
                 flash(f'تعذر حفظ الوصفة: {result}', 'error')
                 return redirect(url_for('doctor.patient_details', visit_id=visit_id))
             prescription = result
+            for alert in getattr(prescription, 'safety_warnings', None) or []:
+                warnings.append(f'تحذير: {getattr(alert, "message", alert)}')
+            warnings.extend(
+                _fire_cds_rules(visit.patient_id, visit_id, prescription.id, used_med_ids)
+            )
             visit.prescription_issued = True
             # === Financial Gate: Hub-and-Spoke ===
             # The patient owes money for this visit, so the visit moves to reception,
@@ -562,6 +567,7 @@ def prescription(visit_id):
                 return jsonify(
                     {
                         'success': True,
+                        'warnings': warnings,
                         'redirect': url_for('doctor.patient_details', visit_id=visit_id),
                     }
                 )
@@ -586,6 +592,58 @@ def prescription(visit_id):
         logging.exception('Error in prescription')
         flash('حدث خطأ في حفظ الوصفة', 'error')
         return redirect(url_for('doctor.patient_queue'))
+
+
+def _fire_cds_rules(patient_id, visit_id, prescription_id, medication_ids):
+    """Evaluate active MEDICATION rules and persist the ones that fire.
+
+    The rule engine existed (models + admin pages) but nothing in the
+    prescribing path ever created a ``CDSFiredAlert`` outside tests, so a
+    configured rule could never reach a doctor. Matching is by medication id
+    in ``trigger_entity_code`` (second code, when set, must also be present).
+    Returns human-readable messages for the prescriber.
+    """
+    messages = []
+    try:
+        med_ids = {str(m) for m in (medication_ids or []) if m}
+        if not med_ids:
+            return messages
+        from models.cds_alert import CDSAlertRule, CDSFiredAlert
+
+        rules = (
+            db.session.execute(
+                select(CDSAlertRule).filter(
+                    CDSAlertRule.is_active.is_(True),
+                    CDSAlertRule.trigger_entity_type == 'MEDICATION',
+                )
+            )
+            .scalars()
+            .all()
+        )
+        for rule in rules:
+            code = (rule.trigger_entity_code or '').strip()
+            code2 = (rule.trigger_entity_code_2 or '').strip()
+            if code and code not in med_ids:
+                continue
+            if code2 and code2 not in med_ids:
+                continue
+            message = rule.alert_message_ar or rule.alert_message
+            db.session.add(
+                CDSFiredAlert(
+                    rule_id=rule.id,
+                    patient_id=patient_id,
+                    visit_id=visit_id,
+                    prescription_id=prescription_id,
+                    severity=rule.min_severity or 'MODERATE',
+                    alert_title=rule.alert_title,
+                    alert_message=message,
+                    suggested_action=rule.suggested_action,
+                )
+            )
+            messages.append(f'تنبيه سريري: {message}')
+    except Exception as e:
+        logging.warning(f'CDS rule evaluation failed: {e}')
+    return messages
 
 
 @doctor_bp.route('/print-prescription/<int:prescription_id>')

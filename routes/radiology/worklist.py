@@ -54,6 +54,9 @@ def _handle_radiology_file_uploads(files, result, payload):
     """رفع ملفات الصور للنتيجة"""
     if not files:
         return
+    # static/ is served same-origin: an uploaded .html/.svg would be stored
+    # XSS. Only imaging documents are accepted.
+    allowed_ext = {'dcm', 'dicom', 'png', 'jpg', 'jpeg', 'gif', 'pdf', 'webp'}
     upload_root = current_app.config.get('UPLOAD_FOLDER') or os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '..', 'static', 'uploads'
     )
@@ -65,6 +68,11 @@ def _handle_radiology_file_uploads(files, result, payload):
         original_name = f.filename
         safe_name = secure_filename(original_name) or f'file_{secrets.token_hex(4)}'
         _, ext = os.path.splitext(safe_name)
+        if ext.lower().lstrip('.') not in allowed_ext:
+            current_app.logger.warning(
+                'Radiology upload rejected, unsupported extension: %s', original_name
+            )
+            continue
         stored_name = (
             f'{datetime.now(UTC).strftime("%Y%m%d%H%M%S")}_{secrets.token_hex(8)}{ext.lower()}'
         )
@@ -321,6 +329,7 @@ def worklist_complete(request_id):
 
         from services.radiology_service import RadiologyService
 
+        finalized = False
         if should_finalize:
             # Only an in-progress (claimed) order may be finalized; a REQUESTED
             # or CANCELLED order must not jump straight to DONE.
@@ -329,6 +338,7 @@ def worklist_complete(request_id):
             else:
                 req.status = OrderState.DONE
                 _log_radiology_workflow(req.id, 'DONE', 'finalize')
+                finalized = True
         elif req.status == OrderState.REQUESTED:
             req.status = OrderState.IN_PROGRESS
             _log_radiology_workflow(req.id, 'IN_PROGRESS', 'start')
@@ -337,14 +347,15 @@ def worklist_complete(request_id):
 
         # Only a completed report announces itself. Notifying on every action
         # told the requester a result was ready while the worklist still showed
-        # the request open.
-        if should_finalize:
+        # the request open; and a refused transition is not a completion either.
+        if finalized:
             _notify_radiology_complete(req, bool(is_critical))
 
         if request.accept_mimetypes.best == 'application/json':
-            return jsonify({'success': True, 'message': 'تم إكمال الطلب'}), 200
+            message = 'تم إكمال الطلب' if finalized else 'تم حفظ التقرير'
+            return jsonify({'success': True, 'message': message}), 200
         flash('تم حفظ تقرير الأشعة', 'success')
-        if should_finalize:
+        if finalized:
             return redirect(url_for('radiology.worklist', status='DONE_TODAY'))
         return redirect(url_for('radiology.worklist_request', request_id=req.id))
     except Exception:

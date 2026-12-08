@@ -49,7 +49,7 @@
                     <span class="d-none d-sm-inline">{{ _('العربية') if session.get('lang', 'ar') == 'ar' else 'English' }}</span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm" style="font-size: 0.85rem;">
-                    <li><a class="dropdown-item {% if session.get('lang', 'ar') == 'ar' %}active{% endif %}" href="{{ url_for('main.set_language', lang_code='ar') }}">{{ _(_('🇸🇦 العربية')) }}</a></li>
+                    <li><a class="dropdown-item {% if session.get('lang', 'ar') == 'ar' %}active{% endif %}" href="{{ url_for('main.set_language', lang_code='ar') }}">{{ _('🇸🇦 العربية') }}</a></li>
                     <li><a class="dropdown-item {% if session.get('lang') == 'en' %}active{% endif %}" href="{{ url_for('main.set_language', lang_code='en') }}">🇬🇧 English</a></li>
                 </ul>
             </div>
@@ -70,7 +70,7 @@
                     </div>
                     <div id="notificationList" class="p-3 text-center text-muted small">
                         <i class="fas fa-bell-slash fa-2x mb-2 d-block opacity-25"></i>
-                        {{ _(_('لا توجد إشعارات جديدة')) }}
+                        {{ _('لا توجد إشعارات جديدة') }}
                     </div>
                 </div>
             </div>
@@ -82,17 +82,17 @@
                     <i class="fas fa-sliders-h"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end p-3 ui-prefs-menu" style="min-width: 220px;">
-                    <label class="form-label small mb-1" for="uiDensitySelect">{{ _(_('الكثافة')) }}</label>
+                    <label class="form-label small mb-1" for="uiDensitySelect">{{ _('الكثافة') }}</label>
                     <select class="form-select form-select-sm mb-2" id="uiDensitySelect" title="{{ _('كثافة الواجهة') }}">
-                        <option value="compact">{{ _(_('مضغوط')) }}</option>
-                        <option value="normal">{{ _(_('عادي')) }}</option>
-                        <option value="comfortable">{{ _(_('مريح')) }}</option>
+                        <option value="compact">{{ _('مضغوط') }}</option>
+                        <option value="normal">{{ _('عادي') }}</option>
+                        <option value="comfortable">{{ _('مريح') }}</option>
                     </select>
-                    <label class="form-label small mb-1" for="uiRadiusSelect">{{ _(_('انحناء الحواف')) }}</label>
+                    <label class="form-label small mb-1" for="uiRadiusSelect">{{ _('انحناء الحواف') }}</label>
                     <select class="form-select form-select-sm" id="uiRadiusSelect" title="{{ _('انحناء الحواف') }}">
-                        <option value="sm">{{ _(_('صغير')) }}</option>
-                        <option value="md">{{ _(_('متوسط')) }}</option>
-                        <option value="lg">{{ _(_('كبير')) }}</option>
+                        <option value="sm">{{ _('صغير') }}</option>
+                        <option value="md">{{ _('متوسط') }}</option>
+                        <option value="lg">{{ _('كبير') }}</option>
                     </select>
                 </div>
             </div>
@@ -104,8 +104,8 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><span class="dropdown-item-text text-muted small">{{ _(current_user.role) }}</span></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user me-2"></i>{{ _(_('الملف الشخصي')) }}</a></li>
-                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>{{ _(_('تسجيل الخروج')) }}</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.profile') }}"><i class="fas fa-user me-2"></i>{{ _('الملف الشخصي') }}</a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>{{ _('تسجيل الخروج') }}</a></li>
                 </ul>
             </div>
             {% endif %}

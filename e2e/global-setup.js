@@ -13,7 +13,7 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 
 module.exports = async () => {
-  const script = path.join(ROOT, 'e2e_seed_accounts.py');
+  const script = path.join(ROOT, 'tests', 'e2e_seed_accounts.py');
   const python = process.env.PYTHON || path.join(ROOT, '.venv', 'Scripts', 'python.exe');
 
   try {

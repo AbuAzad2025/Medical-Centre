@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import os
-from datetime import timedelta
 
 from celery import Celery
+from celery.schedules import crontab
 
 _celery: Celery | None = None
 
@@ -45,28 +45,27 @@ def get_celery_app() -> Celery:
             task_eager_propagates=True,
             task_track_started=True,
             beat_schedule={
-                # Daily at 2:00 AM UTC - purge expired tokens
+                # crontab, not timedelta: "every 24h from worker start" is not
+                # "daily at 2:00" - a restarted worker shifts the window and a
+                # maintenance job can drift into peak hours or be skipped.
                 'purge-expired-tokens-daily': {
                     'task': 'tasks.purge_expired_tokens',
-                    'schedule': timedelta(days=1),
+                    'schedule': crontab(hour=2, minute=0),
                     'options': {'queue': 'maintenance'},
                 },
-                # Weekly on Sunday at 3:00 AM UTC - purge old audit logs
                 'purge-old-audit-logs-weekly': {
                     'task': 'tasks.purge_old_audit_logs',
-                    'schedule': timedelta(weeks=1),
+                    'schedule': crontab(hour=3, minute=0, day_of_week='sunday'),
                     'options': {'queue': 'maintenance'},
                 },
-                # Daily at 4:00 AM UTC - purge stale notifications
                 'purge-stale-notifications-daily': {
                     'task': 'tasks.purge_stale_notifications',
-                    'schedule': timedelta(days=1),
+                    'schedule': crontab(hour=4, minute=0),
                     'options': {'queue': 'maintenance'},
                 },
-                # Daily at 5:00 AM UTC - run all maintenance
                 'run-all-maintenance-daily': {
                     'task': 'tasks.run_all_maintenance',
-                    'schedule': timedelta(days=1),
+                    'schedule': crontab(hour=5, minute=0),
                     'options': {'queue': 'maintenance'},
                 },
             },

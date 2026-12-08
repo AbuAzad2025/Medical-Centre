@@ -246,8 +246,8 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="emergency-header">
-                <h2><i class="fas fa-ambulance"></i> {{ _(_('قائمة حالات الطوارئ')) }}</h2>
-                <p class="mb-0">{{ _(_('إدارة حالات الطوارئ الطبية')) }}</p>
+                <h2><i class="fas fa-ambulance"></i> {{ _('قائمة حالات الطوارئ') }}</h2>
+                <p class="mb-0">{{ _('إدارة حالات الطوارئ الطبية') }}</p>
             </div>
         </div>
     </div>
@@ -257,25 +257,25 @@
         <div class="col-md-3">
             <div class="stats-card">
                 <div class="stats-number">{{ total_emergencies }}</div>
-                <div class="stats-label">{{ _(_('إجمالي الحالات')) }}</div>
+                <div class="stats-label">{{ _('إجمالي الحالات') }}</div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stats-card">
                 <div class="stats-number">{{ today_emergencies }}</div>
-                <div class="stats-label">{{ _(_('حالات اليوم')) }}</div>
+                <div class="stats-label">{{ _('حالات اليوم') }}</div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stats-card">
                 <div class="stats-number">{{ critical_emergencies }}</div>
-                <div class="stats-label">{{ _(_('حالات حرجة')) }}</div>
+                <div class="stats-label">{{ _('حالات حرجة') }}</div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="stats-card">
                 <div class="stats-number">{{ active_emergencies }}</div>
-                <div class="stats-label">{{ _(_('حالات نشطة')) }}</div>
+                <div class="stats-label">{{ _('حالات نشطة') }}</div>
             </div>
         </div>
     </div>
@@ -284,12 +284,12 @@
     <div class="row mb-4">
         <div class="col-12">
             <div class="filters-card">
-                <h5><i class="fas fa-filter"></i> {{ _(_('فلاتر البحث')) }}</h5>
+                <h5><i class="fas fa-filter"></i> {{ _('فلاتر البحث') }}</h5>
                 <form method="GET" action="{{ url_for('emergency.list_emergency_cases') }}">
                     <div class="row">
                         <div class="col-md-3">
                             <div class="filter-group">
-                                <label>{{ _(_('البحث')) }}</label>
+                                <label>{{ _('البحث') }}</label>
                                 <div class="search-box">
                                     <input type="text" name="search" class="form-control" placeholder="{{ _('ابحث في الحالات...') }}" value="{{ request.args.get('search', '') }}">
                                     <i class="fas fa-search"></i>
@@ -298,32 +298,32 @@
                         </div>
                         <div class="col-md-2">
                             <div class="filter-group">
-                                <label>{{ _(_('الأولوية')) }}</label>
+                                <label>{{ _('الأولوية') }}</label>
                                 <select name="priority" class="form-control">
-                                    <option value="">{{ _(_('جميع الأولويات')) }}</option>
-                                    <option value="critical" {% if request.args.get('priority') == 'critical' %}selected{% endif %}>{{ _(_('حرجة')) }}</option>
-                                    <option value="high" {% if request.args.get('priority') == 'high' %}selected{% endif %}>{{ _(_('عالية')) }}</option>
-                                    <option value="medium" {% if request.args.get('priority') == 'medium' %}selected{% endif %}>{{ _(_('متوسطة')) }}</option>
-                                    <option value="low" {% if request.args.get('priority') == 'low' %}selected{% endif %}>{{ _(_('منخفضة')) }}</option>
+                                    <option value="">{{ _('جميع الأولويات') }}</option>
+                                    <option value="critical" {% if request.args.get('priority') == 'critical' %}selected{% endif %}>{{ _('حرجة') }}</option>
+                                    <option value="high" {% if request.args.get('priority') == 'high' %}selected{% endif %}>{{ _('عالية') }}</option>
+                                    <option value="medium" {% if request.args.get('priority') == 'medium' %}selected{% endif %}>{{ _('متوسطة') }}</option>
+                                    <option value="low" {% if request.args.get('priority') == 'low' %}selected{% endif %}>{{ _('منخفضة') }}</option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-md-2">
                             <div class="filter-group">
-                                <label>{{ _(_('الحالة')) }}</label>
+                                <label>{{ _('الحالة') }}</label>
                                 <select name="status" class="form-control">
-                                    <option value="">{{ _(_('جميع الحالات')) }}</option>
-                                    <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>{{ _(_('نشطة')) }}</option>
-                                    <option value="resolved" {% if request.args.get('status') == 'resolved' %}selected{% endif %}>{{ _(_('محلولة')) }}</option>
-                                    <option value="transferred" {% if request.args.get('status') == 'transferred' %}selected{% endif %}>{{ _(_('منقولة')) }}</option>
+                                    <option value="">{{ _('جميع الحالات') }}</option>
+                                    <option value="active" {% if request.args.get('status') == 'active' %}selected{% endif %}>{{ _('نشطة') }}</option>
+                                    <option value="resolved" {% if request.args.get('status') == 'resolved' %}selected{% endif %}>{{ _('محلولة') }}</option>
+                                    <option value="transferred" {% if request.args.get('status') == 'transferred' %}selected{% endif %}>{{ _('منقولة') }}</option>
                                 </select>
                             </div>
                         </div>
                         <div class="col-md-2">
                             <div class="filter-group">
-                                <label>{{ _(_('الطبيب')) }}</label>
+                                <label>{{ _('الطبيب') }}</label>
                                 <select name="doctor_id" class="form-control">
-                                    <option value="">{{ _(_('جميع الأطباء')) }}</option>
+                                    <option value="">{{ _('جميع الأطباء') }}</option>
                                     {% for doctor in doctors %}
                                     <option value="{{ doctor.id }}" {% if request.args.get('doctor_id') == doctor.id|string %}selected{% endif %}>{{ _('د.') }} {{ doctor.name }}</option>
                                     {% endfor %}
@@ -334,8 +334,8 @@
                             <div class="filter-group">
                                 <label>{{ _('التاريخ') }}</label>
                                 <select name="today" class="form-control">
-                                    <option value="">{{ _(_('جميع التواريخ')) }}</option>
-                                    <option value="true" {% if request.args.get('today') == 'true' %}selected{% endif %}>{{ _(_('اليوم فقط')) }}</option>
+                                    <option value="">{{ _('جميع التواريخ') }}</option>
+                                    <option value="true" {% if request.args.get('today') == 'true' %}selected{% endif %}>{{ _('اليوم فقط') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -343,7 +343,7 @@
                             <div class="filter-group">
                                 <label>&nbsp;</label>
                                 <button type="submit" class="btn btn-primary w-100">
-                                    <i class="fas fa-search"></i> <span class="btn-label">{{ _(_('بحث')) }}</span>
+                                    <i class="fas fa-search"></i> <span class="btn-label">{{ _('بحث') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -373,37 +373,37 @@
                     <!-- Emergency Information -->
                     <div class="emergency-info">
                         <h6><i class="fas fa-exclamation-triangle"></i> {{ emergency.chief_complaint or _('شكوى غير محددة') }}</h6>
-                        <p><strong>{{ _(_('التاريخ:')) }}</strong> {{ emergency.emergency_date.strftime('%Y-%m-%d') if emergency.emergency_date else _('غير محدد') }}</p>
-                        <p><strong>{{ _(_('الوقت:')) }}</strong> {{ emergency.emergency_time.strftime('%H:%M') if emergency.emergency_time else _('غير محدد') }}</p>
-                        <p><strong>{{ _(_('الطبيب:')) }}</strong> {{ emergency.doctor.name if emergency.doctor else _('غير محدد') }}</p>
+                        <p><strong>{{ _('التاريخ:') }}</strong> {{ emergency.emergency_date.strftime('%Y-%m-%d') if emergency.emergency_date else _('غير محدد') }}</p>
+                        <p><strong>{{ _('الوقت:') }}</strong> {{ emergency.emergency_time.strftime('%H:%M') if emergency.emergency_time else _('غير محدد') }}</p>
+                        <p><strong>{{ _('الطبيب:') }}</strong> {{ emergency.doctor.name if emergency.doctor else _('غير محدد') }}</p>
                     </div>
 
                     <!-- Vital Signs -->
                     {% if emergency.vital_signs %}
                     <div class="vital-signs">
-                        <h6><i class="fas fa-heartbeat"></i> {{ _(_('العلامات الحيوية')) }}</h6>
+                        <h6><i class="fas fa-heartbeat"></i> {{ _('العلامات الحيوية') }}</h6>
                         <div class="vital-signs-grid">
                             {% if emergency.vital_signs.bp_systolic %}
                             <div class="vital-sign">
-                                <div class="vital-sign-label">{{ _(_('ضغط الدم')) }}</div>
+                                <div class="vital-sign-label">{{ _('ضغط الدم') }}</div>
                                 <div class="vital-sign-value">{{ emergency.vital_signs.bp_systolic }}/{{ emergency.vital_signs.bp_diastolic or '--' }}</div>
                             </div>
                             {% endif %}
                             {% if emergency.vital_signs.heart_rate %}
                             <div class="vital-sign">
-                                <div class="vital-sign-label">{{ _(_('نبض القلب')) }}</div>
+                                <div class="vital-sign-label">{{ _('نبض القلب') }}</div>
                                 <div class="vital-sign-value">{{ emergency.vital_signs.heart_rate }}</div>
                             </div>
                             {% endif %}
                             {% if emergency.vital_signs.temperature %}
                             <div class="vital-sign">
-                                <div class="vital-sign-label">{{ _(_('درجة الحرارة')) }}</div>
+                                <div class="vital-sign-label">{{ _('درجة الحرارة') }}</div>
                                 <div class="vital-sign-value">{{ emergency.vital_signs.temperature }}°C</div>
                             </div>
                             {% endif %}
                             {% if emergency.vital_signs.oxygen_saturation %}
                             <div class="vital-sign">
-                                <div class="vital-sign-label">{{ _(_('تشبع الأكسجين')) }}</div>
+                                <div class="vital-sign-label">{{ _('تشبع الأكسجين') }}</div>
                                 <div class="vital-sign-value">{{ emergency.vital_signs.oxygen_saturation }}%</div>
                             </div>
                             {% endif %}
@@ -442,10 +442,10 @@
                     <!-- Action Buttons -->
                     <div class="action-buttons">
                         <a href="{{ url_for('emergency.view_emergency_case', id=emergency.id) }}" class="btn btn-outline-primary btn-action">
-                            <i class="fas fa-eye"></i> {{ _(_('عرض')) }}
+                            <i class="fas fa-eye"></i> {{ _('عرض') }}
                         </a>
                         <a href="{{ url_for('emergency.edit_emergency_case', id=emergency.id) }}" class="btn btn-outline-success btn-action">
-                            <i class="fas fa-edit"></i> {{ _(_('تعديل')) }}
+                            <i class="fas fa-edit"></i> {{ _('تعديل') }}
                         </a>
                         <a href="{{ url_for('emergency.emergency_report', emergency_id=emergency.id) }}" class="btn btn-outline-info btn-action" title="{{ _('تقرير الحالة') }}">
                             <i class="fas fa-file-medical"></i> {{ _('التقرير') }}
@@ -469,10 +469,10 @@
         <div class="col-12">
             <div class="emergency-container text-center">
                 <i class="fas fa-ambulance fa-3x text-muted mb-3"></i>
-                <h5>{{ _(_('لا توجد حالات طوارئ')) }}</h5>
-                <p class="text-muted">{{ _(_('لم يتم العثور على أي حالات طوارئ تطابق معايير البحث')) }}</p>
+                <h5>{{ _('لا توجد حالات طوارئ') }}</h5>
+                <p class="text-muted">{{ _('لم يتم العثور على أي حالات طوارئ تطابق معايير البحث') }}</p>
                 <a href="{{ url_for('emergency.emergency_visits') }}" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> {{ _(_('إضافة حالة طوارئ')) }}
+                    <i class="fas fa-plus"></i> {{ _('إضافة حالة طوارئ') }}
                 </a>
             </div>
         </div>
@@ -487,7 +487,7 @@
                 <ul class="pagination">
                     {% if emergency_cases.has_prev %}
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('emergency.list_emergency_cases', page=emergency_cases.prev_num, **request.args) }}">{{ _(_('السابق')) }}</a>
+                        <a class="page-link" href="{{ url_for('emergency.list_emergency_cases', page=emergency_cases.prev_num, **request.args) }}">{{ _('السابق') }}</a>
                     </li>
                     {% endif %}
                     
@@ -511,7 +511,7 @@
                     
                     {% if emergency_cases.has_next %}
                     <li class="page-item">
-                        <a class="page-link" href="{{ url_for('emergency.list_emergency_cases', page=emergency_cases.next_num, **request.args) }}">{{ _(_('التالي')) }}</a>
+                        <a class="page-link" href="{{ url_for('emergency.list_emergency_cases', page=emergency_cases.next_num, **request.args) }}">{{ _('التالي') }}</a>
                     </li>
                     {% endif %}
                 </ul>

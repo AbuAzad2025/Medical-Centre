@@ -5,7 +5,7 @@
 {% block header_actions %}
 <div class="d-flex gap-2">
     <a href="{{ url_for('owner.owner_dashboard') }}" class="owner-btn owner-btn-outline">
-        <i class="fas fa-arrow-right"></i> {{ _(_('العودة للوحة التحكم')) }}
+        <i class="fas fa-arrow-right"></i> {{ _('العودة للوحة التحكم') }}
     </a>
 </div>
 {% endblock %}
@@ -19,9 +19,9 @@
         <form method="get" action="{{ url_for('owner.owner_system_config') }}" class="row g-3 align-items-end">
             <div class="col-md-6">
                 <div class="owner-form-group mb-0">
-                    <label class="owner-form-label">{{ _(_('تصفية حسب التصنيف')) }}</label>
+                    <label class="owner-form-label">{{ _('تصفية حسب التصنيف') }}</label>
                     <select name="category" class="owner-select" onchange="this.form.submit()">
-                        <option value="">{{ _(_('كل التصنيفات')) }}</option>
+                        <option value="">{{ _('كل التصنيفات') }}</option>
                         {% for c in categories %}
                         <option value="{{ c }}" {{ 'selected' if category_filter == c else '' }}>{{ category_labels.get(c, c) }}</option>
                         {% endfor %}
@@ -30,7 +30,7 @@
             </div>
             <div class="col-md-6 text-md-end">
                 <button type="submit" class="owner-btn owner-btn-outline">
-                    <i class="fas fa-sync-alt"></i> {{ _(_('تحديث الفلتر')) }}
+                    <i class="fas fa-sync-alt"></i> {{ _('تحديث الفلتر') }}
                 </button>
             </div>
         </form>
@@ -43,20 +43,20 @@
     
     <div class="owner-card animate-fadeInUp delay-2 mb-4">
         <div class="owner-card-header">
-            <h6 class="owner-card-title"><i class="fas fa-list text-primary"></i> {{ _(_('الإعدادات الحالية')) }}</h6>
+            <h6 class="owner-card-title"><i class="fas fa-list text-primary"></i> {{ _('الإعدادات الحالية') }}</h6>
             <button type="submit" class="owner-btn owner-btn-primary">
-                <i class="fas fa-save me-1"></i> {{ _(_('حفظ التغييرات')) }}
+                <i class="fas fa-save me-1"></i> {{ _('حفظ التغييرات') }}
             </button>
         </div>
         <div class="table-responsive">
             <table class="owner-table mb-0">
                 <thead>
                     <tr>
-                        <th style="width: 25%">{{ _(_('المفتاح')) }}</th>
-                        <th style="width: 15%">{{ _(_('التصنيف')) }}</th>
-                        <th style="width: 15%">{{ _(_('النوع')) }}</th>
-                        <th style="width: 35%">{{ _(_('القيمة')) }}</th>
-                        <th class="text-end">{{ _(_('الإجراءات')) }}</th>
+                        <th style="width: 25%">{{ _('المفتاح') }}</th>
+                        <th style="width: 15%">{{ _('التصنيف') }}</th>
+                        <th style="width: 15%">{{ _('النوع') }}</th>
+                        <th style="width: 35%">{{ _('القيمة') }}</th>
+                        <th class="text-end">{{ _('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -75,8 +75,8 @@
                         <td>
                             {% if cfg.config_type == 'boolean' %}
                             <select name="config_{{ cfg.config_key }}" class="owner-select">
-                                <option value="true" {{ 'selected' if cfg.get_value() else '' }}>{{ _(_('نعم (True)')) }}</option>
-                                <option value="false" {{ 'selected' if not cfg.get_value() else '' }}>{{ _(_('لا (False)')) }}</option>
+                                <option value="true" {{ 'selected' if cfg.get_value() else '' }}>{{ _('نعم (True)') }}</option>
+                                <option value="false" {{ 'selected' if not cfg.get_value() else '' }}>{{ _('لا (False)') }}</option>
                             </select>
                             {% elif cfg.config_type == 'password' %}
                             <input type="password" name="config_{{ cfg.config_key }}" class="owner-input" value="{{ cfg.config_value or '' }}">
@@ -93,7 +93,7 @@
                                 </button>
                             </form>
                             {% else %}
-                            <span class="small text-muted"><i class="fas fa-lock me-1"></i>{{ _(_('محمي')) }}</span>
+                            <span class="small text-muted"><i class="fas fa-lock me-1"></i>{{ _('محمي') }}</span>
                             {% endif %}
                         </td>
                     </tr>
@@ -101,7 +101,7 @@
                     <tr>
                         <td colspan="5" class="owner-empty py-5">
                             <i class="fas fa-info-circle"></i>
-                            <h5>{{ _(_('لا توجد إعدادات في هذا التصنيف')) }}</h5>
+                            <h5>{{ _('لا توجد إعدادات في هذا التصنيف') }}</h5>
                         </td>
                     </tr>
                     {% endfor %}
@@ -113,20 +113,20 @@
     <!-- Add New Config Card -->
     <div class="owner-card animate-fadeInUp delay-3">
         <div class="owner-card-header">
-            <h6 class="owner-card-title"><i class="fas fa-plus-circle text-success"></i> {{ _(_('إضافة إعداد جديد')) }}</h6>
+            <h6 class="owner-card-title"><i class="fas fa-plus-circle text-success"></i> {{ _('إضافة إعداد جديد') }}</h6>
         </div>
         <div class="owner-card-body">
             <form method="post" action="{{ url_for('owner.owner_save_system_config', category=category_filter) }}" class="row g-3">
                 {{ csrf() }}
                 <div class="col-md-3">
                     <div class="owner-form-group">
-                        <label class="owner-form-label">{{ _(_('المفتاح (Key)')) }}</label>
+                        <label class="owner-form-label">{{ _('المفتاح (Key)') }}</label>
                         <input type="text" name="new_config_key" class="owner-input" placeholder="مثال: وضع_الصيانة" required>
                     </div>
                 </div>
                 <div class="col-md-2">
                     <div class="owner-form-group">
-                        <label class="owner-form-label">{{ _(_('النوع (Type)')) }}</label>
+                        <label class="owner-form-label">{{ _('النوع (Type)') }}</label>
                         <select name="new_config_type" class="owner-select">
                             <option value="string">{{ _('نص') }}</option>
                             <option value="integer">{{ _('رقم صحيح') }}</option>
@@ -138,7 +138,7 @@
                 </div>
                 <div class="col-md-2">
                     <div class="owner-form-group">
-                        <label class="owner-form-label">{{ _(_('التصنيف (Category)')) }}</label>
+                        <label class="owner-form-label">{{ _('التصنيف (Category)') }}</label>
                         <select name="new_config_category" class="owner-select">
                             <option value="general">{{ _('عام') }}</option>
                             <option value="security">{{ _('أمان') }}</option>
@@ -153,7 +153,7 @@
                 </div>
                 <div class="col-md-4">
                     <div class="owner-form-group">
-                        <label class="owner-form-label">{{ _(_('القيمة (Value)')) }}</label>
+                        <label class="owner-form-label">{{ _('القيمة (Value)') }}</label>
                         <input type="text" name="new_config_value" class="owner-input" placeholder="القيمة الافتراضية">
                     </div>
                 </div>

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -78,7 +78,9 @@ def cov_data(app, isolated_tenant, db):
         last_name='Birthday',
         phone=f'0532{suffix[-6:]}',
         gender='F',
-        birth_date=date(1990, 12, 1),
+        # Relative to today: a fixed date silently changes age bucket when its
+        # birthday passes (1990-12-01 made this a 19-35 -> 36-50 time bomb).
+        birth_date=datetime.now(UTC).date() - timedelta(days=365 * 25),
     )
     p_normal = Patient(
         tenant_id=isolated_tenant.id,
@@ -86,7 +88,7 @@ def cov_data(app, isolated_tenant, db):
         last_name='Patient',
         phone=f'0533{suffix[-6:]}',
         gender='M',
-        birth_date=date(1980, 1, 1),
+        birth_date=datetime.now(UTC).date() - timedelta(days=365 * 45),
     )
     db.session.add_all([p_none, p_future, p_normal])
     db.session.flush()

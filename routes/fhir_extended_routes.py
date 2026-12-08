@@ -50,9 +50,7 @@ def _bundle(entries, total):
 def fhir_practitioners():
     from models.user import User
 
-    users = (
-        db.session.execute(tenant_filter(User).filter_by(is_active=True).limit(100)).scalars().all()
-    )
+    users = tenant_filter(User).filter_by(is_active=True).limit(100).all()
     entries = [
         {
             'resourceType': 'Practitioner',
@@ -72,8 +70,12 @@ def fhir_practitioners():
 @handle_route_errors
 def fhir_practitioner(pid):
     from models.user import User
+    from utils.tenant_query import TenantContextError
 
-    u = get_tenant_record(User, pid)
+    try:
+        u = get_tenant_record(User, pid)
+    except TenantContextError:
+        abort(404)
     if not u:
         abort(404)
     _log('READ', 'Practitioner', str(pid))
@@ -409,20 +411,17 @@ def fhir_tasks():
 def fhir_communications():
     from models.notification import Notification
 
-    patient_id = request.args.get('patient', type=int)
-    q = select(Notification)
-    if patient_id:
-        q = q.filter(Notification.patient_id == patient_id)
+    # Notifications are not patient-scoped (there is no patient_id column),
+    # so ?patient= cannot narrow this searchset; it is returned unfiltered.
+    q = select(Notification).order_by(Notification.sent_at.desc())
     comms = db.session.execute(q.limit(100)).scalars().all()
     entries = [
         {
             'resourceType': 'Communication',
             'id': str(c.id),
             'status': 'completed',
-            'subject': {'reference': f'Patient/{c.patient_id}'}
-            if getattr(c, 'patient_id', None)
-            else None,
-            'sent': c.created_at.isoformat() if getattr(c, 'created_at', None) else None,
+            'subject': None,
+            'sent': c.sent_at.isoformat() if getattr(c, 'sent_at', None) else None,
             'payload': [{'contentString': getattr(c, 'message', None) or getattr(c, 'title', '')}],
         }
         for c in comms
@@ -468,21 +467,17 @@ def fhir_document_references():
 def fhir_care_plans():
     from models.clinical_pathway import ClinicalPathway
 
-    patient_id = request.args.get('patient', type=int)
-    q = select(ClinicalPathway)
-    if patient_id:
-        q = q.filter(ClinicalPathway.patient_id == patient_id)
-    plans = db.session.execute(q.limit(100)).scalars().all()
+    # ClinicalPathway is a catalogue of pathway definitions, not a patient
+    # record (PatientCarePlan is), so ?patient= cannot narrow it.
+    plans = db.session.execute(select(ClinicalPathway).limit(100)).scalars().all()
     entries = [
         {
             'resourceType': 'CarePlan',
             'id': str(p.id),
-            'status': getattr(p, 'status', 'active').lower(),
+            'status': 'active',
             'intent': 'plan',
             'title': getattr(p, 'title', None) or getattr(p, 'name', 'Care Plan'),
-            'subject': {'reference': f'Patient/{p.patient_id}'}
-            if getattr(p, 'patient_id', None)
-            else None,
+            'subject': None,
         }
         for p in plans
     ]
@@ -497,12 +492,23 @@ def fhir_care_plans():
 @handle_route_errors
 def fhir_goals():
     from models.treatment import Treatment
+    from models.visit import Visit
 
     patient_id = request.args.get('patient', type=int)
     q = select(Treatment)
     if patient_id:
-        q = q.filter(Treatment.patient_id == patient_id)
+        q = q.filter(Treatment.visit_id.in_(select(Visit.id).where(Visit.patient_id == patient_id)))
     treatments = db.session.execute(q.limit(100)).scalars().all()
+    visit_ids = {t.visit_id for t in treatments if t.visit_id}
+    patient_by_visit = (
+        dict(
+            db.session.execute(
+                select(Visit.id, Visit.patient_id).where(Visit.id.in_(visit_ids))
+            ).all()
+        )
+        if visit_ids
+        else {}
+    )
     entries = [
         {
             'resourceType': 'Goal',
@@ -511,8 +517,8 @@ def fhir_goals():
             'description': {
                 'text': getattr(t, 'description', None) or getattr(t, 'name', 'Treatment Goal')
             },
-            'subject': {'reference': f'Patient/{t.patient_id}'}
-            if getattr(t, 'patient_id', None)
+            'subject': {'reference': f'Patient/{patient_by_visit[t.visit_id]}'}
+            if t.visit_id in patient_by_visit
             else None,
         }
         for t in treatments
@@ -584,7 +590,7 @@ def fhir_devices():
 def fhir_healthcare_services():
     from models.department import Department
 
-    depts = db.session.execute(tenant_filter(Department).limit(100)).scalars().all()
+    depts = tenant_filter(Department).limit(100).all()
     entries = [
         {
             'resourceType': 'HealthcareService',

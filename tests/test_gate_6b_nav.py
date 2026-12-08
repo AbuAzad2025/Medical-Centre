@@ -7,11 +7,6 @@ from sqlalchemy import select
 
 from app.extensions import db
 from app.shared.manager_nav_registry import REQUIRED_MANAGER_ENDPOINTS, resolve_manager_nav_sections
-from app.shared.nav_audit import (
-    audit_manager_nav_coverage,
-    audit_nav_link_endpoints,
-    manager_nav_endpoints,
-)
 from app.shared.nav_resolver import resolve_nav_for_user
 
 
@@ -100,21 +95,6 @@ class TestManagerNavPages:
         for path in paths:
             resp = manager_auth_client.get(path, follow_redirects=True)
             assert resp.status_code == 200, f'{path} -> {resp.status_code}'
-
-
-class TestNavAudit:
-    def test_audit_nav_links_zero_broken(self, app):
-        with app.app_context():
-            broken = audit_nav_link_endpoints(app)
-            assert broken == [], f'broken nav links: {broken}'
-
-    def test_manager_route_coverage(self, app):
-        with app.app_context():
-            missing = audit_manager_nav_coverage(app)
-            assert missing == [], f'manager routes not in nav: {missing}'
-
-    def test_manager_nav_endpoints_match_registry(self):
-        assert manager_nav_endpoints() == set(REQUIRED_MANAGER_ENDPOINTS)
 
 
 class TestMobileNavManager:

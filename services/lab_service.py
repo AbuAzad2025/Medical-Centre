@@ -162,6 +162,80 @@ class LabService:
             )
             db.session.add(result)
 
+        # Order-to-cash: attach collectable charges on the visit/invoice when a
+        # visit is linked, mirroring the reception add-service flow so unpaid
+        # diagnostic charges cannot be silently bypassed.
+        if visit is not None and resolved_tenant_id:
+            try:
+                from decimal import ROUND_HALF_UP, Decimal
+
+                from models.invoice import Invoice, InvoiceService
+                from models.visit import Visit
+
+                total_charge = Decimal('0')
+                for catalog in catalog_items:
+                    price = Decimal(str(catalog.price or 0))
+                    total_charge += price
+                total_charge = total_charge.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+                if total_charge > 0:
+                    invoice = (
+                        db.session.execute(
+                            select(Invoice)
+                            .filter_by(visit_id=visit.id)
+                            .order_by(Invoice.created_at.desc())
+                        )
+                        .scalars()
+                        .first()
+                    )
+                    if not invoice:
+                        invoice = Invoice(
+                            tenant_id=resolved_tenant_id,
+                            visit_id=visit.id,
+                            invoice_number=f'INV-{visit.id}-{int(now.timestamp())}',
+                            status='ISSUED',
+                            currency=getattr(visit, 'currency', None) or 'ILS',
+                            total_amount=visit.total_amount or 0,
+                            paid_amount=visit.paid_amount or 0,
+                            created_by=requested_by,
+                        )
+                        db.session.add(invoice)
+                        db.session.flush()
+
+                    for catalog in catalog_items:
+                        price = Decimal(str(catalog.price or 0))
+                        if price <= 0:
+                            continue
+                        line = InvoiceService(
+                            tenant_id=resolved_tenant_id,
+                            invoice_id=invoice.id,
+                            visit_id=visit.id,
+                            service_code=catalog.code,
+                            service_name=catalog.name_ar or catalog.name_en or catalog.code,
+                            quantity=1,
+                            unit_price=price,
+                            total_price=price,
+                            created_by=requested_by,
+                        )
+                        db.session.add(line)
+
+                    visit.total_amount = (visit.total_amount or 0) + total_charge
+                    invoice.total_amount = (invoice.total_amount or 0) + total_charge
+
+                    db.session.flush()
+
+                    remaining = (visit.total_amount or 0) - (visit.paid_amount or 0)
+                    if remaining > 0:
+                        from app.shared.enums import PaymentStatus
+
+                        visit.payment_status = (
+                            PaymentStatus.PARTIAL
+                            if (visit.paid_amount or 0) > 0
+                            else PaymentStatus.PENDING
+                        )
+            except Exception:
+                logging.exception('Error attaching lab charges to visit')
+
         return True, {'lab_request_id': lab_request.id, 'request_number': request_number}
 
     # ==================== WORKLIST QUERIES ====================
@@ -845,10 +919,15 @@ class LabService:
         value: str | None = None,
         unit: str | None = None,
         notes: str | None = None,
-        is_critical: bool = False,
+        is_critical: bool | None = None,
         amended_by: int | None = None,
     ) -> tuple[bool, dict]:
-        """Amend a lab result, recording amendment audit fields + is_critical flag."""
+        """Amend a lab result, recording amendment audit fields + is_critical flag.
+
+        ``is_critical`` is only written when the caller states it: a notes-only
+        amendment used to overwrite the flag with the request default (False)
+        and silently clear a critical result.
+        """
         from models.lab_request import LabResult
 
         try:
@@ -870,7 +949,8 @@ class LabService:
                 result.unit = unit
             if notes is not None:
                 result.notes = notes
-            result.is_critical = is_critical
+            if is_critical is not None:
+                result.is_critical = bool(is_critical)
             result.amended_by = amended_by
             result.amended_at = now
             result.updated_at = now

@@ -188,16 +188,15 @@ class GLService:
         """
         from models.gl import Account
 
+        specs = GLService.coa_defaults()
+        existing_codes = set(
+            db.session.execute(
+                select(Account.code).filter(Account.tenant_id == tenant_id)
+            ).scalars()
+        )
         created: list[Account] = []
-        for spec in GLService.coa_defaults():
-            existing = (
-                db.session.execute(
-                    select(Account).filter_by(tenant_id=tenant_id, code=spec['code'])
-                )
-                .scalars()
-                .first()
-            )
-            if existing:
+        for spec in specs:
+            if spec['code'] in existing_codes:
                 continue
             account = Account(
                 tenant_id=tenant_id,
@@ -211,7 +210,7 @@ class GLService:
             db.session.add(account)
             created.append(account)
         db.session.flush()
-        return {'created': len(created), 'total': len(GLService.coa_defaults())}
+        return {'created': len(created), 'total': len(specs)}
 
     @staticmethod
     def get_account(tenant_id: int | None, code: str):

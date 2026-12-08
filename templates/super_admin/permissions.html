@@ -11,12 +11,12 @@
     <div class="card-header">
         <h3>
             <i class="fas fa-shield-alt"></i>
-            {{ _(_('صلاحيات النظام')) }}
+            {{ _('صلاحيات النظام') }}
         </h3>
         <div class="card-actions">
             <button class="btn btn-primary" data-action="create-permission">
                 <i class="fas fa-plus"></i>
-                {{ _(_('إضافة صلاحية')) }}
+                {{ _('إضافة صلاحية') }}
             </button>
         </div>
     </div>
@@ -25,11 +25,11 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>{{ _(_('اسم الصلاحية')) }}</th>
-                        <th>{{ _(_('الوصف')) }}</th>
-                        <th>{{ _(_('الوحدة')) }}</th>
-                        <th>{{ _(_('تاريخ الإنشاء')) }}</th>
-                        <th>{{ _(_('الإجراءات')) }}</th>
+                        <th>{{ _('اسم الصلاحية') }}</th>
+                        <th>{{ _('الوصف') }}</th>
+                        <th>{{ _('الوحدة') }}</th>
+                        <th>{{ _('تاريخ الإنشاء') }}</th>
+                        <th>{{ _('الإجراءات') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -56,7 +56,7 @@
                         <tr>
                             <td colspan="5" class="text-center text-muted">
                                 <i class="fas fa-info-circle"></i>
-                                {{ _(_('لا توجد صلاحيات حالياً')) }}
+                                {{ _('لا توجد صلاحيات حالياً') }}
                             </td>
                         </tr>
                     {% endif %}
@@ -70,42 +70,42 @@
 <div id="permissionModal" class="modal d-none">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 id="modalTitle">{{ _(_('إضافة صلاحية جديدة')) }}</h3>
+            <h3 id="modalTitle">{{ _('إضافة صلاحية جديدة') }}</h3>
             <button type="button" class="btn-close" data-action="close-modal" aria-label="{{ _('إغلاق') }}"></button>
         </div>
         <div class="modal-body">
             <form id="permissionForm" method="POST" action="{{ url_for('super_admin.create_permission') }}">
                 {{ csrf() }}
                 <div class="form-group">
-                    <label for="permissionName">{{ _(_('اسم الصلاحية')) }}</label>
+                    <label for="permissionName">{{ _('اسم الصلاحية') }}</label>
                     <input type="text" id="permissionName" name="name" class="form-control" required>
                 </div>
                 <div class="form-group">
-                    <label for="permissionDescription">{{ _(_('الوصف')) }}</label>
+                    <label for="permissionDescription">{{ _('الوصف') }}</label>
                     <textarea id="permissionDescription" name="description" class="form-control" rows="3"></textarea>
                 </div>
                 <div class="form-group">
-                    <label for="permissionCategory">{{ _(_('الفئة')) }}</label>
+                    <label for="permissionCategory">{{ _('الفئة') }}</label>
                     <select id="permissionCategory" name="category" class="form-control" required>
-                        <option value="user_management">{{ _(_('إدارة المستخدمين')) }}</option>
-                        <option value="patient_management">{{ _(_('إدارة المرضى')) }}</option>
-                        <option value="medical_records">{{ _(_('السجلات الطبية')) }}</option>
-                        <option value="financial">{{ _(_('المالية')) }}</option>
-                        <option value="system_admin">{{ _(_('إدارة النظام')) }}</option>
+                        <option value="user_management">{{ _('إدارة المستخدمين') }}</option>
+                        <option value="patient_management">{{ _('إدارة المرضى') }}</option>
+                        <option value="medical_records">{{ _('السجلات الطبية') }}</option>
+                        <option value="financial">{{ _('المالية') }}</option>
+                        <option value="system_admin">{{ _('إدارة النظام') }}</option>
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="permissionLevel">{{ _(_('المستوى')) }}</label>
+                    <label for="permissionLevel">{{ _('المستوى') }}</label>
                     <select id="permissionLevel" name="level" class="form-control" required>
-                        <option value="READ">{{ _(_('قراءة')) }}</option>
-                        <option value="WRITE">{{ _(_('كتابة')) }}</option>
-                        <option value="DELETE">{{ _(_('حذف')) }}</option>
-                        <option value="ADMIN">{{ _(_('إدارة')) }}</option>
+                        <option value="READ">{{ _('قراءة') }}</option>
+                        <option value="WRITE">{{ _('كتابة') }}</option>
+                        <option value="DELETE">{{ _('حذف') }}</option>
+                        <option value="ADMIN">{{ _('إدارة') }}</option>
                     </select>
                 </div>
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">{{ _(_('حفظ')) }}</button>
-                    <button type="button" class="btn btn-outline" data-action="close-modal">{{ _(_('إلغاء')) }}</button>
+                    <button type="submit" class="btn btn-primary">{{ _('حفظ') }}</button>
+                    <button type="button" class="btn btn-outline" data-action="close-modal">{{ _('إلغاء') }}</button>
                 </div>
             </form>
         </div>

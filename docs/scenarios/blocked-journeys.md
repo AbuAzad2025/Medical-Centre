@@ -16,7 +16,7 @@
 | **ما ينقص** | كاتب للجدولة، آلة حالات للتشغيل، تسجيل الموافقة، قائمة WHO قابلة للكتابة، جولة جراحية (بست)، وتقرير جراحي. |
 | **النموذج موجود** | `models/or_management.py:12` `SurgerySchedule` كامل: `procedure_name`، `cpt_code_id`، `icd10_code_id`، `or_room`، 5 أعضاء فريق، `consent_signed`، `actual_start/end`، `outcome`، `complications`، `estimated_blood_loss`. و`models/or_management.py:101` `SurgeryChecklist` بقائمة WHO كاملة (8+8+5). |
 | **البديل** | تسجيل الإجراء كنص في `Visit.diagnosis` + `Visit.notes` عبر `POST /doctor/diagnosis/<visit_id>`. أجرة الجراحة تُسجَّل كصنف `ServiceMaster` عام عبر `add-service`. |
-| **فجوة إضافية** | `or` غير مُقيَّد بأي module في `app/core/module/registry.py` ⇒ `/or/schedule` متاح حتى على باقة `billing_only`. |
+| **فجوة إضافية** | `or` غير مُقيَّد بأي module في `app/core/module/registry.py` ⇒ `/or/schedule` متاح حتى على باقة `custom`. |
 
 ---
 

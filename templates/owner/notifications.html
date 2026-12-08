@@ -4,61 +4,61 @@
 
 <div class="container-fluid">
     <div class="row mb-3 align-items-center">
-        <div class="col"><h4><i class="fas fa-bell me-2 text-warning"></i>{{ _(_('قواعد الإشعارات')) }}</h4></div>
+        <div class="col"><h4><i class="fas fa-bell me-2 text-warning"></i>{{ _('قواعد الإشعارات') }}</h4></div>
         <div class="col-auto">
-            <a href="{{ url_for('owner.owner_dashboard') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i> {{ _(_('العودة')) }}</a>
+            <a href="{{ url_for('owner.owner_dashboard') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-arrow-right me-1"></i> {{ _('العودة') }}</a>
         </div>
     </div>
     <div class="row g-3">
         <div class="col-md-4">
             <div class="card">
-                <div class="card-header fw-bold">{{ _(_('قاعدة جديدة')) }}</div>
+                <div class="card-header fw-bold">{{ _('قاعدة جديدة') }}</div>
                 <div class="card-body">
                     <form method="post" action="{{ url_for('owner.owner_create_notification') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('الحدث')) }}</label>
+                            <label class="form-label">{{ _('الحدث') }}</label>
                             <select name="event_type" class="form-select" title="نوع الحدث">
-                                <option value="subscription_expiry">{{ _(_('انتهاء الاشتراك')) }}</option>
-                                <option value="trial_ending">{{ _(_('انتهاء التجربة')) }}</option>
-                                <option value="high_resource">{{ _(_('استهلاك عالي')) }}</option>
-                                <option value="ticket_new">{{ _(_('تذكرة جديدة')) }}</option>
+                                <option value="subscription_expiry">{{ _('انتهاء الاشتراك') }}</option>
+                                <option value="trial_ending">{{ _('انتهاء التجربة') }}</option>
+                                <option value="high_resource">{{ _('استهلاك عالي') }}</option>
+                                <option value="ticket_new">{{ _('تذكرة جديدة') }}</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('القناة')) }}</label>
+                            <label class="form-label">{{ _('القناة') }}</label>
                             <select name="channel" class="form-select" title="قناة الإشعار">
-                                <option value="email">{{ _(_('بريد إلكتروني')) }}</option>
+                                <option value="email">{{ _('بريد إلكتروني') }}</option>
                                 <option value="webhook">Webhook</option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('الوجهة')) }}</label>
+                            <label class="form-label">{{ _('الوجهة') }}</label>
                             <input type="text" name="target" class="form-control" placeholder="email@domain.com أو URL" required>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('العنوان (اختياري)')) }}</label>
+                            <label class="form-label">{{ _('العنوان (اختياري)') }}</label>
                             <input type="text" name="template_subject" class="form-control" title="عنوان الرسالة" placeholder="عنوان الرسالة">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">{{ _(_('المحتوى (اختياري)')) }}</label>
+                            <label class="form-label">{{ _('المحتوى (اختياري)') }}</label>
                             <textarea name="template_body" class="form-control" rows="3" title="محتوى الرسالة" placeholder="محتوى الرسالة"></textarea>
                         </div>
                         <div class="mb-3 form-check">
                             <input type="checkbox" name="is_active" class="form-check-input" title="تفعيل القاعدة" checked>
-                            <label class="form-check-label">{{ _(_('نشط')) }}</label>
+                            <label class="form-check-label">{{ _('نشط') }}</label>
                         </div>
-                        <button type="submit" class="btn btn-success w-100">{{ _(_('إضافة')) }}</button>
+                        <button type="submit" class="btn btn-success w-100">{{ _('إضافة') }}</button>
                     </form>
                 </div>
             </div>
         </div>
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header fw-bold">{{ _(_('القواعد الحالية')) }}</div>
+                <div class="card-header fw-bold">{{ _('القواعد الحالية') }}</div>
                 <div class="card-body p-0">
                     <table class="table table-hover mb-0">
-                        <thead><tr><th>{{ _(_('الحدث')) }}</th><th>{{ _(_('القناة')) }}</th><th>{{ _(_('الوجهة')) }}</th><th>{{ _(_('الحالة')) }}</th><th>{{ _(_('تاريخ الإنشاء')) }}</th><th>{{ _(_('الإجراءات')) }}</th></tr></thead>
+                        <thead><tr><th>{{ _('الحدث') }}</th><th>{{ _('القناة') }}</th><th>{{ _('الوجهة') }}</th><th>{{ _('الحالة') }}</th><th>{{ _('تاريخ الإنشاء') }}</th><th>{{ _('الإجراءات') }}</th></tr></thead>
                         <tbody>
                         {% for r in rules %}
                         <tr>
@@ -70,7 +70,7 @@
                             <td>
                                 <form method="post" action="{{ url_for('owner.owner_delete_notification', rule_id=r.id) }}" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm(_('حذف القاعدة؟'))"><i class="fas fa-trash"></i></button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm({{ _('حذف القاعدة؟')|tojson }})"><i class="fas fa-trash"></i></button>
                                 </form>
                                 <form method="post" action="{{ url_for('owner.owner_toggle_notification', rule_id=r.id) }}" style="display:inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -80,7 +80,7 @@
                                 </form>
                             </td>
                         </tr>
-                        {% else %}<tr><td colspan="6" class="text-muted text-center py-3">{{ _(_('لا قواعد')) }}</td></tr>
+                        {% else %}<tr><td colspan="6" class="text-muted text-center py-3">{{ _('لا قواعد') }}</td></tr>
                         {% endfor %}
                         </tbody>
                     </table>

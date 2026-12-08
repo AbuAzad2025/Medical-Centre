@@ -123,7 +123,7 @@ class TestLabServiceDynamicVisit:
             assert 'No test IDs' in str(result.get('error', ''))
 
     def test_lab_requires_visit_when_doctor_active(self, app):
-        t = _tenant_with_bundle('clinic_with_lab', app)
+        t = _tenant_with_bundle('clinic_with_lab_radiology', app)
         with tenant_test_context(app, t):
             labtech = ensure_test_user(db, t, username='lab_iso2', role='lab')
             from services.lab_service import lab_service
@@ -145,7 +145,7 @@ class TestPharmacySaleServiceDirectSale:
             pharm = ensure_test_user(db, t, username='pharm_iso', role='pharmacist')
             from services.pharmacy_sale_service import PharmacySaleService
 
-            result = PharmacySaleService.create_direct_sale(
+            ok, result = PharmacySaleService.create_direct_sale(
                 patient_id=None,
                 dispensed_by=pharm.id,
                 items=[
@@ -153,8 +153,12 @@ class TestPharmacySaleServiceDirectSale:
                 ],
                 tenant_id=t.id,
             )
-            # May fail because medication_id None, but should not crash on missing prescription module
+            # A line without a catalogue medication id is refused, but the
+            # refusal is a structured result - it must not crash on the missing
+            # prescription module.
+            assert ok is False
             assert isinstance(result, dict), f'Expected dict, got {type(result)}'
+            assert 'medication_id' in str(result.get('error', ''))
 
 
 class TestDashboardServiceDynamicFiltering:

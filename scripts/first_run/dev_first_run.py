@@ -127,7 +127,7 @@ def main() -> None:
                 name='medical-center',
                 name_ar='المركز الطبي المتخصص',
                 contact_email='admin@medical-center.local',
-                product_profile_code='multi_department_center',
+                product_profile_code='hospital',
                 status=TenantStatus.ACTIVE,
             )
             db.session.add(tenant)

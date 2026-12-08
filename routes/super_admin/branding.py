@@ -2,7 +2,6 @@
 
 import logging
 import os
-import secrets
 
 from flask import (
     current_app,
@@ -17,7 +16,6 @@ from flask import (
 from flask_login import current_user, login_required
 from flask_wtf.csrf import validate_csrf
 from sqlalchemy import select
-from werkzeug.utils import secure_filename
 
 from app.extensions import db
 from routes.super_admin import super_admin_bp
@@ -52,14 +50,16 @@ def _save_logo_file(branding):
     logo = request.files.get('logo_file')
     if not logo or not logo.filename:
         return
+    from app.shared.uploads import save_image_upload
+
     upload_root = os.path.join(current_app.root_path, 'static', 'uploads', 'branding')
-    os.makedirs(upload_root, exist_ok=True)
-    safe = secure_filename(logo.filename) or 'logo.png'
-    ext = os.path.splitext(safe)[1] or '.png'
     tenant_id = getattr(branding, 'tenant_id', None) or 'platform'
-    filename = f'logo_{tenant_id}_{secrets.token_hex(4)}{ext}'
-    filepath = os.path.join(upload_root, filename)
-    logo.save(filepath)
+    filename = save_image_upload(logo, upload_root, f'logo_{tenant_id}')
+    if not filename:
+        from flask import flash
+
+        flash('صيغة الشعار غير مدعومة — المسموح: PNG, JPG, GIF, WEBP', 'warning')
+        return
     branding.logo_path = f'uploads/branding/{filename}'
 
     tenant = getattr(g, 'current_tenant', None)

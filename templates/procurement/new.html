@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="container-fluid">
-  <h4 class="mb-3"><i class="fas fa-plus-circle me-2 text-primary"></i>{{ _(_('أمر شراء جديد')) }}</h4>
+  <h4 class="mb-3"><i class="fas fa-plus-circle me-2 text-primary"></i>{{ _('أمر شراء جديد') }}</h4>
 
   <form id="po-form" method="post"
         action="{{ url_for('procurement.create_po') }}"
@@ -13,35 +13,35 @@
     <div class="card shadow-sm mb-3">
       <div class="card-body row g-3">
         <div class="col-md-4">
-          <label class="form-label" for="supplier_id">{{ _(_('المورد')) }} <span class="text-danger">*</span></label>
+          <label class="form-label" for="supplier_id">{{ _('المورد') }} <span class="text-danger">*</span></label>
           <select class="form-select" id="supplier_id" name="supplier_id" required data-validate="required">
-            <option value="">{{ _(_('— اختر المورد —')) }}</option>
+            <option value="">{{ _('— اختر المورد —') }}</option>
             {% for s in suppliers %}
             <option value="{{ s.id }}">{{ s.name }}</option>
             {% endfor %}
           </select>
-          <div class="invalid-feedback">{{ _(_('اختيار المورد مطلوب')) }}</div>
+          <div class="invalid-feedback">{{ _('اختيار المورد مطلوب') }}</div>
         </div>
       </div>
     </div>
 
     <div class="card shadow-sm mb-3">
       <div class="card-header d-flex justify-content-between align-items-center">
-        <span>{{ _(_('أصناف الطلب')) }}</span>
+        <span>{{ _('أصناف الطلب') }}</span>
         <button type="button" class="btn btn-outline-primary btn-sm" id="add-line">
-          <i class="fas fa-plus me-1"></i>{{ _(_('إضافة صنف')) }}
+          <i class="fas fa-plus me-1"></i>{{ _('إضافة صنف') }}
         </button>
       </div>
       <div class="card-body table-responsive">
         <table class="table table-sm align-middle mb-0">
           <thead class="table-light">
-            <tr><th style="min-width:220px">{{ _(_('الدواء')) }}</th><th>{{ _(_('الكمية')) }}</th><th>{{ _(_('سعر الشراء')) }}</th><th>{{ _(_('رقم التشغيلة')) }}</th><th>{{ _(_('تاريخ الانتهاء')) }}</th><th></th></tr>
+            <tr><th style="min-width:220px">{{ _('الدواء') }}</th><th>{{ _('الكمية') }}</th><th>{{ _('سعر الشراء') }}</th><th>{{ _('رقم التشغيلة') }}</th><th>{{ _('تاريخ الانتهاء') }}</th><th></th></tr>
           </thead>
           <tbody id="po-lines">
             <tr class="po-line">
               <td>
                 <select class="form-select form-select-sm" name="medication_id[]" required>
-                  <option value="">{{ _(_('— اختر —')) }}</option>
+                  <option value="">{{ _('— اختر —') }}</option>
                   {% for m in medications %}
                   <option value="{{ m.id }}">{{ m.trade_name }}{{ (' — ' ~ m.scientific_name) if m.scientific_name }}</option>
                   {% endfor %}
@@ -63,7 +63,7 @@
       <button type="submit" class="btn btn-primary">
         <i class="fas fa-save me-1"></i>{{ _('حفظ أمر الشراء') }}
       </button>
-      <a href="{{ url_for('procurement.list_purchases') }}" class="btn btn-outline-secondary">{{ _(_('إلغاء')) }}</a>
+      <a href="{{ url_for('procurement.list_purchases') }}" class="btn btn-outline-secondary">{{ _('إلغاء') }}</a>
     </div>
   </form>
 </div>

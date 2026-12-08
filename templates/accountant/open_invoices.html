@@ -2,13 +2,13 @@
 {% block title %}الفواتير المفتوحة{% endblock %}
 {% block content %}
 <div class="container-fluid">
-  <h2 class="mb-3">{{ _(_('الفواتير المفتوحة')) }}</h2>
+  <h2 class="mb-3">{{ _('الفواتير المفتوحة') }}</h2>
   <div class="card"><div class="card-body">
-    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>#</th><th>{{ _(_('المريض')) }}</th><th class="text-end">{{ _(_('الإجمالي')) }}</th><th class="text-end">{{ _(_('المدفوع')) }}</th><th>{{ _(_('الحالة')) }}</th><th class="text-nowrap">{{ _(_('تاريخ')) }}</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-striped"><thead><tr><th>#</th><th>{{ _('المريض') }}</th><th class="text-end">{{ _('الإجمالي') }}</th><th class="text-end">{{ _('المدفوع') }}</th><th>{{ _('الحالة') }}</th><th class="text-nowrap">{{ _('تاريخ') }}</th></tr></thead><tbody>
       {% for i in invoices or [] %}
       <tr><td>{{ i.id }}</td><td>{{ i.patient.full_name if i.patient else '' }}</td><td class="text-end text-nowrap">{{ "%.2f"|format(i.total_amount or 0) }}</td><td class="text-end text-nowrap">{{ "%.2f"|format(i.paid_amount or 0) }}</td><td>{{ i.status | enum_label('InvoiceStatus') }}</td><td class="text-nowrap">{{ i.created_at }}</td></tr>
       {% else %}
-      <tr><td colspan="6" class="text-center">{{ _(_('لا فواتير')) }}</td></tr>
+      <tr><td colspan="6" class="text-center">{{ _('لا فواتير') }}</td></tr>
       {% endfor %}
     </tbody></table></div>
   </div></div>

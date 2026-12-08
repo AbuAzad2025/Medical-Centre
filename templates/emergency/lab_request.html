@@ -15,39 +15,39 @@
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="row">
                             <div class="col-md-8">
-                                <label class="form-label" for="testsSelect">{{ _(_('الفحوصات المطلوبة')) }}</label>
+                                <label class="form-label" for="testsSelect">{{ _('الفحوصات المطلوبة') }}</label>
                                 <select class="form-select" id="testsSelect" name="tests[]" multiple required size="8">
-                                    <option value="CBC">{{ _(_('صورة دم كاملة (CBC)')) }}</option>
-                                    <option value="RBS">{{ _(_('سكر عشوائي (RBS)')) }}</option>
-                                    <option value="BUN">{{ _(_('يوريا (BUN)')) }}</option>
-                                    <option value="CREAT">{{ _(_('كرياتينين (Creatinine)')) }}</option>
-                                    <option value="LYTES">{{ _(_('أملاح (Electrolytes)')) }}</option>
-                                    <option value="LFT">{{ _(_('وظائف كبد (LFT)')) }}</option>
-                                    <option value="COAG">{{ _(_('تخثر (Coagulation)')) }}</option>
-                                    <option value="CRP">{{ _(_('بروتين سي التفاعلي (CRP)')) }}</option>
-                                    <option value="TROP">{{ _(_('التروبونين (Troponin)')) }}</option>
-                                    <option value="URINE">{{ _(_('تحليل بول (Urine Analysis)')) }}</option>
+                                    <option value="CBC">{{ _('صورة دم كاملة (CBC)') }}</option>
+                                    <option value="RBS">{{ _('سكر عشوائي (RBS)') }}</option>
+                                    <option value="BUN">{{ _('يوريا (BUN)') }}</option>
+                                    <option value="CREAT">{{ _('كرياتينين (Creatinine)') }}</option>
+                                    <option value="LYTES">{{ _('أملاح (Electrolytes)') }}</option>
+                                    <option value="LFT">{{ _('وظائف كبد (LFT)') }}</option>
+                                    <option value="COAG">{{ _('تخثر (Coagulation)') }}</option>
+                                    <option value="CRP">{{ _('بروتين سي التفاعلي (CRP)') }}</option>
+                                    <option value="TROP">{{ _('التروبونين (Troponin)') }}</option>
+                                    <option value="URINE">{{ _('تحليل بول (Urine Analysis)') }}</option>
                                 </select>
-                                <small class="text-muted">{{ _(_('اضغط Ctrl (أو Cmd) لاختيار أكثر من فحص')) }}</small>
+                                <small class="text-muted">{{ _('اضغط Ctrl (أو Cmd) لاختيار أكثر من فحص') }}</small>
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label class="form-label" for="urgencySelect">{{ _(_('درجة الاستعجال')) }}</label>
+                                    <label class="form-label" for="urgencySelect">{{ _('درجة الاستعجال') }}</label>
                                     <select class="form-select" id="urgencySelect" name="urgency">
-                                        <option value="ROUTINE" selected>{{ _(_('روتيني')) }}</option>
-                                        <option value="URGENT">{{ _(_('عاجل')) }}</option>
-                                        <option value="STAT">{{ _(_('فوري')) }}</option>
+                                        <option value="ROUTINE" selected>{{ _('روتيني') }}</option>
+                                        <option value="URGENT">{{ _('عاجل') }}</option>
+                                        <option value="STAT">{{ _('فوري') }}</option>
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label" for="notesField">{{ _(_('ملاحظات')) }}</label>
+                                    <label class="form-label" for="notesField">{{ _('ملاحظات') }}</label>
                                     <textarea class="form-control" id="notesField" name="notes" rows="4" placeholder="{{ _('ملاحظات للطبيب أو المختبر') }}"></textarea>
                                 </div>
                             </div>
                         </div>
                         <div class="row mt-3">
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">{{ _(_('إرسال الطلب')) }}</button>
+                                <button type="submit" class="btn btn-primary">{{ _('إرسال الطلب') }}</button>
                             </div>
                         </div>
                     </form>

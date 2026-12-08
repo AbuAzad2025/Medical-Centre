@@ -39,7 +39,7 @@ class TenantModule(db.Model):
     is_active = db.Column(db.Boolean, default=False, nullable=False)
     activated_at = db.Column(db.DateTime, nullable=True)
     deactivated_at = db.Column(db.DateTime, nullable=True)
-    activated_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    activated_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
 
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(

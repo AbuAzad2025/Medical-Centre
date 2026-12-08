@@ -1,5 +1,5 @@
 {
-  "total_routes": 970,
+  "total_routes": 973,
   "routes": [
     {
       "endpoint": "main.index",
@@ -1591,15 +1591,6 @@
       "classification": "authenticated"
     },
     {
-      "endpoint": "booking.convert_booking_to_visit",
-      "path": "/booking/convert-to-visit/<int:booking_id>",
-      "methods": [
-        "OPTIONS",
-        "POST"
-      ],
-      "classification": "authenticated"
-    },
-    {
       "endpoint": "booking.clinic_directory",
       "path": "/booking/clinics",
       "methods": [
@@ -1616,6 +1607,15 @@
         "GET",
         "HEAD",
         "OPTIONS"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "booking.convert_booking_to_visit",
+      "path": "/booking/convert-to-visit/<int:booking_id>",
+      "methods": [
+        "OPTIONS",
+        "POST"
       ],
       "classification": "authenticated"
     },
@@ -2707,6 +2707,16 @@
       "classification": "authenticated"
     },
     {
+      "endpoint": "doctor.download_prescription_pdf",
+      "path": "/doctor/download-prescription-pdf/<int:prescription_id>",
+      "methods": [
+        "GET",
+        "HEAD",
+        "OPTIONS"
+      ],
+      "classification": "authenticated"
+    },
+    {
       "endpoint": "doctor.end_treatment",
       "path": "/doctor/end-treatment/<int:visit_id>",
       "methods": [
@@ -2743,17 +2753,6 @@
         "GET",
         "HEAD",
         "OPTIONS"
-      ],
-      "classification": "authenticated"
-    },
-    {
-      "endpoint": "doctor.clinic_settings",
-      "path": "/doctor/settings",
-      "methods": [
-        "GET",
-        "HEAD",
-        "OPTIONS",
-        "POST"
       ],
       "classification": "authenticated"
     },
@@ -2805,7 +2804,8 @@
       "methods": [
         "GET",
         "HEAD",
-        "OPTIONS"
+        "OPTIONS",
+        "POST"
       ],
       "classification": "authenticated"
     },
@@ -2891,16 +2891,6 @@
       "classification": "authenticated"
     },
     {
-      "endpoint": "doctor.download_prescription_pdf",
-      "path": "/doctor/download-prescription-pdf/<int:prescription_id>",
-      "methods": [
-        "GET",
-        "HEAD",
-        "OPTIONS"
-      ],
-      "classification": "authenticated"
-    },
-    {
       "endpoint": "doctor.print_receipt",
       "path": "/doctor/print-receipt/<int:visit_id>",
       "methods": [
@@ -2945,6 +2935,17 @@
       "endpoint": "doctor.save_visit_summary",
       "path": "/doctor/save-visit-summary/<int:visit_id>",
       "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "doctor.clinic_settings",
+      "path": "/doctor/settings",
+      "methods": [
+        "GET",
+        "HEAD",
         "OPTIONS",
         "POST"
       ],
@@ -7230,7 +7231,8 @@
       "methods": [
         "GET",
         "HEAD",
-        "OPTIONS"
+        "OPTIONS",
+        "POST"
       ],
       "classification": "authenticated"
     },
@@ -7682,6 +7684,33 @@
       "path": "/reception/appointments/waitlist/<int:entry_id>",
       "methods": [
         "DELETE",
+        "OPTIONS",
+        "POST"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "reception.cancel_waitlist_entry",
+      "path": "/reception/appointments/waitlist/<int:entry_id>/cancel",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "reception.convert_waitlist_entry",
+      "path": "/reception/appointments/waitlist/<int:entry_id>/convert",
+      "methods": [
+        "OPTIONS",
+        "POST"
+      ],
+      "classification": "authenticated"
+    },
+    {
+      "endpoint": "reception.notify_waitlist_entry",
+      "path": "/reception/appointments/waitlist/<int:entry_id>/notify",
+      "methods": [
         "OPTIONS",
         "POST"
       ],

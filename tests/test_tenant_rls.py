@@ -50,7 +50,7 @@ def tenant_b(app, rollback_db):
                 name='Tenant B',
                 contact_email='tenantb@test.local',
                 status='ACTIVE',
-                product_profile_code='multi_department_center',
+                product_profile_code='hospital',
             )
             db.session.add(t)
             db.session.commit()

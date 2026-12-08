@@ -40,16 +40,6 @@ class StorageMode(StrEnum):
     HYBRID = 'HYBRID'
 
 
-class ProductProfile(StrEnum):
-    PRIVATE_DOCTOR_CLINIC = 'private_doctor_clinic'
-    SMALL_CLINIC = 'small_clinic'
-    STANDALONE_LAB = 'standalone_lab'
-    STANDALONE_RADIOLOGY = 'standalone_radiology'
-    STANDALONE_PHARMACY = 'standalone_pharmacy'
-    MULTI_DEPARTMENT_CENTER = 'multi_department_center'
-    CUSTOM = 'custom'
-
-
 class ModuleName(StrEnum):
     RECEPTION = 'reception'
     DOCTOR = 'doctor'

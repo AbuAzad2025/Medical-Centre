@@ -29507,5 +29507,565 @@
         "assertion": "active to dispensed"
       }
     ]
+  },
+  {
+    "scenario_id": "GS-0646",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "patient"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a patient prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0647",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "pharmacist"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a pharmacist prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0648",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "radiology"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a radiology prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0649",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "reception"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a reception prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0650",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "super_admin"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a super_admin prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0651",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "technician"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a technician prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0652",
+    "template": "DOCTOR_PRESCRIPTION_STATE_CHANGES",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "user"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the prescription is written by a user prescriber"
+    },
+    "rule": "The prescription CHECK constraint allows exactly active, issued, dispensed and cancelled, while the PrescriptionState enum also carries draft, partial and expired. A state written from the enum rather than the constraint is rejected by the database, so the enum is wider than what the table accepts.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Doctor",
+        "api": "GET|POST /doctor/prescription/<visit_id>",
+        "assertion": "prescription created active"
+      },
+      {
+        "step": 2,
+        "department": "Doctor",
+        "api": "POST /doctor/prescription/<visit_id>",
+        "assertion": "reissue while active"
+      },
+      {
+        "step": 3,
+        "department": "Pharmacy",
+        "api": "POST /medication/prescriptions/dispense/<prescription_id>",
+        "assertion": "active to dispensed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0653",
+    "template": "EMERGENCY_CASE_RESOLUTION",
+    "family": "clinical",
+    "axes": {
+      "emergency_severity": "LOW"
+    },
+    "axes_note": {
+      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
+    },
+    "axes_effect": {
+      "emergency_severity": "the case is closed at LOW severity"
+    },
+    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/create",
+        "assertion": "case opened with a history row"
+      },
+      {
+        "step": 2,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/edit",
+        "assertion": "case data amended, no history entry"
+      },
+      {
+        "step": 3,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/resolve",
+        "assertion": "case resolved"
+      },
+      {
+        "step": 4,
+        "department": "Emergency",
+        "api": "GET /emergency/cases/<int:id>",
+        "assertion": "history reviewed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0654",
+    "template": "EMERGENCY_CASE_RESOLUTION",
+    "family": "clinical",
+    "axes": {
+      "emergency_severity": "MODERATE"
+    },
+    "axes_note": {
+      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
+    },
+    "axes_effect": {
+      "emergency_severity": "the case is closed at MODERATE severity"
+    },
+    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/create",
+        "assertion": "case opened with a history row"
+      },
+      {
+        "step": 2,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/edit",
+        "assertion": "case data amended, no history entry"
+      },
+      {
+        "step": 3,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/resolve",
+        "assertion": "case resolved"
+      },
+      {
+        "step": 4,
+        "department": "Emergency",
+        "api": "GET /emergency/cases/<int:id>",
+        "assertion": "history reviewed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0655",
+    "template": "EMERGENCY_CASE_RESOLUTION",
+    "family": "clinical",
+    "axes": {
+      "emergency_severity": "HIGH"
+    },
+    "axes_note": {
+      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
+    },
+    "axes_effect": {
+      "emergency_severity": "the case is closed at HIGH severity"
+    },
+    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/create",
+        "assertion": "case opened with a history row"
+      },
+      {
+        "step": 2,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/edit",
+        "assertion": "case data amended, no history entry"
+      },
+      {
+        "step": 3,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/resolve",
+        "assertion": "case resolved"
+      },
+      {
+        "step": 4,
+        "department": "Emergency",
+        "api": "GET /emergency/cases/<int:id>",
+        "assertion": "history reviewed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0656",
+    "template": "EMERGENCY_CASE_RESOLUTION",
+    "family": "clinical",
+    "axes": {
+      "emergency_severity": "CRITICAL"
+    },
+    "axes_note": {
+      "emergency_severity": "EmergencyCase.severity, uppercased by a validator."
+    },
+    "axes_effect": {
+      "emergency_severity": "the case is closed at CRITICAL severity"
+    },
+    "rule": "An emergency case advances through EmergencyStatus and every transition writes an EmergencyStatusHistory row, which is the only audit trail the ER keeps. cases/edit amends case data without requiring a status transition, so an edit is invisible in the history.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/create",
+        "assertion": "case opened with a history row"
+      },
+      {
+        "step": 2,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/edit",
+        "assertion": "case data amended, no history entry"
+      },
+      {
+        "step": 3,
+        "department": "Emergency",
+        "api": "POST /emergency/cases/<int:id>/resolve",
+        "assertion": "case resolved"
+      },
+      {
+        "step": 4,
+        "department": "Emergency",
+        "api": "GET /emergency/cases/<int:id>",
+        "assertion": "history reviewed"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0657",
+    "template": "RECEPTION_PATIENT_ADMINISTRATION",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "accountant"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the record is administered by a accountant user, and the delete route is reception-gated"
+    },
+    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "created with encrypted identifiers"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "duplicate national_id rejected 409"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
+        "assertion": "demographics amended"
+      },
+      {
+        "step": 4,
+        "department": "Reception",
+        "api": "GET /reception/api/smart-patient-search",
+        "assertion": "search resolves through the blind index"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0658",
+    "template": "RECEPTION_PATIENT_ADMINISTRATION",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "admin"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the record is administered by a admin user, and the delete route is reception-gated"
+    },
+    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "created with encrypted identifiers"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "duplicate national_id rejected 409"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
+        "assertion": "demographics amended"
+      },
+      {
+        "step": 4,
+        "department": "Reception",
+        "api": "GET /reception/api/smart-patient-search",
+        "assertion": "search resolves through the blind index"
+      }
+    ]
+  },
+  {
+    "scenario_id": "GS-0659",
+    "template": "RECEPTION_PATIENT_ADMINISTRATION",
+    "family": "clinical",
+    "axes": {
+      "actor_role": "doctor"
+    },
+    "axes_note": {
+      "actor_role": "Roles accepted on a User by user_role_policy.ASSIGNABLE_ROLES. A scenario needing reception authority is written with reception, not manager: manager inherits reception through ROLE_HIERARCHY, so using manager would test inheritance instead of the receptionist."
+    },
+    "axes_effect": {
+      "actor_role": "the record is administered by a doctor user, and the delete route is reception-gated"
+    },
+    "rule": "Patient demographics are encrypted at rest: national_id and phone are AES-GCM with a blind-index hash, names are AES-SIV so they stay searchable. Duplicate national_id and duplicate phone are both rejected with 409, so the same person cannot be registered twice under either identifier.",
+    "expected_payment_status": "PAID",
+    "tags": [],
+    "journey_steps": [
+      {
+        "step": 1,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "created with encrypted identifiers"
+      },
+      {
+        "step": 2,
+        "department": "Reception",
+        "api": "GET|POST /reception/add_patient",
+        "assertion": "duplicate national_id rejected 409"
+      },
+      {
+        "step": 3,
+        "department": "Reception",
+        "api": "GET|POST /reception/edit_patient/<int:patient_id>",
+        "assertion": "demographics amended"
+      },
+      {
+        "step": 4,
+        "department": "Reception",
+        "api": "GET /reception/api/smart-patient-search",
+        "assertion": "search resolves through the blind index"
+      }
+    ]
   }
 ]
