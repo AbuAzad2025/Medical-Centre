@@ -133,7 +133,6 @@ def print_receipt(visit_id):
         flash('الزيارة غير موجودة', 'error')
         return redirect(url_for('reception.queue_management'))
     try:
-        from models.patient_satisfaction import PatientSatisfactionSurvey
         from models.queue_management import QueueManagement
 
         queue_ticket = (
@@ -155,21 +154,24 @@ def print_receipt(visit_id):
         total = Decimal(str(visit.total_amount or 0))
         doctor_fee = None
         # محاولة استخدام تسعير الطبيب إن وجد
+        # Read the three price columns, not the DoctorPricing entity: its
+        # selectin relationships (doctor/department) cascade into loading the
+        # department's users and visits on every receipt print.
         pricing = None
         try:
-            pricing = (
-                db.session.execute(
-                    select(DoctorPricing)
-                    .filter(
-                        DoctorPricing.doctor_id == visit.doctor_id,
-                        DoctorPricing.department_id == visit.department_id,
-                        DoctorPricing.is_active,
-                    )
-                    .order_by(DoctorPricing.effective_from.desc())
+            pricing = db.session.execute(
+                select(
+                    DoctorPricing.consultation_price,
+                    DoctorPricing.follow_up_price,
+                    DoctorPricing.emergency_price,
                 )
-                .scalars()
-                .first()
-            )
+                .filter(
+                    DoctorPricing.doctor_id == visit.doctor_id,
+                    DoctorPricing.department_id == visit.department_id,
+                    DoctorPricing.is_active,
+                )
+                .order_by(DoctorPricing.effective_from.desc())
+            ).first()
         except Exception:
             pricing = None
         if pricing:
@@ -223,13 +225,12 @@ def print_receipt(visit_id):
     try:
         from models.patient_satisfaction import PatientSatisfactionSurvey
 
-        survey = (
-            db.session.execute(select(PatientSatisfactionSurvey).filter_by(visit_id=visit_id))
-            .scalars()
-            .first()
-        )
-        if survey:
-            survey_url = url_for('reception.survey', token=survey.token, _external=True)
+        # Token only: loading the entity eager-loads visit/patient chains.
+        survey_token = db.session.execute(
+            select(PatientSatisfactionSurvey.token).filter_by(visit_id=visit_id)
+        ).scalar()
+        if survey_token:
+            survey_url = url_for('reception.survey', token=survey_token, _external=True)
     except Exception:
         survey_url = None
     qr_data_uri = generate_qr_data_uri(f'RCPT|{visit.id}|{visit.patient_id}|{visit.total_amount}')
